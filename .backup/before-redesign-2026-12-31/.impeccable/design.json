@@ -1,0 +1,726 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T02:34:58.778Z",
+  "title": "Design System: PANEL",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "#0b0b0d",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "layer": {
+        "role": "neutral",
+        "displayName": "Layer",
+        "canonical": "#121215",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card",
+        "canonical": "#19191d",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised",
+        "canonical": "#212126",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "raised-hover": {
+        "role": "neutral",
+        "displayName": "Raised Hover",
+        "canonical": "#2b2b31",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#35353c",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "line-soft": {
+        "role": "neutral",
+        "displayName": "Line Soft",
+        "canonical": "#232328",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Page Lime",
+        "canonical": "#b5e61d",
+        "tonalRamp": [
+          "#1f2a00",
+          "#3a4d05",
+          "#567309",
+          "#74990f",
+          "#93bf15",
+          "#b5e61d",
+          "#cdf26a",
+          "#eafbc0"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Lime Lift",
+        "canonical": "#c5f043",
+        "tonalRamp": [
+          "#1f2a00",
+          "#3a4d05",
+          "#567309",
+          "#74990f",
+          "#93bf15",
+          "#b5e61d",
+          "#cdf26a",
+          "#eafbc0"
+        ]
+      },
+      "accent-press": {
+        "role": "primary",
+        "displayName": "Lime Press",
+        "canonical": "#a2cf14",
+        "tonalRamp": [
+          "#1f2a00",
+          "#3a4d05",
+          "#567309",
+          "#74990f",
+          "#93bf15",
+          "#b5e61d",
+          "#cdf26a",
+          "#eafbc0"
+        ]
+      },
+      "on-accent": {
+        "role": "neutral",
+        "displayName": "On Lime",
+        "canonical": "#0b0b0d",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "accent-wash": {
+        "role": "primary",
+        "displayName": "Lime Wash",
+        "canonical": "#b5e61d1f",
+        "tonalRamp": [
+          "#1f2a00",
+          "#3a4d05",
+          "#567309",
+          "#74990f",
+          "#93bf15",
+          "#b5e61d",
+          "#cdf26a",
+          "#eafbc0"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#f4f2ed",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "#aba9a4",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "canonical": "#8f8d89",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "ink-off": {
+        "role": "neutral",
+        "displayName": "Ink Off",
+        "canonical": "#6a696d",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "stock": {
+        "role": "secondary",
+        "displayName": "Newsprint",
+        "canonical": "#d1cdc2",
+        "tonalRamp": [
+          "#24231f",
+          "#45433c",
+          "#66635a",
+          "#878378",
+          "#a8a499",
+          "#d1cdc2",
+          "#e3e0d8",
+          "#f3f1ec"
+        ]
+      },
+      "sheet-ink": {
+        "role": "secondary",
+        "displayName": "Sheet Ink",
+        "canonical": "#0b0b0d",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Signal Red",
+        "canonical": "#ff6b5e",
+        "tonalRamp": [
+          "#2b0a07",
+          "#5c1610",
+          "#8f251c",
+          "#c23a2e",
+          "#e85546",
+          "#ff6b5e",
+          "#ff9c93",
+          "#ffe1de"
+        ]
+      },
+      "danger-wash": {
+        "role": "tertiary",
+        "displayName": "Red Wash",
+        "canonical": "#ff6b5e1f",
+        "tonalRamp": [
+          "#2b0a07",
+          "#5c1610",
+          "#8f251c",
+          "#c23a2e",
+          "#e85546",
+          "#ff6b5e",
+          "#ff9c93",
+          "#ffe1de"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display-large": {
+        "displayName": "Display Large",
+        "purpose": "The name on Home's open sheet from 1600px. Nothing else."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "A title's name on its own sheet from 1024px: the open sheet, the resume lead, the title page header."
+      },
+      "name": {
+        "displayName": "Name",
+        "purpose": "A title's name on its sheet from 640px to 1023px, and the house sheet's heading from 640px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Home's own heading, page titles, a sheet's name on phones, and figures."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Home's section headings, rank numbers under the trending covers, empty-state and error headings; the wordmark at 900."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings on a title page, the inspector's title name, dialog titles, headings inside bordered containers."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Summaries, descriptions, and empty-state copy; the facts line on a sheet; large-button and phone-field text."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "The default text size; 600 for names in rows, buttons, pills, tabs, navigation."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, small inspector headings, a poster's name, the name under a ranked cover, metadata lines."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Facts under posters, counts under covers, bottom-navigation labels, the Sample and In library tags."
+      }
+    },
+    "shadows": [
+      {
+        "name": "panel",
+        "value": "0 18px 48px -12px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4)",
+        "purpose": "Menus, the account prompt, dialogs, and the overlay inspector. Nothing in page flow."
+      },
+      {
+        "name": "scrim",
+        "value": "rgb(0 0 0 / 0.7)",
+        "purpose": "Backdrop behind dialogs and the overlay inspector; fades with swipe progress."
+      },
+      {
+        "name": "cover-edge",
+        "value": "inset 0 0 0 1px rgb(255 255 255 / 0.08)",
+        "purpose": "Inner hairline on a cover on the ink ground."
+      },
+      {
+        "name": "cover-edge-on-sheet",
+        "value": "inset 0 0 0 1px rgb(0 0 0 / 0.14)",
+        "purpose": "The same hairline on a sheet, dark instead of light."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Presses, arrivals, menus, dialogs, the sheet opening."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "The notch sliding to a newly chosen cover."
+      },
+      {
+        "name": "ease-drawer",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "The inspector (overlay and docked) and its scrim."
+      },
+      {
+        "name": "press",
+        "value": "transform scale(0.97), 160ms ease-out",
+        "purpose": "Feedback on everything pressable."
+      },
+      {
+        "name": "color-change",
+        "value": "150ms ease",
+        "purpose": "Background, border, text colour, and opacity changes on controls."
+      },
+      {
+        "name": "sheet-colour",
+        "value": "--sheet 200ms ease (registered <color> property)",
+        "purpose": "A sheet fading from one title's colour to the next, with everything mixed from it."
+      },
+      {
+        "name": "reveal",
+        "value": "grid-template-rows 220ms ease-out, 1fr to 0fr; visibility hidden once closed",
+        "purpose": "The sheet under the ranked row opening and closing."
+      },
+      {
+        "name": "notch",
+        "value": "transform 240ms ease-in-out, opacity 150ms ease; no transition while the row scrolls",
+        "purpose": "The mark that ties the open sheet to its cover."
+      },
+      {
+        "name": "swap",
+        "value": "opacity 160ms ease-out, from opacity 0.35",
+        "purpose": "Content replaced in place: the open sheet's title, the switched list. Opacity only."
+      },
+      {
+        "name": "menu",
+        "value": "160ms ease-out, from opacity 0 and scale(0.96) at the trigger origin",
+        "purpose": "Menus and the account prompt open and close."
+      },
+      {
+        "name": "dialog",
+        "value": "220ms ease-out, from opacity 0 and scale(0.96)",
+        "purpose": "Confirm dialogs."
+      },
+      {
+        "name": "arrive",
+        "value": "220ms ease-out, from opacity 0 and scale(0.96)",
+        "purpose": "New thumbnails and rows."
+      },
+      {
+        "name": "dock",
+        "value": "transform 260ms ease-drawer from translateX(1.5rem), opacity 200ms ease-out",
+        "purpose": "The docked inspector arriving."
+      },
+      {
+        "name": "drawer",
+        "value": "transform 400ms ease-drawer; exit 300ms scaled by swipe strength; 0ms while swiping",
+        "purpose": "The overlay inspector: up from the bottom on phones, in from the right from 768px."
+      },
+      {
+        "name": "cover-fade",
+        "value": "opacity 200ms ease-out",
+        "purpose": "Cover images appear once loaded."
+      },
+      {
+        "name": "cover-hover",
+        "value": "filter brightness(1.1), 150ms",
+        "purpose": "Covers on hover. Nothing moves."
+      },
+      {
+        "name": "skeleton-sweep",
+        "value": "1.4s linear infinite",
+        "purpose": "Loading placeholder: a slow light sweep, not a pulse."
+      },
+      {
+        "name": "spinner",
+        "value": "700ms linear infinite",
+        "purpose": "Loading buttons."
+      },
+      {
+        "name": "shelf-step",
+        "value": "scrollBy 80% of the row, smooth; instant under reduced motion",
+        "purpose": "The back and forward buttons on a shelf."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "opacity 200ms ease; travel, scale, and sweep removed; notch opacity only; reveal instant; sheet colour kept",
+        "purpose": "prefers-reduced-motion: fades stay, movement goes."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "416px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "title-cover-wide",
+        "value": "1440px"
+      },
+      {
+        "name": "2xl",
+        "value": "1536px"
+      },
+      {
+        "name": "3xl",
+        "value": "1600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one solid lime action of a view on the ink ground. On a sheet the same button is ink (see Sheet).",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Continue reading</button>",
+      "css": ".ds-btn{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:9999px;border:1px solid transparent;font-size:.875rem;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid #b5e61d;outline-offset:2px}.ds-btn-primary{background:#b5e61d;color:#0b0b0d}.ds-btn-primary:hover{background:#c5f043}.ds-btn-primary:active{background:#a2cf14}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The default button for everything that is not the primary action.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg>Import</button>",
+      "css": ".ds-btn{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:9999px;border:1px solid transparent;font-size:.875rem;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid #b5e61d;outline-offset:2px}.ds-btn-secondary{background:#212126;border-color:#35353c;color:#f4f2ed}.ds-btn-secondary:hover{background:#2b2b31}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Low-weight actions such as Cancel.",
+      "html": "<button class=\"ds-btn ds-btn-ghost\">Cancel</button>",
+      "css": ".ds-btn{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:9999px;border:1px solid transparent;font-size:.875rem;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid #b5e61d;outline-offset:2px}.ds-btn-ghost{background:transparent;color:#aba9a4}.ds-btn-ghost:hover{background:#212126;color:#f4f2ed}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Only for actions that delete.",
+      "html": "<button class=\"ds-btn ds-btn-danger\">Remove title</button>",
+      "css": ".ds-btn{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:9999px;border:1px solid transparent;font-size:.875rem;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid #b5e61d;outline-offset:2px}.ds-btn-danger{background:#ff6b5e1f;border-color:rgb(255 107 94 / .4);color:#ff6b5e}.ds-btn-danger:hover{background:rgb(255 107 94 / .25)}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled form field with hint; lime border and ring on focus.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-f1\">Title <span class=\"ds-field-opt\">Optional</span></label><input id=\"ds-f1\" class=\"ds-input\" placeholder=\"Ashfall Courier\"><p class=\"ds-field-hint\">Shown under the cover.</p></div>",
+      "css": ".ds-field{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:flex;flex-direction:column;gap:6px;width:280px}.ds-field-label{display:flex;justify-content:space-between;align-items:baseline;font-size:.8125rem;font-weight:600;color:#f4f2ed}.ds-field-opt{font-weight:500;color:#8f8d89}.ds-input{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;box-sizing:border-box;width:100%;height:40px;padding:0 12px;border-radius:12px;border:1px solid #35353c;background:#121215;color:#f4f2ed;font-size:.875rem;font-weight:450;caret-color:#b5e61d;transition:border-color 150ms,background-color 150ms}.ds-input::placeholder{color:#8f8d89}.ds-input:hover{border-color:#6a696d}.ds-input:focus{border-color:#b5e61d}.ds-input:focus-visible{outline:2px solid #b5e61d;outline-offset:-1px}.ds-input:active{border-color:#b5e61d}.ds-field-hint{margin:0;font-size:.8125rem;color:#8f8d89}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "The catalogue search on Home and Browse: a raised pill with the icon inside.",
+      "html": "<label class=\"ds-search\"><svg class=\"ds-search-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></svg><input class=\"ds-search-input\" type=\"search\" placeholder=\"Search manga and manhwa\" aria-label=\"Search manga and manhwa by name\"></label>",
+      "css": ".ds-search{position:relative;display:block;width:320px}.ds-search-icon{position:absolute;top:50%;left:16px;transform:translateY(-50%);color:#aba9a4;pointer-events:none}.ds-search-input{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;box-sizing:border-box;width:100%;height:40px;padding:0 16px 0 40px;border-radius:9999px;border:1px solid transparent;background:#212126;color:#f4f2ed;font-size:.875rem;font-weight:450;caret-color:#b5e61d;transition:border-color 150ms,background-color 150ms}.ds-search-input::placeholder{color:#8f8d89}.ds-search-input:hover{background:#2b2b31}.ds-search-input:focus{border-color:#b5e61d}.ds-search-input:focus-visible{outline:2px solid #b5e61d;outline-offset:-1px}.ds-search-input:active{background:#2b2b31}"
+    },
+    {
+      "name": "Sheet",
+      "kind": "custom",
+      "refersTo": "sheet",
+      "description": "Signature: the flat block of bright stock a title is printed on, in its cover's colour, with ink text, an ink primary button with sheet-coloured lettering, and an outlined secondary. The notch ties it to the open cover in the ranked row.",
+      "html": "<article class=\"ds-sheet ds-sheet-open\" style=\"--sheet:#efc635\"><span class=\"ds-sheet-notch\" aria-hidden=\"true\"></span><h3 class=\"ds-sheet-name\"><a href=\"#\">The Regressed Mercenary Has a Plan</a></h3><div class=\"ds-sheet-facts\"><p class=\"ds-sheet-factline\">No. 1 · Manhwa · 2024 · Ongoing · 81%</p><p class=\"ds-sheet-soft\">Action, Fantasy</p></div><p class=\"ds-sheet-summary\">Cecil Perdium, the Mercenary King, was killed in battle before he could avenge his family. As he faces death, he learns that Duke Delphine, the man who caused the downfall of his family, didn't work alone.</p><div class=\"ds-sheet-actions\"><div class=\"ds-sheet-buttons\"><button class=\"ds-sheet-btn ds-sheet-btn-primary\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>Add to Library</button><a class=\"ds-sheet-btn ds-sheet-btn-secondary\" href=\"#\">Details</a></div><p class=\"ds-sheet-note\">Chapters are not included. You read your own files.</p></div></article>",
+      "css": ".ds-sheet{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;--sheet:#d1cdc2;--ink:#0b0b0d;--ink-2:color-mix(in oklab,var(--ink) 76%,var(--sheet));--sheet-line:color-mix(in oklab,var(--ink) 22%,var(--sheet));box-sizing:border-box;border-radius:14px;background-color:var(--sheet);color:var(--ink);font-weight:450;transition:background-color 200ms ease}.ds-sheet-btn{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:9999px;border:1px solid transparent;font-size:1rem;font-weight:600;white-space:nowrap;cursor:pointer;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease}.ds-sheet-btn:active{transform:scale(.97)}.ds-sheet-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.ds-sheet-btn-primary{background:var(--ink);color:var(--sheet)}.ds-sheet-btn-primary:hover{background:color-mix(in oklab,var(--ink) 84%,var(--sheet))}.ds-sheet-btn-primary:active{background:color-mix(in oklab,var(--ink) 92%,var(--sheet))}.ds-sheet-btn-secondary{background:transparent;border-color:color-mix(in oklab,var(--ink) 46%,var(--sheet));color:var(--ink)}.ds-sheet-btn-secondary:hover{background:color-mix(in oklab,var(--ink) 10%,transparent)}.ds-sheet-open{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:1fr auto;gap:20px 48px;width:880px;padding:36px}.ds-sheet-notch{position:absolute;top:-7px;left:60px;width:16px;height:16px;border-radius:3px;background-color:var(--sheet);transform:rotate(45deg);transition:background-color 200ms ease}.ds-sheet-name{margin:0;min-height:6.25rem;font-size:3rem;line-height:3.125rem;font-weight:630;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ds-sheet-name a{color:inherit;text-decoration:none;border-radius:4px}.ds-sheet-name a:hover{text-decoration:none}.ds-sheet-name a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.ds-sheet-facts{grid-row:2;min-width:0}.ds-sheet-factline{margin:0;font-size:1rem;line-height:1.5rem;font-weight:500;font-variant-numeric:tabular-nums}.ds-sheet-soft{margin:0;font-size:1rem;line-height:1.5rem;color:var(--ink-2)}.ds-sheet-summary{grid-column:2;grid-row:1;align-self:start;margin:0;max-width:38rem;font-size:1rem;line-height:1.625;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.ds-sheet-actions{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:12px}.ds-sheet-buttons{display:flex;gap:12px}.ds-sheet-note{margin:0;font-size:.875rem;line-height:1.375rem;color:var(--ink-2)}"
+    },
+    {
+      "name": "House Sheet",
+      "kind": "custom",
+      "refersTo": "sheet-house",
+      "description": "Signature: the one lime sheet, where PANEL says that reading comes from the reader's own files. Same parts as any sheet, all in ink.",
+      "html": "<section class=\"ds-sheet ds-sheet-house\"><div><h2 class=\"ds-house-heading\">Read your own files</h2><p class=\"ds-house-text\">PANEL does not come with chapters. Import the files you own and they open in the reader, with your place saved in every chapter.</p></div><div class=\"ds-house-actions\"><div class=\"ds-house-buttons\"><a class=\"ds-sheet-btn ds-sheet-btn-primary\" href=\"#\">Create account</a><a class=\"ds-sheet-btn ds-sheet-btn-secondary\" href=\"#\">Sign in</a></div><p class=\"ds-house-note\">An account is free. Your files are stored privately under it.</p></div></section>",
+      "css": ".ds-sheet{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;--sheet:#d1cdc2;--ink:#0b0b0d;--ink-2:color-mix(in oklab,var(--ink) 76%,var(--sheet));--sheet-line:color-mix(in oklab,var(--ink) 22%,var(--sheet));box-sizing:border-box;border-radius:14px;background-color:var(--sheet);color:var(--ink);font-weight:450;transition:background-color 200ms ease}.ds-sheet-btn{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:9999px;border:1px solid transparent;font-size:1rem;font-weight:600;white-space:nowrap;cursor:pointer;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease}.ds-sheet-btn:active{transform:scale(.97)}.ds-sheet-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.ds-sheet-btn-primary{background:var(--ink);color:var(--sheet)}.ds-sheet-btn-primary:hover{background:color-mix(in oklab,var(--ink) 84%,var(--sheet))}.ds-sheet-btn-primary:active{background:color-mix(in oklab,var(--ink) 92%,var(--sheet))}.ds-sheet-btn-secondary{background:transparent;border-color:color-mix(in oklab,var(--ink) 46%,var(--sheet));color:var(--ink)}.ds-sheet-btn-secondary:hover{background:color-mix(in oklab,var(--ink) 10%,transparent)}.ds-sheet-house{--sheet:#b5e61d;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:end;gap:24px 48px;width:880px;padding:36px}.ds-house-heading{margin:0;font-size:2.25rem;line-height:2.5rem;font-weight:630}.ds-house-text{margin:12px 0 0;max-width:36rem;font-size:1rem;line-height:1.625}.ds-house-actions{display:flex;flex-direction:column;gap:12px}.ds-house-buttons{display:flex;gap:12px}.ds-house-note{margin:0;font-size:.875rem;line-height:1.375rem;color:var(--ink-2)}"
+    },
+    {
+      "name": "Pill Choice",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "A few exclusive choices as full pills; the switch on a shelf or a list, and the filters on Browse. The chosen one has the lime outline, lime text, and the lime wash.",
+      "html": "<div class=\"ds-pills\" role=\"group\" aria-label=\"List\"><button class=\"ds-pill ds-pill-on\" aria-pressed=\"true\">Top rated</button><button class=\"ds-pill\" aria-pressed=\"false\">New series</button><button class=\"ds-pill\" aria-pressed=\"false\">Just completed</button></div>",
+      "css": ".ds-pills{display:flex;flex-wrap:wrap;gap:6px}.ds-pill{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;height:36px;padding:0 16px;border-radius:9999px;border:1px solid #35353c;background:transparent;color:#aba9a4;font-size:.875rem;font-weight:600;white-space:nowrap;cursor:pointer;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-pill:hover{border-color:#6a696d;color:#f4f2ed}.ds-pill:active{transform:scale(.97)}.ds-pill:focus-visible{outline:2px solid #b5e61d;outline-offset:2px}.ds-pill-on,.ds-pill-on:hover{border-color:#b5e61d;background:#b5e61d1f;color:#b5e61d}"
+    },
+    {
+      "name": "Navigation Rail Item",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Rail items (Home, Browse, Library, Import) are pills; the active one is raised with a lime icon. The rail has no edge line.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item ds-nav-on\" href=\"#\"><svg class=\"ds-nav-icon\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>Home</a><a class=\"ds-nav-item\" href=\"#\"><svg class=\"ds-nav-icon\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg>Import</a></nav>",
+      "css": ".ds-nav{display:flex;flex-direction:column;gap:4px;width:208px;padding:12px;background:#121215}.ds-nav-item{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:flex;align-items:center;gap:12px;height:44px;padding:0 16px;border-radius:9999px;color:#aba9a4;font-size:.875rem;font-weight:600;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-nav-item:hover{background:rgb(33 33 38 / .6);color:#f4f2ed}.ds-nav-item:active{transform:scale(.97)}.ds-nav-item:focus-visible{outline:2px solid #b5e61d;outline-offset:2px}.ds-nav-on,.ds-nav-on:hover{background:#212126;color:#f4f2ed}.ds-nav-on .ds-nav-icon{color:#b5e61d}"
+    },
+    {
+      "name": "Page Strip",
+      "kind": "custom",
+      "refersTo": "page-strip-tick",
+      "description": "Signature: reading progress as one tick per page or chapter, lit up to where the reader stopped. Lime on the ground; ink on a sheet.",
+      "html": "<div class=\"ds-strip-wrap\"><div class=\"ds-strip-meta\"><span class=\"ds-strip-ch\">Chapter 2: The Sealed District</span><span class=\"ds-strip-pg\">Page 5 of 10</span></div><div class=\"ds-strip\" role=\"img\" aria-label=\"Page 5 of 10\"><span class=\"ds-tick ds-tick-lit\"></span><span class=\"ds-tick ds-tick-lit\"></span><span class=\"ds-tick ds-tick-lit\"></span><span class=\"ds-tick ds-tick-lit\"></span><span class=\"ds-tick ds-tick-lit\"></span><span class=\"ds-tick\"></span><span class=\"ds-tick\"></span><span class=\"ds-tick\"></span><span class=\"ds-tick\"></span><span class=\"ds-tick\"></span></div></div>",
+      "css": ".ds-strip-wrap{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;width:360px}.ds-strip-meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;font-size:.875rem}.ds-strip-ch{font-weight:600;color:#f4f2ed}.ds-strip-pg{font-weight:450;color:#aba9a4;font-variant-numeric:tabular-nums}.ds-strip{display:flex;gap:2px;height:6px;width:100%}.ds-tick{flex:1 1 0;min-width:0;height:100%;border-radius:9999px;background:#35353c}.ds-tick-lit{background:#b5e61d}"
+    },
+    {
+      "name": "Account Prompt",
+      "kind": "custom",
+      "refersTo": "account-prompt",
+      "description": "The popover a visitor gets at the pressed Add button: both ways in, neither of them lime. Shares the menu surface, shadow, and motion.",
+      "html": "<div class=\"ds-prompt\" role=\"dialog\" aria-labelledby=\"ds-prompt-t\"><p id=\"ds-prompt-t\" class=\"ds-prompt-title\">Keeping a library needs an account</p><p class=\"ds-prompt-text\">It is free. Browsing stays open without one.</p><div class=\"ds-prompt-actions\"><a class=\"ds-prompt-btn ds-prompt-btn-secondary\" href=\"#\">Create account</a><a class=\"ds-prompt-btn ds-prompt-btn-ghost\" href=\"#\">Sign in</a></div></div>",
+      "css": ".ds-prompt{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;width:336px;box-sizing:border-box;padding:16px;border-radius:14px;border:1px solid #35353c;background:#212126;color:#f4f2ed;box-shadow:0 18px 48px -12px rgb(0 0 0 / .7),0 2px 6px rgb(0 0 0 / .4)}.ds-prompt-title{margin:0;font-size:1rem;line-height:1.5rem;font-weight:630}.ds-prompt-text{margin:4px 0 0;font-size:.875rem;line-height:1.375rem;font-weight:450;color:#aba9a4}.ds-prompt-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.ds-prompt-btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 20px;border-radius:9999px;border:1px solid transparent;font-size:.875rem;font-weight:600;white-space:nowrap;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-prompt-btn:active{transform:scale(.97)}.ds-prompt-btn:focus-visible{outline:2px solid #b5e61d;outline-offset:2px}.ds-prompt-btn-secondary{background:#212126;border-color:#35353c;color:#f4f2ed}.ds-prompt-btn-secondary:hover{background:#2b2b31}.ds-prompt-btn-ghost{background:transparent;color:#aba9a4}.ds-prompt-btn-ghost:hover{background:#212126;color:#f4f2ed}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Black Ink, Coloured Paper",
+    "overview": "PANEL is ink. The page is near-black with warm paper-white type, and colour arrives on sheets. A title that is given room is printed on a sheet: a flat block of bright stock in its own cover's colour, with black text and a black button on it. PANEL has one colour of its own, lime, which marks the way forward on the dark page, the current selection, progress, and the one sheet where PANEL speaks for itself (\"Read your own files\"). Everything else that has colour is a cover or a sheet made from one.\n\nThe rest is quiet on purpose. Structure comes from hairlines and tonal steps, not from boxes: lists are rows on the ground, sections are a heading and their content, and a panel only gets a border and a fill when it is a real container (the inspector, a dialog, the import drop zone). Printed things have small corners (covers 6px, sheets 14px); things you press are round (buttons, search, navigation items, choices are full pills). Type is one family, Public Sans, at its own spacing, on a fixed scale that does not flex with the viewport.\n\nIt refuses the streaming-site template: no auto-rotating banner carousel, no stack of look-alike cover rows or top lists, no gradient laid over a cover, no stat tiles. Where a usual site would repeat a block, PANEL uses a switch: one shelf for two formats, one list for three charts. Trending is one numbered row of covers, and the cover that is pressed is answered by a sheet directly under the row. It also refuses its own first look, kept as the anti-reference: dark panels with a little cover colour mixed in, which turned most covers to the same brown.",
+    "keyCharacteristics": [
+      "Near-black ground, paper-white ink, hairline dividers.",
+      "A title given room sits on a flat sheet of its cover's colour, kept light, printed in black ink.",
+      "Lime is PANEL's own: the primary action on the ground, selection, progress, focus, and the one house sheet.",
+      "A ranked row answered in place: press a cover, its sheet opens under the row, joined by a notch.",
+      "A switch instead of a repeated block.",
+      "Progress is drawn as the thing it measures: one tick per page or chapter.",
+      "Round to press, nearly square to read: pills for controls, 6px covers, 14px sheets.",
+      "One typeface on a fixed rem scale; weight carries hierarchy.",
+      "Flat at rest. Only things that float above the page cast a shadow.",
+      "Phone and desktop are equals: the same row, the same sheet, the same inspector, different placement."
+    ],
+    "rules": [
+      {
+        "name": "The House Colour Rule",
+        "body": "Lime is PANEL's own colour and nothing else is. On the ground it marks the primary action, the current selection, progress, and focus. As a fill it is the one house sheet, where PANEL says how reading works. Links, hovers, headings, icons at rest, and decoration never use it, and nothing on a sheet is lime: there the same jobs are done in ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Solid Rule",
+        "body": "A view carries one solid lime button. Selection is shown as lime text or a lime outline on a neutral or washed chip, never as a second solid fill. A disabled primary button drops to Raised with Ink Off text, because its colour is for things that can be pressed; a loading one keeps its colour. A sheet's primary button is ink, so a sheet never competes for the lime, and a view with the house sheet (Home) carries no lime button at all.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sheet Colour Rule",
+        "body": "The interface owns no hue but lime and danger red. Every other colour comes from a cover, and a sheet is the only surface that borrows one. It keeps the cover's hue and holds the rest light: lightness between 0.76 and 0.86 and chroma between 0.075 and 0.165 in OKLCH. A colour the screen cannot show gives up chroma, never lightness, so black ink has one contrast on every title. A cover with chroma under 0.035, or no colour at all, gets Newsprint. A sheet is flat, never a gradient, and never darkened.",
+        "section": "colors"
+      },
+      {
+        "name": "The Context Rule",
+        "body": "A sheet changes what the shared parts are made of, not which parts are used. Button, page strip, and cover read their colours from context values (`--btn-*`, `--btn2-*`, `--strip-on`, `--strip-off`, `--cover-edge`) that the ground sets one way and a sheet another. Everything on a sheet that is not pure ink is ink mixed into the sheet's own colour: secondary text 76%, the secondary button's outline 46%, hairlines and unlit ticks 22%.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fixed Scale Rule",
+        "body": "Sizes are fixed rem steps, about 1.2 apart, with two display steps above them. Nothing in the product scales with the viewport; a size only changes at a breakpoint. The two display steps are only ever a title's name on its own sheet.",
+        "section": "typography"
+      },
+      {
+        "name": "The Weight Rule",
+        "body": "Hierarchy is weight and colour before it is size: 630 for a name or heading, 600 for a label or anything pressable, 450 for prose, and 900 for the wordmark alone. Headings are sentence case at the typeface's own spacing; nothing is set in spaced capitals.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Eyebrow Rule",
+        "body": "A section is named by a plain heading and nothing sits above it: no kicker, no category label, no small line over a title's name. Facts go under the name. Where a facts line has to wrap, the dots between facts never open or close a line: each dot belongs to the fact after it and is clipped away at a line's start.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Block Rule",
+        "body": "A block is never repeated to show a second set of the same kind. Two formats share one shelf and three charts share one list, each behind a pill switch. A page may hold one shelf of posters per section; it never stacks look-alike rows. Two sheets never sit back to back either: on Home a shelf separates the open title's sheet from the house sheet.",
+        "section": "layout"
+      },
+      {
+        "name": "The Held Frame Rule",
+        "body": "Content that is replaced in place keeps its frame. The open sheet on Home has one height per breakpoint whatever title it shows: the name always takes two lines of room, the genres line keeps its line, and the summary is clamped (three lines, four from 1024px) inside a fixed minimum. The page under it holds still while the reader goes through the ranking.",
+        "section": "layout"
+      },
+      {
+        "name": "The Answer Under Its Source Rule",
+        "body": "The ranked row is the same at every width: the row stays in place, the pressed cover does not move, and its sheet opens directly beneath, pushing the page down. The notch on the sheet's top edge points at the open cover and follows it while the row scrolls.",
+        "section": "layout"
+      },
+      {
+        "name": "The Floating Only Rule",
+        "body": "A shadow means \"this is above the page and will go away\". The docked inspector, sheets, cards, rows, and buttons never cast one.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep lime (#b5e61d) as PANEL's own colour: the primary action on the ground, the current selection, progress, focus, and the house sheet.",
+      "Do give each view one solid lime button at most, and show selection as lime text or a 2px lime outline on a neutral chip.",
+      "Do print a title that is given room on a sheet of its cover's colour: lightness 0.76 to 0.86, chroma 0.075 to 0.165, giving up chroma before lightness, Newsprint (#d1cdc2) when the cover has no colour.",
+      "Do set everything on a sheet in ink (#0b0b0d): text, the primary button with sheet-coloured lettering, the outlined secondary, strip ticks, the focus ring.",
+      "Do let shared parts read their colours from context (`--btn-*`, `--btn2-*`, `--strip-*`, `--cover-edge`), so one Button, one PageStrip, and one Cover serve the ground and the sheet.",
+      "Do answer a ranked cover under its row: the row stays in place, the sheet opens beneath it with the notch at the open cover, and pressing the open cover closes it.",
+      "Do use the page strip for every reading-progress display, paired with the count in words.",
+      "Do use #aba9a4 and #8f8d89 for readable secondary text on the ground, and keep #6a696d for disabled labels and decorative marks.",
+      "Do build structure from tonal steps and 1px hairlines; put rows and sections straight on the ground.",
+      "Do keep things you press as full pills, covers at 2:3 with a 6px radius and the inner edge, fields at 12px, sheets and containers at 14px.",
+      "Do keep controls at 44px on phones and 40px from 768px.",
+      "Do set names and headings at 630, labels and pressable text at 600, prose at 450, at the typeface's own spacing.",
+      "Do press at `scale(0.97)` over 160ms, name transition properties, and keep everything but drawers and dialogs at 300ms or less.",
+      "Do swap travel for a 200ms fade under reduced motion.",
+      "Do list only sections that work in the navigation.",
+      "Do use a pill switch where a block would otherwise repeat: one shelf for two formats, one list for three charts.",
+      "Do keep the frame still when content is replaced in place, and fade the new content in from 35% over 160ms.",
+      "Do end a shelf on a cut cover, and keep hover-only actions to fine pointers.",
+      "Do answer a visitor's Add with the prompt at the button, offering both ways in without lime.",
+      "Do say beside the action that chapters are the reader's own files."
+    ],
+    "donts": [
+      "Don't use lime for links, hover states, headings, resting icons, or decoration, and don't put lime on a sheet.",
+      "Don't put a second solid lime fill beside the primary button, or a lime button on a view that has the house sheet.",
+      "Don't darken a cover's colour into a panel, mix it into Layer, or set light text on it. That was the look this one replaced.",
+      "Don't fill a sheet with a gradient, or with any colour that is not a cover's, Newsprint, or lime.",
+      "Don't set two sheets back to back; put a shelf or a list between them.",
+      "Don't show reading progress as a percentage ring, a plain bar, or a stat tile.",
+      "Don't set body or caption text in #6a696d.",
+      "Don't add an interface colour beyond lime and danger red; covers and their sheets supply the rest.",
+      "Don't wrap rows, sections, or figures in bordered cards; a border and fill mean a real container.",
+      "Don't put a shadow on anything that is not floating above the page, a sheet included.",
+      "Don't use fluid type, a second typeface, tracked-in headings, or spaced capitals.",
+      "Don't round a cover like a control or square off a button; the two shapes say what can be pressed.",
+      "Don't move things on hover, use `transition: all`, or delete transitions under reduced motion.",
+      "Don't build the streaming-site template: an auto-rotating banner carousel, stacked look-alike cover rows or top lists, stat tiles. One shelf with a switch is the answer to a second row.",
+      "Don't let anything rotate, open, or advance by itself; the sheet changes only when the reader presses a cover.",
+      "Don't put a kicker, eyebrow, or category label above a heading or a title's name.",
+      "Don't show a \"Read\" action for a title the reader has no chapters of, or send a visitor to a sign-in wall."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "8956e10fbc3fcff37005f9d560286f1bac95f297b3a4e85543ebd1ac445acbd2"
+  }
+}

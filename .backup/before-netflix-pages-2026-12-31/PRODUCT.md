@@ -1,0 +1,306 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+Specified by the owner in the project brief. This replaces the earlier delegated Next.js choice.
+
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Zustand, Framer Motion, GSAP where appropriate, Lucide React icons, Recharts.
+- **Backend:** Node.js, Express, TypeScript.
+- **Database:** PostgreSQL with Prisma.
+- **Authentication:** Better Auth, or another secure solution.
+- **File storage:** Supabase Storage, or compatible object storage.
+- **Real time:** Socket.IO for live comments and notifications.
+- **Also needed:** a virtualized list or image-loading solution for large reading sessions. (No archive extraction library since importing was removed on 2026-12-31.)
+- **Metadata:** AniList or Jikan, within their capabilities and usage rules. They supply metadata only. Never assume they provide chapter content.
+- **Chapters:** Asura Scans' open data service for manhwa, MangaDex's public API for everything else and as the fallback (both since 2026-12-31). See "More places to read from" under Build status.
+
+## Users
+
+Since 2026-12-31: the owner, and people the owner shares the app with privately. It is not released to the public (owner: "this won't be publicly used"). Each person keeps a personal library and reads mostly on a phone, also on tablet and desktop.
+
+The original brief named manga readers, manhwa and webtoon enthusiasts, and comic lovers from the general public. That audience returns only if the app is ever released, which would need a different chapter source first (see Hard constraints).
+
+## Product Purpose
+
+PANEL is a personal manga and manhwa reading platform: a premium digital reader, a personal reading library, and a community in one. People find a series in the catalogue, read its chapters inside the app in manga or manhwa/webtoon modes, organize their collections, track progress, bookmark pages, and discuss chapters with other readers.
+
+Success means the reading experience is beautiful, comfortable for long sessions, fast on large chapters, easy to navigate, highly customizable, and responsive on every device.
+
+## Positioning
+
+A reader, a personal library, and a community in one app. Since 2026-12-31 it is a private tool, not a public product, so it has no market position to defend. No sharper competitive claim has been set; do not invent one.
+
+## Operating Context
+
+- **Desktop:** floating top navigation bar (the owner dropped the sidebar on 2026-12-31), large reading canvas, optional settings/comments sidebar, multi-column layouts.
+- **Tablet:** collapsible navigation, adaptable reader layout, responsive cards.
+- **Mobile:** mobile-first reading, bottom navigation, full-screen reader, touch-friendly controls, swipe navigation for manga, smooth vertical scrolling for manhwa, settings drawer.
+- Sessions are long. Chapters can be large, with very tall vertical images.
+
+## Capabilities and Constraints
+
+### Hard constraints
+
+- **Private use only (owner, 2026-12-31).** Chapters are read from Asura Scans and MangaDex. The owner accepted this because the app "won't be publicly used". PANEL stores no chapter pages and passes none on. **Before any public release, replace the chapter source with a licensed one.** (Until this date the rule was: legal content only, readers import their own files.)
+- **No locks worked around (2026-12-31).** A chapter source is only asked in the open, by a program that names itself. Where a site puts up a browser check, a login, a paywall, or a locked data service, PANEL does not get past it: the source is left out and that is said plainly.
+- **Not a static mockup.** Core features must really work. No non-functional buttons, fake interactions, or decorative controls.
+- **Manga and manhwa are both required.** Neither format is optional.
+- **Signing in is optional** (owner, 2026-12-27: "Signing in should not be the landing page, its just optional"). Anyone can open Home, Browse, and title pages. An account is needed only for the personal parts: the library, a saved reading place, and later comments and profiles. Reading a chapter needs no account (owner, 2026-12-31: "to be able to read, it should not require signing in").
+- **A catalogue and two chapter sources, nothing stored.** Names, covers, summaries, and scores come from AniList. Chapters come from Asura Scans (manhwa, matched by the title's own names) or MangaDex (matched by its AniList id), and only when they have them. PANEL stores neither the catalogue nor the pages. Page images pass through PANEL's server on their way to the reader, because MangaDex refuses browsers that ask from any site but localhost.
+- Each account's library, bookmarks, reading history, and private collections are isolated from other accounts.
+- Reusable components, maintainable architecture, clear API separation, proper error handling.
+- Skeleton loading states and designed empty states.
+
+### Main sections
+
+Home, Discover, My Library, Reading History, Bookmarks, Statistics, Community, Settings, User Profile. Navigation is persistent: a floating bar across the top from tablet width up, and a floating bar across the bottom on phones. (The sidebar was dropped on 2026-12-31.)
+
+### Home
+
+- **Hero:** welcome message, featured title with large cover art, title, description, Continue Reading and Add to Library buttons.
+- **Continue Reading:** recently opened titles with cover, title, current chapter, progress, last read date, and a continue action.
+- **Recently Added:** titles recently added to the library.
+- **Popular Categories:** Action, Adventure, Fantasy, Romance, Drama, Thriller, Mystery, Horror, Slice of Life, Isekai, Psychological, Comedy.
+- **Reading Overview:** total titles, completed, currently reading, chapters read, total reading time.
+
+### Discover
+
+- Search by title, author, artist, genre, and tags.
+- Lists: trending, popular manga, popular manhwa, recently updated, highest rated, recently completed.
+- Filters and sorting: manga or manhwa, genre, status (ongoing, completed, hiatus), release year, rating, popularity, alphabetical.
+- Poster cards with hover effects and quick actions.
+
+### My Library
+
+- Shelves: Currently Reading, Plan to Read, Completed, On Hold, Dropped, Favorites.
+- Grid and list views. Search, sort, and filter inside the library.
+- Custom collections, for example Favorite Romance, Completed Masterpieces, Psychological Thrillers, To Read This Year.
+- Per title: edit reading status, update chapter progress, personal rating, personal notes, reading history.
+- Add titles from the catalogue. (Adding a title by hand was removed together with importing on 2026-12-31.)
+
+### Reader (the core feature)
+
+The reader detects the format automatically and lets the user switch modes by hand.
+
+- **Manga mode:** single page, double page, right-to-left and left-to-right navigation, vertical scrolling option, fit width, fit height, original size, zoom, fullscreen, keyboard navigation, previous and next page, page counter, chapter navigation.
+- **Manhwa/webtoon mode:** continuous vertical scrolling, seamless image stacking, lazy loading, smooth scrolling, automatic progress tracking, adjustable reading width, background customization, scroll position restoration, jump to next chapter. Must handle long vertical images and large chapters.
+- **Toolbar:** previous and next chapter, previous and next page, reading mode selector, zoom, fullscreen, bookmark page, settings, return to library.
+- **Progress, saved automatically:** title, chapter, page, scroll position, last reading time, completion percentage. Synced across devices. Returning to a title restores the last position.
+
+### Reader settings
+
+A sidebar or collapsible panel inside the reader. Settings persist between sessions.
+
+- **Appearance:** dark, light, AMOLED, custom background color.
+- **Reading mode:** single page, double page, vertical scrolling, continuous scrolling.
+- **Reading direction:** right to left, left to right, vertical.
+- **Customization:** image fit, reading width, page spacing, scroll speed, keyboard shortcuts, auto-hide toolbar.
+- **Language:** preferred interface language.
+
+### Bookmarks
+
+- Bookmark the current page or panel. Add personal notes and tags.
+- Organize by title, preview pages, jump straight to a bookmarked page, edit or remove.
+- A dedicated bookmarks page shown as an image gallery.
+
+### Reading History
+
+A timeline showing cover, title, chapter, last reading date, reading duration, and status. Users can resume reading or remove entries.
+
+### Statistics
+
+- Totals: titles, chapters read, reading time, completed series, currently reading.
+- Most-read genres, monthly activity, weekly trends, reading streaks, favorite series.
+- Interactive charts.
+- A yearly reading recap in the spirit of Spotify Wrapped.
+
+### Community
+
+- Comments must belong to a specific title and chapter.
+- Avatars, likes and reactions, reply threads, report, sort by newest or popular, user profiles.
+- Spoiler protection: flagged comments stay hidden until the reader chooses to reveal them.
+
+### File import (removed 2026-12-31)
+
+The owner dropped this feature: "There's no need for the import feature". Chapters now come from MangaDex. Chapters imported before that date stay readable, and the old import tables stay in the database so a schema update never deletes rows.
+
+### AI reading assistant (optional)
+
+- Chapter summaries from user-provided content, spoiler-free recaps of chapters already read, explanations of unfamiliar terms, character reminders, reading notes, story-arc summaries.
+- Must respect reading progress. Never reveal anything from chapters the user has not read.
+- Optional. It must never interrupt normal reading.
+
+### Profile and account
+
+- **Profile:** picture, username, biography, favorite manga, favorite manhwa, statistics, public collections, reading activity.
+- **Account settings:** edit profile, change password, notification preferences, privacy, reading preferences, theme preferences, account management.
+
+### Notifications (in-app)
+
+New chapter releases for followed titles, reading reminders, replies to comments, likes and reactions, community activity, reading streak milestones. Users can customize which ones they get.
+
+### Data
+
+- Suggested entities: Users, UserProfiles, Titles, Chapters, UserLibrary, ReadingProgress, ReadingHistory, Bookmarks, Collections, CollectionItems, Comments, CommentReplies, Reactions, Notifications, UserSettings, ImportedFiles, ReadingStatistics.
+- Proper relationships, indexes, constraints, and timestamps.
+
+### Build order
+
+1. **Phase 1:** application layout, authentication, user dashboard, personal library, file importing.
+2. **Phase 2:** manga reader, manhwa reader, reading settings, reading progress sync, bookmarks.
+3. **Phase 3:** reading history, statistics dashboard, collections, user profiles.
+4. **Phase 4:** community comments, notifications, AI reading assistant.
+
+### Build status
+
+**Phase 1 is built and tested (2026-12-27):** app layout, sign up and sign in, Home, My Library, file import, plus a basic chapter view so imported chapters can be read and resumed.
+
+How it was built (decisions made during the build):
+
+- **Layout:** `client/` (React app), `server/` (Express API), `shared/contract.ts` (the API types both sides use). Run everything with `npm run dev` from the project root.
+- **Database in development:** an embedded PostgreSQL that starts with the app. Nothing to install. Data lives in `.data/pg`. In production, point `DATABASE_URL` at any PostgreSQL server.
+- **File storage:** local disk (`.data/storage`) behind a small storage interface. Supabase Storage or S3 can replace it later without touching the rest of the code.
+- **Import formats that work:** CBZ, ZIP, CBR, PDF, JPG, PNG, WebP. Pages are put in natural reading order and get a small preview image.
+- **Import limits:** 500 MB per archive or PDF, 40 MB per image, 1,000 pages per chapter, 500 files per upload, 2 GB unpacked per archive. All can be changed in `server/.env`.
+- **Sample data:** the app can generate 8 invented titles with drawn artwork. They are labelled "Sample" and can be loaded or removed from the account menu.
+- **Navigation shows only what is built**, so there are no dead links. Other sections are added as their phases ship.
+- **The chapter view is a stand-in.** It stacks the pages, saves the page you are on, and resumes there. Reading modes, zoom, and settings are Phase 2.
+- **Continue reading** lists only titles with something left to read that are not on the Completed or Dropped shelf. Finishing a chapter moves the reader's place to the next unread chapter.
+- **Design review:** an independent finish review ran on the built screens. Its eight fixes were applied and its verdict was "ship". The design system is recorded in `DESIGN.md`.
+- **Tested in a real browser:** sign up, sign in and out, sample data, library filters, title details, add/edit/remove, CBZ and image import, reading and resuming, keyboard-only use, reduced motion, phone and tablet layouts.
+- **Not used yet:** Framer Motion, GSAP, Recharts, Socket.IO. Each arrives with the phase that needs it.
+
+**Open catalogue added (2026-12-27).** The owner asked for a public landing page "similar to existing manga/manhwa reading sites but with better design". What changed:
+
+- **Home is public.** It is the catalogue's front page: a spotlight on one trending title with the trending ranking that chooses it (point, tab, or tap), a "Most popular" shelf with a Manga and Manhwa switch, one "What to read next" list with a switch (Top rated, New series, Just completed), and genre shortcuts. Under the page name a visitor reads the premise: "Find any series. Read it from your own files."
+- **For a signed-in reader, Home starts with "Continue reading":** the last title shown large with the page's one lime button ("Continue chapter N"). Their reading totals sit at the foot, and totals that are still zero are not shown.
+- **On phones the trending ranking is a strip of numbered covers.** Tapping one opens it. (Since 2026-12-29 every screen size uses this numbered row. See the redesign note below.)
+- **Browse** (new): search by name, filter by manga or manhwa, genre, status, and release year; sort by popularity, trending, rating, newest, or name.
+- **Title pages** (new): cover, summary, score, popularity, facts, themes, and recommendations. "Add to Library" keeps a title; chapters appear there once the reader imports their own files for it. The line "Chapters are not included. You read your own files after importing them." sits right under the button.
+- **Adding without an account** opens a small prompt next to the button that was pressed, with "Create account" and "Sign in". The visitor stays on the page.
+- **Every title panel takes its colour from its own cover.** When the catalogue gives no colour for a cover, it is read from the cover image. (Since 2026-12-29 the colour is a bright sheet, not a dark tint. See the redesign note below.)
+- **Library and Import** stay personal. A visitor who opens them sees a short explanation with "Create account" and "Sign in", not a sign-in wall.
+- **Catalogue source:** AniList, read by the server and cached (about 20 minutes for lists, an hour for a title). It allows roughly 30 requests a minute for the whole app, which is fine for development and small use; a busy public site would need its own copy of the data or a paid source.
+- **Left out on purpose:** adult titles and light novels; titles from outside Japan and Korea (the product is manga and manhwa).
+- **Differences from the Discover brief, and why:** search matches names only (the source cannot search by author or tag); "recently updated" became "New series" because the source has no feed of new chapters.
+- **Reading a planned title** moves it from "Plan to read" to "Currently reading" the first time one of its chapters is opened.
+- **Navigation:** Home, Browse, Library, Import.
+- **Sign out** returns to the public Home.
+- **Tested in a real browser:** browsing as a visitor, the add-to-library prompt (mouse, keyboard, phone), sign up and return to the same page, adding from Home, Browse, and a title page, importing a CBZ into a catalogue title (its catalogue cover is kept), reading and resuming, the move from "Plan to read" to "Currently reading", tap-to-select on the phone ranking, sign out, the account prompts, returning to the page after sign-in, and layouts from 360px to 1920px wide.
+- **Design review:** an independent review pass asked for eight fixes (premise up front, touch access to the spotlight, reliable tint, fewer repeated lists, a clearer way back into reading, a better account prompt, two layout bugs). All eight were applied and re-tested the same day.
+
+**Redesign (2026-12-29).** The owner looked at Home and said: "The design looks very generic, make it more modernized, and use better color schemes", and asked where the reading feature is. What changed:
+
+- **New look: black ink and coloured paper.** The page is near-black with warm off-white text. Each title is shown on a block of bright colour taken from its own cover, with black text on it, like a page printed on coloured stock. The old dark tinted panels are gone: most covers are yellow or orange, and those colours turned to brown when darkened.
+- **Trending is one row of numbered covers.** Pressing a cover opens that title on its coloured sheet right under the row (name, facts, summary, "Add to Library", "Details"). Pressing it again closes the sheet. A small notch on the sheet points at the open cover. Arrow keys move along the row.
+- **"Continue reading" sits on a sheet in its cover's colour**, with the other titles in progress beside it.
+- **"Read your own files" block on Home** (the one lime block). It says plainly that PANEL has no chapters of its own and gives the way in: "Create account" and "Sign in" for a visitor; "Import files" and "Load sample titles" for a signed-in reader. It goes away once the reader has chapters of their own.
+- **Where reading is:** Library, then a title, then a chapter. It needs imported files or the sample titles. The chapter view is still the Phase 1 stand-in; the full reader is Phase 2.
+- **Typeface changed to Public Sans** (self-hosted, open licence). Manrope is no longer loaded.
+- **Buttons, search fields, and navigation items are full pills.** Covers keep small 6px corners.
+- **Colours:** background `#0b0b0d`, text `#f4f2ed`, lime `#b5e61d`. A title with a grey or missing cover colour gets a plain newsprint sheet (`#d1cdc2`).
+- **Title pages** use the same coloured sheet for their header.
+- **Tested in a real browser** on a separate test copy: Home as a visitor and signed in, the cover row by mouse and keyboard, reduced motion, title page, Browse, Library, title details, the chapter view, Import, the add-title form, sign in and sign up, at phone, tablet, and desktop widths.
+- **The files from before the redesign** are kept in `.backup/before-redesign-2026-12-29/`.
+
+**Redesign (2026-12-31).** The owner said: "I'm not satisfied with the current design of the landing page and want it to feel more modern", with Netflix's landing page as the reference for the feel ("cinematic, dark, confident, with a strong hero, bold typography, and clear calls to action"), as inspiration and not a copy. During the work the owner also said: "I am not a fan of the sidebar", asked for a colour other than the light green, a clearer order of sections, a more modern navigation bar, and for phones to come first ("most people reads on their phone"). What changed:
+
+- **New look: the covers are the cinema.** The page is dark and cover artwork is the only bright thing on it. The artwork fades into the page instead of sitting in a box. The coloured sheets from 2026-12-29 are gone everywhere, including title pages.
+- **Home opens with a hero.** A visitor sees a tilted wall of covers behind the premise ("Find any series. Read it from your own files.") with "Create account" and "Browse the catalogue". A reader with something to resume sees that title instead: its cover as the artwork, its name large, the page strip, and "Continue chapter N".
+- **Order of Home:** hero, Continue reading (the next two titles in progress), Trending now, Most popular, What to read next, Genres, Your reading, then "Read your own files" as the page's close (until the reader has chapters of their own).
+- **Trending now** is still one row of covers, now behind large outlined numbers. The open title shows under the row on a dark stage with its own cover as the backdrop. Arrow keys still move along the row.
+- **Amber replaces lime.** Accent `#ffb224`. It marks the main action, the current selection, progress, and focus. On a stage the main button is paper-white, so amber never fights a cover.
+- **Headings use Bricolage Grotesque** (self-hosted, open licence). Public Sans stays for everything else.
+- **The sidebar is gone.** Navigation is a floating glass pill: across the top from 768px (name, the four sections, search, account), across the bottom on phones (Home, Browse, Library, Import, Account). One highlight slides to the current section. On phones the name and search sit in a glass row at the top of Home.
+- **Motion:** the hero fades in once, sections rise as they scroll into view, covers zoom a little under a mouse, buttons and covers press in, the navigation highlight slides. With reduced motion only the fades remain.
+- **Tested in a real browser** on a separate test copy: Home as a visitor and signed in (with sample titles), the account menu, the cover row by keyboard, the sliding highlight, reduced motion, Library and its details panel, Import, Browse, and a title page, at 360px to 1700px wide. No sideways scrolling at any width. **Not yet tried on a real phone.**
+- **The files from before this redesign** are kept in `.backup/before-redesign-2026-12-31/`.
+
+**Reading from MangaDex, import removed, new Browse (2026-12-31).** The owner said: "There's no need for the import feature", asked to "use an API for us to be able to read the mangas or manwhas, but this won't be publicly used so it is fine", and asked for a modernized Browse page with "some indicator for the rating", "like maybe star", and a better advanced filter. What changed:
+
+- **Import is gone.** The Import page, the form for adding a title by hand, the upload routes, their size limits, and the packages only they used (multer, yauzl, node-unrar-js, pdfjs-dist, @napi-rs/canvas) were removed. Chapters imported earlier stay readable.
+- **Chapters come from MangaDex** (`api.mangadex.org`, no key needed). A catalogue title is matched to MangaDex by its AniList id, never by name alone, so the wrong series is never shown. English chapters only, one translation per chapter number. All of this lives in one file, `server/src/source/mangadex.ts`, so the source can be swapped later.
+- **What is stored:** when a library title is opened, its chapter list is copied into the reader's library (number, name, page count, MangaDex id). Pages are never stored. Their addresses are fetched from MangaDex each time a chapter is opened. Progress, "Continue reading", and chapter counts work as before.
+- **Reading from a title page.** The public title page lists the chapters, newest first, each with the name of the group that translated it. For a signed-in reader, "Start reading" or pressing a chapter adds the title to the library and opens the reader. (At first a visitor got the account prompt here; later the same day reading was opened to everyone. See the next note.)
+- **Coverage is partial.** Series licensed in English often have nothing readable on MangaDex (Berserk has 404 chapters, Solo Leveling has none). The title page says so plainly and links to the title on MangaDex.
+- **When things go wrong:** the chapter list has its own loading, error, and empty states. A page that fails shows "Page N did not load." with "Try again". A chapter MangaDex has removed says so.
+- **Rating mark:** one amber star and the score out of 10 (for example 8.4), wherever a score is shown: posters, list rows, the hero, and the title page.
+- **Browse:** search, format pills, sort, and a "Filters" button that counts the filters in use. Filters open in a panel (a bottom sheet on phones, a side panel from 768px): several genres at once (a title must have all of them), minimum rating (7+, 8+, 9+), status, and a range of release years. Filters in use show as chips that can be removed one by one. They all live in the page address, so a filtered view can be bookmarked or shared.
+- **Navigation:** Home, Browse, Library, plus Account on phones.
+- **Home wording:** "Find any series. Read it here." The closing "Read your own files" block became "Keep your place" (create account, sign in), shown to visitors only.
+- **Tested in a real browser** on a separate test copy: opening and reading a MangaDex chapter, resuming it on a phone-sized screen, the library after reading, a title with nothing to read, a chapter that does not exist, every Browse filter, the filter panel by keyboard, at 360px to 1440px wide. No sideways scrolling. **Not yet tried on a real phone.**
+- **Limits to know:** pages load in MangaDex's smaller "data saver" quality.
+- **The files from before this change** are kept in `.backup/before-reader-api-2026-12-31/`.
+
+**Reading without an account, new title page, top rated first (2026-12-31, later the same day).** The owner said: "At default, in the browse, should be the highest rating to loweest", "to be able to read, it should not require signing in", and "improve as well the details page, maek it modernized as well". After seeing it on a phone-sized screen: "the image looks way too small, kindly improve it especially on the mobile view". What changed:
+
+- **Browse opens on "Top rated".** With no chosen order the list runs from the highest rating down. A search still opens on "Best match". "Most popular" is one choice away.
+- **Reading needs no account.** A visitor's "Start reading" or chapter opens the reader straight from the catalogue (`/title/<id>/read/<chapter number>`), with previous and next chapter. Nothing is saved for a visitor, and the end of each chapter says so with a link to create an account. A signed-in reader still reads through their library, which keeps their place; if they open a visitor's reading address they land on the title page.
+- **The title page opens on a hero**, like Home. The series' wide banner from AniList runs across the top and fades into the page; a title without a banner uses its cover (at the right on wide screens, as on Home). The cover stands in front, and on a phone it takes close to half the width. One line gives the rating first, then format, status, year, chapters, and volumes. The boxed panel and the row of big numbers are gone.
+- **The chapter list** shows how many chapters there are beside its heading and runs in two columns on wide screens.
+- **Page images pass through PANEL's server.** Found while testing: MangaDex's image servers answer "not found" to a browser unless the page it asks from is on localhost, except for pages many people read recently. A phone on the home network would have lost most pages of less-read chapters. Now the server fetches each page and passes it on, so it works from any device, and MangaDex never sees the reader's device. The server only fetches addresses MangaDex itself gave it.
+- **Tested in a real browser:** a visitor reading, moving to the next chapter, going back, a chapter that does not exist, chapters that failed before the fix, Browse's default order, and the title page with and without a banner at 360px to 1920px wide. On a separate test copy, signed in: reading through the library still keeps the place. **Not yet tried on a real phone.**
+- **Left out on purpose:** a visitor's place is not remembered on the device. An account is what keeps it.
+- **The files from before this change** are kept in `.backup/before-guest-reading-2026-12-31/`.
+
+**More places to read from, and a proper reading screen (2026-12-31, evening).** The owner said: "use asurascans as the reference for the mawha for the manwha reader", "comix.li for the manga or manwha that does not exist in asuracans", and "As for the redaer page, there should be buttons like go home, or go to details page of what you ar reading, switch chapters". What changed:
+
+- **Asura Scans is the first source for manhwa.** Its open data service (`api.asurascans.com`) answers a program that names itself. Solo Leveling went from nothing readable to 201 chapters, Omniscient Reader's Viewpoint to 322. Chapters Asura keeps for paying or early readers are left out until it opens them.
+- **comix.li could not be used.** Its pages only carry a title's details. The chapter list and the pages come from a data service that answers "Missing token" to anything but its own site, and the token is made by a deliberately scrambled script. Getting past that is breaking a lock, so PANEL does not do it. Asura's own web pages sit behind a browser check too, and those are not touched either: only its open data service is used.
+- **MangaDex stays** as the source for manga and the fallback for manhwa: when Asura does not have a title, has no chapters for it, or does not answer.
+- **The source is chosen per title, automatically.** The first source in the title's list that has chapters is used, and the title page names it ("Chapters are read from Asura Scans"). A source that fails is left alone for a minute, so nobody waits on it at every tap.
+- **Matching by name is strict.** Asura keeps no catalogue id, so a title matches only when exactly one Korean series there carries one of the title's own names (English, romanised, or Korean). A series' own title beats one that only lists the name as an alias ("Solo Leveling" over its sequel). Anything less sure is no match, and MangaDex is asked instead.
+- **The library keeps working across sources.** Each chapter remembers where it came from (`asura:<series>:<number>`, or a bare MangaDex id as before). Chapters already in a library keep their source and the reader's place; new numbers are added from whichever source the title uses now. No database change was needed.
+- **The reading screen has two bars.** Above: Home, the title and chapter with the page count, and Details (the title's page). Below, in thumb reach: Prev, Chapters, Next. "Chapters" opens the full list (a sheet on phones, a side panel on wide screens) on the chapter being read, with read chapters marked and a "Go to chapter" field once a title has more than 30. The bars step aside on the way down the page and return on the way up, on a tap, at the end of the chapter, or for the keyboard.
+- **Manhwa reads as one strip.** Asura gives each page's size, so the page holds its place before the image arrives and nothing jumps.
+- **Tested in a real browser:** as a visitor (title page, start reading, bars hiding and returning, the chapter list, jumping to a chapter, Prev and Next, Details, Home, first and last chapter, manga with its gaps, 360px to 1440px, with and without reduced motion) and signed in on a separate test copy (a manhwa added from Asura, read marks, the place kept and resumed, a title added earlier from MangaDex still reading). With Asura made to answer "blocked", titles fell back to MangaDex. **Not yet tried on a real phone.**
+- **Limits to know:** Asura's pages are large (often 300 KB to 1 MB each). If Asura closes its data service or renames a series, those chapters stop loading and the title falls back to MangaDex for new ones.
+- **The files from before this change** are kept in `.backup/before-more-sources-2026-12-31/`.
+
+### Open decisions
+
+- **A visitor's reading place.** Reading is open to everyone since 2026-12-31, but only an account keeps the place. Remembering a visitor's place on their own device is possible later if it is missed.
+- **Chapter coverage for manga.** Manhwa is covered by Asura Scans since 2026-12-31. Manga still depends on MangaDex alone, which has nothing readable for many licensed series. comix.li was the owner's pick for this gap and cannot be used (see above); another open source could fill it.
+- **Catalogue at scale.** AniList's request limit is shared by all visitors. Decide on a long-term source before a public launch.
+- **AI provider** for the reading assistant.
+- **Production hosting** for the database and file storage.
+
+## Brand Commitments
+
+- **Name:** PANEL. The owner chose it "for now" on 2026-12-27, so it may change later (EPILOG was considered).
+- **Visual reference:** received 2026-12-27 and saved at `.impeccable/reference/owner-reference.png` (a dark reader screen with lime pill buttons). The owner's guidance on it: "I'm not saying to totally follow this exactly, like the color etc, what i am trying to say is it should be modernized, provides great user-experience, and very different from the usual reading sites." So it is a mood, not a template: calm dark layout, big plain titles, pill choices with a lime outline, room to breathe. Its reader composition (a large reading area with a settings/comments sidebar) guides the Phase 2 reader.
+- **Direction stated by the owner:** dark-first, minimalist, modern, premium, cinematic. Black and charcoal backgrounds. Lime-green accent for active states and important actions. Rounded containers (about 12–20px) with subtle borders. Smooth transitions, micro-interactions, and subtle hover animations. Clean, highly readable typography. Consistent spacing. High-quality cover artwork. No visual clutter.
+- **Suggested palette:** primary background `#0A0A0A`, secondary background `#141414`, card `#1B1B1B`, elevated `#222222`, accent `#B5E61D`, primary text `#FFFFFF`, secondary text `#A0A0A0`, muted text `#666666`, borders `#303030`.
+- **Suggested typefaces:** Inter, Manrope, or Plus Jakarta Sans. Manrope was used until 2026-12-29. **In use now:** Bricolage Grotesque for headings and names (since 2026-12-31) and Public Sans for everything else, both self-hosted.
+- **Amber is PANEL's own colour (since 2026-12-31; it was lime before).** It marks the primary action on the dark page, the current selection, progress, and focus. Cover art supplies every other colour.
+- **Cover artwork is the page's light (since 2026-12-31).** It fills the hero and sits behind a featured title, fading into the dark page. The coloured sheets of 2026-12-29 were removed.
+- **Colours in use since 2026-12-31:** background `#0b0b0d`, layers `#121215` / `#19191d` / `#212126`, borders `#35353c`, text `#f4f2ed`, secondary text `#aba9a4` and `#8f8d89`, accent `#ffb224` (amber). These replace the suggested palette above.
+- **Text contrast.** The suggested muted grey `#666666` is too faint for small text, so readable secondary text uses lighter greys (now `#aba9a4` and `#8f8d89`). The faintest grey is kept for disabled and decorative marks.
+- **Signature detail:** the page strip. Progress is drawn as one tick per page or chapter, lit up to where the reader stopped.
+- No logo exists yet.
+
+## Evidence on Hand
+
+- **The reference image arrived on 2026-12-27** (see Brand Commitments).
+- Phase 1 code exists and runs (see Build status). No real content files, licensed cover art, or logo exist yet; sample titles use artwork the app draws itself.
+- Realistic sample data is allowed during development. The app must stay ready for real database integration.
+- Title metadata comes from AniList (in use since 2026-12-27). Jikan remains an alternative.
+- Chapters come from Asura Scans (manhwa) and MangaDex (in use since 2026-12-31).
+
+## Product Principles
+
+1. The reading experience matters most. Every other feature supports it.
+2. Manga and manhwa are equals. Each gets a reader built for its format.
+3. Private use only. Chapters are read from their source at the moment of reading; the app stores and passes on none of them.
+4. Everything shown must work. No decorative controls.
+5. Phone and desktop are both first-class.
+
+## Accessibility & Inclusion
+
+No formal standard has been set. The brief requires excellent readability, keyboard navigation in the reader, touch-friendly controls, and a selectable interface language.

@@ -1,0 +1,712 @@
+@import 'tailwindcss';
+
+/*
+  Public Sans, self-hosted. Two files: Latin, and the extended set that carries the macrons in
+  romanised names. The licence sits beside them in assets/fonts/OFL.txt.
+*/
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/public-sans-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+100-130, U+134-148, U+14A-151, U+154-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1D4, U+1EA-1EB, U+1FA-21B, U+237, U+259, U+2C7, U+2DD, U+1E0C-1E0D,
+    U+1E24-1E25, U+1E44-1E45, U+1E5A-1E5B, U+1E62-1E63, U+1E6C-1E6D, U+1E80-1E85, U+1E92-1E93, U+1EF2-1EF9, U+2020, U+20A1, U+20A3-20A4, U+20A6, U+20A9,
+    U+20AB, U+20B9-20BA, U+2113;
+}
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/public-sans-latin.woff2') format('woff2');
+  unicode-range:
+    U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+2013-2014, U+2018-201A, U+201C-201E,
+    U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+/*
+  Bricolage Grotesque, self-hosted (Latin). The display face: Home's hero line, its section
+  headings, a featured title's name, and the rank numerals. Licence: assets/fonts/OFL-bricolage-grotesque.txt.
+*/
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('./assets/fonts/bricolage-grotesque-latin.woff2') format('woff2');
+}
+
+/*
+  PANEL tokens. The app is a dark room: a near-black ground with paper-white type, lit by cover
+  artwork. PANEL's own colour is amber, for the way forward, the current choice, and progress.
+*/
+@theme {
+  --font-sans: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+  /* Names and headings. Public Sans is set at its own spacing; nothing is tracked in. */
+  --font-weight-title: 630;
+
+  --color-ground: #0b0b0d;
+  --color-layer: #121215;
+  --color-card: #19191d;
+  --color-raised: #212126;
+  --color-raised-hover: #2b2b31;
+  --color-line: #35353c;
+  --color-line-soft: #232328;
+
+  --color-accent: #ffb224;
+  --color-accent-hover: #ffc552;
+  --color-accent-press: #e89b0c;
+  --color-on-accent: #0b0b0d;
+  --color-accent-wash: #ffb2241f;
+
+  /* Paper white, a little warm, so long sessions are not lit by pure white. */
+  --color-ink: #f4f2ed;
+  --color-ink-2: #aba9a4;
+  /* Smallest grey that still passes 4.5:1 on the card layer. */
+  --color-ink-3: #8f8d89;
+  /* Disabled text and decorative marks only. */
+  --color-ink-off: #6a696d;
+
+  --color-danger: #ff6b5e;
+  --color-danger-wash: #ff6b5e1f;
+
+  /* Fixed rem scale, about 1.2 between steps. Product UI does not use fluid type. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.375rem;
+  --text-md: 1rem;
+  --text-md--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.125rem;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 2.5rem;
+  /* The two display steps. Only a featured title's name and the closing heading are set this large. */
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 3.125rem;
+  --text-5xl: 3.75rem;
+  --text-5xl--line-height: 3.875rem;
+  /* Home's hero line on wide screens. Nothing else. */
+  --text-6xl: 4.5rem;
+  --text-6xl--line-height: 4.625rem;
+  --text-7xl: 5.5rem;
+  --text-7xl--line-height: 5.5rem;
+
+  /* Printed things are nearly square-cornered; things you press are round. */
+  --radius-cover: 6px;
+  --radius-control: 12px;
+  --radius-panel: 14px;
+  --radius-sheet: 14px;
+
+  /* Strong curves; the built-in CSS easings are too weak to read at UI durations. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --breakpoint-xs: 26rem;
+  --breakpoint-3xl: 100rem;
+
+  --shadow-panel: 0 18px 48px -12px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4);
+}
+
+@layer base {
+  /*
+    What the shared parts are made of on the ground. A stage swaps the main button's for its own,
+    so one Button serves both without being told where it is.
+  */
+  :root {
+    --btn-bg: var(--color-accent);
+    --btn-bg-hover: var(--color-accent-hover);
+    --btn-bg-press: var(--color-accent-press);
+    --btn-fg: var(--color-on-accent);
+    --btn-off-bg: var(--color-raised);
+    --btn-off-fg: var(--color-ink-off);
+    --btn2-bg: var(--color-raised);
+    --btn2-bg-hover: var(--color-raised-hover);
+    --btn2-line: var(--color-line);
+    --btn2-fg: var(--color-ink);
+    --strip-on: var(--color-accent);
+    --strip-off: var(--color-line);
+    --cover-edge: rgb(255 255 255 / 0.08);
+  }
+
+  html {
+    color-scheme: dark;
+    background: var(--color-ground);
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-line) transparent;
+    scrollbar-width: thin;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: 450;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: var(--color-accent);
+  }
+
+  /* On fields the ring sits on the border, so focus reads as one line, not two. */
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline-offset: -1px;
+  }
+
+  /* Native pickers follow the dark scheme; this keeps their arrow from doubling ours. */
+  select {
+    appearance: none;
+  }
+
+  ::placeholder {
+    color: var(--color-ink-3);
+    opacity: 1;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Display lettering. One weight and one spacing wherever it is used, so it is set as a unit. */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 740;
+  letter-spacing: -0.025em;
+}
+
+/* Press feedback shared by everything pressable: 160ms, transform only. */
+@utility pressable {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+/* Thin scroll area for shelves that scroll sideways. */
+@utility shelf-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@layer components {
+  /* Loading placeholder. A slow sweep, not a pulse, so it reads as "arriving". */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-card);
+    border-radius: var(--radius-control);
+  }
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.05), transparent);
+    animation: skeleton-sweep 1.4s linear infinite;
+  }
+
+  /*
+    A stage that opens under its row and pushes the page down. Height is the one thing with no
+    transform to stand in for it, so it is kept short. Closed, it is out of reach of Tab as well.
+  */
+  .reveal {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 220ms var(--ease-out);
+  }
+  .reveal > * {
+    min-height: 0;
+    overflow: hidden;
+    transition: visibility 0s;
+  }
+  .reveal[data-open='false'] {
+    grid-template-rows: 0fr;
+  }
+  .reveal[data-open='false'] > * {
+    visibility: hidden;
+    transition: visibility 0s 220ms;
+  }
+
+  /*
+    A row of covers that scrolls sideways and bleeds to the page margins. The covers are sized so a
+    whole number of them fit and the next one shows just under half: a cut cover says "there is more".
+  */
+  .shelf {
+    --shelf-n: 2;
+    --shelf-gap: 1rem;
+    --shelf-pad: 1rem;
+    display: flex;
+    gap: var(--shelf-gap);
+    margin-inline: calc(var(--shelf-pad) * -1);
+    padding-inline: var(--shelf-pad);
+    scroll-padding-inline: var(--shelf-pad);
+  }
+  .shelf > * {
+    flex: none;
+    width: calc((100% + var(--shelf-pad) - var(--shelf-n) * var(--shelf-gap)) / (var(--shelf-n) + 0.45));
+    scroll-snap-align: start;
+  }
+  @media (min-width: 40rem) {
+    .shelf {
+      --shelf-n: 3;
+      --shelf-gap: 1.25rem;
+      --shelf-pad: 1.5rem;
+    }
+  }
+  @media (min-width: 48rem) {
+    .shelf {
+      --shelf-n: 4;
+    }
+  }
+  @media (min-width: 64rem) {
+    .shelf {
+      --shelf-n: 5;
+      --shelf-pad: 2.5rem;
+    }
+  }
+  @media (min-width: 80rem) {
+    .shelf {
+      --shelf-n: 6;
+    }
+  }
+  @media (min-width: 96rem) {
+    .shelf {
+      --shelf-n: 7;
+    }
+  }
+  /*
+    The ranked row on Home. Each cover has its numeral standing beside it, a little behind, drawn
+    as an outline; the open one is filled in amber. Everything is sized from the cover's width (--w),
+    and an item is as wide as its numeral makes it.
+  */
+  .shelf.shelf-rank > * {
+    width: auto;
+  }
+  .rank {
+    --w: 7rem;
+    display: grid;
+    grid-template-columns: auto var(--w);
+    align-items: end;
+  }
+  .rank-n {
+    margin-right: calc(var(--w) * -0.24);
+    font-family: var(--font-display);
+    font-size: calc(var(--w) * 1.1);
+    font-weight: 800;
+    line-height: 0.76;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--color-ink-off);
+    transition:
+      color 150ms ease,
+      -webkit-text-stroke-color 150ms ease;
+  }
+  /* Two figures take the room of one and a half. */
+  .rank-n[data-wide] {
+    font-size: calc(var(--w) * 0.86);
+    letter-spacing: -0.07em;
+  }
+  .rank[aria-expanded='true'] .rank-n {
+    color: var(--color-accent);
+    -webkit-text-stroke-color: var(--color-accent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .rank:hover:not([aria-expanded='true']) .rank-n {
+      -webkit-text-stroke-color: var(--color-ink-2);
+    }
+  }
+  @media (min-width: 40rem) {
+    .rank {
+      --w: 8.5rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .rank {
+      --w: 9.5rem;
+    }
+  }
+  @media (min-width: 96rem) {
+    .rank {
+      --w: 10.5rem;
+    }
+  }
+
+  /*
+    The navigation bars: a pill of smoked glass floating over the page, at the top from 768px and
+    at the foot on phones. The blur is what keeps their words readable over covers.
+  */
+  .navbar {
+    background-color: color-mix(in oklab, var(--color-layer) 80%, transparent);
+    backdrop-filter: blur(20px) saturate(1.5);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.08),
+      0 10px 32px -10px rgb(0 0 0 / 0.7);
+  }
+  /* A tab is a control: holding a finger on it should not select its label or open a link preview. */
+  .navbar a,
+  .navbar button {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /*
+    Artwork behind words: the hero's wall of covers, or one title's cover cropped wide. It is
+    masked away toward the words, not darkened by a gradient laid over it, so the ground stays
+    the ground. A band across the top on small screens; the right side from 1280px, unless the
+    picture is itself wide (a title's banner), which stays a band at every width.
+  */
+  .art {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: var(--art-band, 60%);
+    overflow: hidden;
+    pointer-events: none;
+    /* --art-clear is how much of the band's foot shows no picture at all, for words that start inside the band. */
+    mask-image: linear-gradient(to top, transparent var(--art-clear, 0%), #000 var(--art-full, 75%));
+  }
+  @media (min-width: 80rem) {
+    .art:not([data-wide]) {
+      inset: 0 0 0 auto;
+      width: 62%;
+      height: auto;
+      mask-image: linear-gradient(to right, transparent 16%, #000 72%), linear-gradient(to top, transparent, #000 var(--art-foot, 42%));
+      mask-composite: intersect;
+    }
+  }
+
+  /* A title's wide picture on a wide screen also thins toward the left, where the words stand over it. */
+  @media (min-width: 64rem) {
+    .stage > .art[data-wide] {
+      mask-image: linear-gradient(to right, rgb(0 0 0 / 0.3), #000 64%), linear-gradient(to top, transparent var(--art-clear, 0%), #000 var(--art-full, 75%));
+      mask-composite: intersect;
+    }
+  }
+
+  /* The hero's artwork: covers from the catalogue, hung as a wall and turned a few degrees. */
+  .wall {
+    position: absolute;
+    inset: -25% -14% auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    rotate: -7deg;
+    /* It settles into place once, when the catalogue arrives. */
+    transition:
+      opacity 800ms var(--ease-out),
+      scale 1100ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      scale: 1.08;
+    }
+  }
+  .wall > :nth-child(even) {
+    translate: 0 2rem;
+  }
+  @media (min-width: 40rem) {
+    .wall {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.875rem;
+    }
+  }
+  @media (min-width: 80rem) {
+    .wall {
+      inset: -22% -10% auto 2%;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+
+  /* The hero's words arrive in reading order, each a beat after the last (--i counts the beats). */
+  .rise {
+    transition:
+      opacity 500ms var(--ease-out),
+      translate 500ms var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 70ms);
+    @starting-style {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+
+  /*
+    A stage: one title given room on the dark page, with its own cover as the picture behind it.
+    Its main action is paper-white, so amber stays PANEL's own.
+  */
+  .stage {
+    --art-band: 11rem;
+    --art-foot: 0%;
+    --btn-bg: var(--color-ink);
+    --btn-bg-hover: #fff;
+    --btn-bg-press: var(--color-ink-2);
+    --btn-fg: var(--color-ground);
+  }
+
+  /*
+    Content that replaces other content in the same frame (the open stage on Home). It starts most
+    of the way there, so going through the ranking never flashes an empty stage.
+  */
+  .swap {
+    transition: opacity 160ms var(--ease-out);
+    @starting-style {
+      opacity: 0.35;
+    }
+  }
+
+  /*
+    The inspector overlay: a bottom sheet on phones, a side panel from 768px.
+    It follows the finger while swiping (the --drawer-swipe-* values come from Base UI),
+    and the exit is scaled by how hard it was flung.
+  */
+  .inspector-popup {
+    transform: translateY(var(--drawer-swipe-movement-y, 0px));
+    transition: transform 400ms var(--ease-drawer);
+    will-change: transform;
+  }
+  .inspector-popup[data-swiping] {
+    transition-duration: 0ms;
+  }
+  .inspector-popup[data-starting-style],
+  .inspector-popup[data-ending-style] {
+    transform: translateY(100%);
+  }
+  .inspector-popup[data-ending-style] {
+    transition-duration: calc(var(--drawer-swipe-strength, 1) * 300ms);
+  }
+  @media (min-width: 48rem) {
+    .inspector-popup {
+      transform: translateX(var(--drawer-swipe-movement-x, 0px));
+    }
+    .inspector-popup[data-starting-style],
+    .inspector-popup[data-ending-style] {
+      transform: translateX(100%);
+    }
+  }
+
+  /* The same inspector, docked beside the library on wide screens. It only needs to arrive. */
+  .dock {
+    transition:
+      transform 260ms var(--ease-drawer),
+      opacity 200ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateX(1.5rem);
+    }
+  }
+
+  /*
+    The reader's floating bars. They step aside while the reader moves down the page and come back
+    on the way up, or on a tap. Each leaves by the edge it sits on: up by default, the rail to the
+    side, and the chapter stepper down while it sits at the foot (phones). A bar that holds the
+    keyboard's focus always stays in view.
+  */
+  .reader-bar {
+    transition: transform 250ms var(--ease-out);
+  }
+  .reader-bar[data-hidden]:not(:focus-within) {
+    transform: translateY(calc(-100% - 1.5rem));
+    transition-duration: 200ms;
+  }
+  .reader-bar[data-hidden][data-edge='side']:not(:focus-within) {
+    transform: translateX(calc(100% + 1.5rem));
+  }
+  @media (width < 48rem) {
+    .reader-bar[data-hidden][data-edge='foot']:not(:focus-within) {
+      transform: translateY(calc(100% + 1.5rem + env(safe-area-inset-bottom, 0px)));
+    }
+  }
+
+  .scrim {
+    opacity: calc(1 - var(--drawer-swipe-progress, 0));
+    transition: opacity 400ms var(--ease-drawer);
+  }
+  .scrim[data-swiping] {
+    transition-duration: 0ms;
+  }
+  .scrim[data-starting-style],
+  .scrim[data-ending-style] {
+    opacity: 0;
+  }
+  .scrim[data-ending-style] {
+    transition-duration: calc(var(--drawer-swipe-strength, 1) * 300ms);
+  }
+
+  .menu-popup {
+    transform-origin: var(--transform-origin);
+    transition:
+      transform 160ms var(--ease-out),
+      opacity 160ms var(--ease-out);
+  }
+  .menu-popup[data-starting-style],
+  .menu-popup[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  .dialog-popup {
+    transition:
+      transform 220ms var(--ease-out),
+      opacity 220ms var(--ease-out);
+  }
+  .dialog-popup[data-starting-style],
+  .dialog-popup[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/*
+  Sections lower on the page come up out of the dark as they are scrolled to. The effect is tied
+  to the scroll position, so it needs no script; a browser without scroll timelines shows the
+  page as it is.
+*/
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .emerge {
+      animation: emerge linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 14rem;
+    }
+  }
+}
+
+@keyframes emerge {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Fewer and gentler, not zero: keep the fades, drop the travel. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+  .dock {
+    transition: opacity 200ms ease;
+    @starting-style {
+      transform: none;
+    }
+  }
+  .wall,
+  .rise {
+    transition: opacity 200ms ease;
+    @starting-style {
+      scale: none;
+      translate: none;
+    }
+  }
+  /* The panel still tracks a swipe, but opens and closes with a fade instead of travelling. */
+  .inspector-popup {
+    transition: opacity 200ms ease;
+  }
+  .inspector-popup[data-starting-style],
+  .inspector-popup[data-ending-style] {
+    transform: none;
+    opacity: 0;
+    transition-duration: 200ms;
+  }
+  .scrim,
+  .scrim[data-ending-style] {
+    transition: opacity 200ms ease;
+  }
+  /* The reader's bars fade where they stand. Hidden, they are out of reach until they are back. */
+  .reader-bar {
+    transition:
+      opacity 200ms ease,
+      visibility 200ms;
+  }
+  .reader-bar[data-hidden]:not(:focus-within),
+  .reader-bar[data-hidden][data-edge]:not(:focus-within) {
+    transform: none;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .menu-popup[data-starting-style],
+  .menu-popup[data-ending-style],
+  .dialog-popup[data-starting-style],
+  .dialog-popup[data-ending-style] {
+    transform: none;
+  }
+  .pressable:active:not(:disabled) {
+    transform: none;
+  }
+  /* The stage opens at once instead of growing. */
+  .reveal,
+  .reveal[data-open='false'] > * {
+    transition: none;
+  }
+}

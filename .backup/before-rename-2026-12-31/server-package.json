@@ -1,0 +1,38 @@
+{
+  "name": "panel-server",
+  "private": true,
+  "version": "0.1.0",
+  "description": "PANEL API: accounts, personal library, file import, and reading progress.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "db": "tsx scripts/db.ts",
+    "db:wait": "tsx scripts/wait-for-db.ts",
+    "db:push": "prisma db push && prisma generate",
+    "db:generate": "prisma generate",
+    "dev": "tsx watch --clear-screen=false src/index.ts",
+    "build": "prisma generate && tsc --noEmit",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "better-auth": "^1.7.32",
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "embedded-postgres": "^19.0.0-beta.20",
+    "prisma": "^7.10.1",
+    "typescript": "^7.1.2"
+  }
+}

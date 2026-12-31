@@ -1,0 +1,639 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T08:36:57.619Z",
+  "title": "Design System: PANEL",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "#0a0a0a",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#141414",
+          "#1b1b1b",
+          "#222222",
+          "#303030",
+          "#666666",
+          "#a0a0a0",
+          "#f2f2f2"
+        ]
+      },
+      "layer": {
+        "role": "neutral",
+        "displayName": "Layer",
+        "canonical": "#141414",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#141414",
+          "#1b1b1b",
+          "#222222",
+          "#303030",
+          "#666666",
+          "#a0a0a0",
+          "#f2f2f2"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card",
+        "canonical": "#1b1b1b",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#141414",
+          "#1b1b1b",
+          "#222222",
+          "#303030",
+          "#666666",
+          "#a0a0a0",
+          "#f2f2f2"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised",
+        "canonical": "#222222",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#141414",
+          "#1b1b1b",
+          "#222222",
+          "#303030",
+          "#666666",
+          "#a0a0a0",
+          "#f2f2f2"
+        ]
+      },
+      "raised-hover": {
+        "role": "neutral",
+        "displayName": "Raised Hover",
+        "canonical": "#2a2a2a",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#141414",
+          "#1b1b1b",
+          "#222222",
+          "#303030",
+          "#666666",
+          "#a0a0a0",
+          "#f2f2f2"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#303030",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#141414",
+          "#1b1b1b",
+          "#222222",
+          "#303030",
+          "#666666",
+          "#a0a0a0",
+          "#f2f2f2"
+        ]
+      },
+      "line-soft": {
+        "role": "neutral",
+        "displayName": "Line Soft",
+        "canonical": "#222222",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#141414",
+          "#1b1b1b",
+          "#222222",
+          "#303030",
+          "#666666",
+          "#a0a0a0",
+          "#f2f2f2"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Page Lime",
+        "canonical": "#b5e61d",
+        "tonalRamp": [
+          "#1f2a00",
+          "#3a4d05",
+          "#567309",
+          "#74990f",
+          "#93bf15",
+          "#b5e61d",
+          "#cdf26a",
+          "#eafbc0"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Lime Lift",
+        "canonical": "#c5f043",
+        "tonalRamp": [
+          "#1f2a00",
+          "#3a4d05",
+          "#567309",
+          "#74990f",
+          "#93bf15",
+          "#b5e61d",
+          "#cdf26a",
+          "#eafbc0"
+        ]
+      },
+      "accent-press": {
+        "role": "primary",
+        "displayName": "Lime Press",
+        "canonical": "#a2cf14",
+        "tonalRamp": [
+          "#1f2a00",
+          "#3a4d05",
+          "#567309",
+          "#74990f",
+          "#93bf15",
+          "#b5e61d",
+          "#cdf26a",
+          "#eafbc0"
+        ]
+      },
+      "on-accent": {
+        "role": "neutral",
+        "displayName": "On Lime",
+        "canonical": "#0a0a0a",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#141414",
+          "#1b1b1b",
+          "#222222",
+          "#303030",
+          "#666666",
+          "#a0a0a0",
+          "#f2f2f2"
+        ]
+      },
+      "accent-wash": {
+        "role": "primary",
+        "displayName": "Lime Wash",
+        "canonical": "#b5e61d1f",
+        "tonalRamp": [
+          "#1f2a00",
+          "#3a4d05",
+          "#567309",
+          "#74990f",
+          "#93bf15",
+          "#b5e61d",
+          "#cdf26a",
+          "#eafbc0"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#141414",
+          "#1b1b1b",
+          "#222222",
+          "#303030",
+          "#666666",
+          "#a0a0a0",
+          "#f2f2f2"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "#a0a0a0",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#141414",
+          "#1b1b1b",
+          "#222222",
+          "#303030",
+          "#666666",
+          "#a0a0a0",
+          "#f2f2f2"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "canonical": "#8c8c8c",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#141414",
+          "#1b1b1b",
+          "#222222",
+          "#303030",
+          "#666666",
+          "#a0a0a0",
+          "#f2f2f2"
+        ]
+      },
+      "ink-off": {
+        "role": "neutral",
+        "displayName": "Ink Off",
+        "canonical": "#666666",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#141414",
+          "#1b1b1b",
+          "#222222",
+          "#303030",
+          "#666666",
+          "#a0a0a0",
+          "#f2f2f2"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Signal Red",
+        "canonical": "#ff6b5e",
+        "tonalRamp": [
+          "#2b0a07",
+          "#5c1610",
+          "#8f251c",
+          "#c23a2e",
+          "#e85546",
+          "#ff6b5e",
+          "#ff9c93",
+          "#ffe1de"
+        ]
+      },
+      "danger-wash": {
+        "role": "tertiary",
+        "displayName": "Red Wash",
+        "canonical": "#ff6b5e1f",
+        "tonalRamp": [
+          "#2b0a07",
+          "#5c1610",
+          "#8f251c",
+          "#c23a2e",
+          "#e85546",
+          "#ff6b5e",
+          "#ff9c93",
+          "#ffe1de"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "A title's name where it is given room: the title page from 1024px; the Home spotlight from 1024px to 1279px and from 1440px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles, and a spotlight or title page name wherever it is not at Display."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Home's own heading, the resume lead's name, empty-state and error headings, figures, the wordmark."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings, the inspector's title name, dialog titles, rank numbers beside the spotlight."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Descriptions, summaries, and empty-state copy; input and large-button text; the account prompt's heading at 800."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "The default text size; bold for names, buttons, pills, tabs, navigation."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, small inspector headings, metadata lines, a poster's name."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Last-read lines, facts under posters, counts under covers, bottom-navigation labels, the Sample and In library tags."
+      }
+    },
+    "shadows": [
+      {
+        "name": "panel",
+        "value": "0 18px 48px -12px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4)",
+        "purpose": "Menus, dialogs, and the overlay inspector. Nothing in page flow."
+      },
+      {
+        "name": "scrim",
+        "value": "rgb(0 0 0 / 0.7)",
+        "purpose": "Backdrop behind dialogs and the overlay inspector; fades with swipe progress."
+      },
+      {
+        "name": "cover-ring",
+        "value": "inset 0 0 0 1px rgb(255 255 255 / 0.08)",
+        "purpose": "Inner hairline that keeps dark covers from melting into the ground."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Presses, arrivals, menus, dialogs."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Token defined for on-screen movement; no component uses it yet."
+      },
+      {
+        "name": "ease-drawer",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "The inspector (overlay and docked) and its scrim."
+      },
+      {
+        "name": "press",
+        "value": "transform scale(0.97), 160ms ease-out",
+        "purpose": "Feedback on everything pressable."
+      },
+      {
+        "name": "color-change",
+        "value": "150ms ease",
+        "purpose": "Background, border, text colour, and opacity changes on controls."
+      },
+      {
+        "name": "menu",
+        "value": "160ms ease-out, from opacity 0 and scale(0.96) at the trigger origin",
+        "purpose": "Menus and the account prompt open and close."
+      },
+      {
+        "name": "dialog",
+        "value": "220ms ease-out, from opacity 0 and scale(0.96)",
+        "purpose": "Confirm dialogs."
+      },
+      {
+        "name": "arrive",
+        "value": "220ms ease-out, from opacity 0 and scale(0.96)",
+        "purpose": "New thumbnails and rows."
+      },
+      {
+        "name": "dock",
+        "value": "transform 260ms ease-drawer from translateX(1.5rem), opacity 200ms ease-out",
+        "purpose": "The docked inspector arriving."
+      },
+      {
+        "name": "drawer",
+        "value": "transform 400ms ease-drawer; exit 300ms scaled by swipe strength; 0ms while swiping",
+        "purpose": "The overlay inspector: up from the bottom on phones, in from the right from 768px."
+      },
+      {
+        "name": "cover-fade",
+        "value": "opacity 200ms ease-out",
+        "purpose": "Cover images appear once loaded."
+      },
+      {
+        "name": "skeleton-sweep",
+        "value": "1.4s linear infinite",
+        "purpose": "Loading placeholder: a slow light sweep, not a pulse."
+      },
+      {
+        "name": "spinner",
+        "value": "700ms linear infinite",
+        "purpose": "Loading buttons."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "opacity 200ms ease; travel, scale, and sweep removed",
+        "purpose": "prefers-reduced-motion: fades stay, movement goes."
+      },
+      {
+        "name": "swap",
+        "value": "opacity 160ms ease-out, from opacity 0.35",
+        "purpose": "Content replaced in place: the spotlight's title, the switched list. Opacity only."
+      },
+      {
+        "name": "tint",
+        "value": "background-color 300ms ease",
+        "purpose": "A tinted panel changing from one cover's colour to the next."
+      },
+      {
+        "name": "strip-choice",
+        "value": "opacity 150ms, between 0.55 and 1",
+        "purpose": "Covers in the phone ranking strip as the choice moves."
+      },
+      {
+        "name": "shelf-step",
+        "value": "scrollBy 80% of the row, smooth; instant under reduced motion",
+        "purpose": "The back and forward buttons on a shelf."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "416px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "spotlight-wide",
+        "value": "1440px"
+      },
+      {
+        "name": "2xl",
+        "value": "1536px"
+      },
+      {
+        "name": "3xl",
+        "value": "1600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one solid lime action of a view.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Continue reading</button>",
+      "css": ".ds-btn{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;border:1px solid transparent;font-size:.875rem;font-weight:700;white-space:nowrap;cursor:pointer;user-select:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid #b5e61d;outline-offset:2px}.ds-btn-primary{background:#b5e61d;color:#0a0a0a}.ds-btn-primary:hover{background:#c5f043}.ds-btn-primary:active{background:#a2cf14}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The default button for everything that is not the primary action.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg>Import</button>",
+      "css": ".ds-btn{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;border:1px solid transparent;font-size:.875rem;font-weight:700;white-space:nowrap;cursor:pointer;user-select:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid #b5e61d;outline-offset:2px}.ds-btn-secondary{background:#222222;border-color:#303030;color:#ffffff}.ds-btn-secondary:hover{background:#2a2a2a}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Low-weight actions such as Cancel.",
+      "html": "<button class=\"ds-btn ds-btn-ghost\">Cancel</button>",
+      "css": ".ds-btn{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;border:1px solid transparent;font-size:.875rem;font-weight:700;white-space:nowrap;cursor:pointer;user-select:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid #b5e61d;outline-offset:2px}.ds-btn-ghost{background:transparent;color:#a0a0a0}.ds-btn-ghost:hover{background:#222222;color:#ffffff}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Only for actions that delete.",
+      "html": "<button class=\"ds-btn ds-btn-danger\">Remove title</button>",
+      "css": ".ds-btn{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;border:1px solid transparent;font-size:.875rem;font-weight:700;white-space:nowrap;cursor:pointer;user-select:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid #b5e61d;outline-offset:2px}.ds-btn-danger{background:#ff6b5e1f;border-color:rgb(255 107 94 / .4);color:#ff6b5e}.ds-btn-danger:hover{background:rgb(255 107 94 / .25)}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled field with hint; lime border and ring on focus.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-f1\">Title <span class=\"ds-field-opt\">Optional</span></label><input id=\"ds-f1\" class=\"ds-input\" placeholder=\"Ashfall Courier\"><p class=\"ds-field-hint\">Shown under the cover.</p></div>",
+      "css": ".ds-field{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;display:flex;flex-direction:column;gap:6px;width:280px}.ds-field-label{display:flex;justify-content:space-between;align-items:baseline;font-size:.8125rem;font-weight:600;color:#ffffff}.ds-field-opt{font-weight:500;color:#8c8c8c}.ds-input{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;box-sizing:border-box;width:100%;height:40px;padding:0 12px;border-radius:12px;border:1px solid #303030;background:#141414;color:#ffffff;font-size:.875rem;font-weight:500;caret-color:#b5e61d;transition:border-color 150ms,background-color 150ms}.ds-input::placeholder{color:#8c8c8c}.ds-input:hover{border-color:#666666}.ds-input:focus{border-color:#b5e61d}.ds-input:focus-visible{outline:2px solid #b5e61d;outline-offset:-1px}.ds-input:active{border-color:#b5e61d}.ds-field-hint{margin:0;font-size:.8125rem;color:#8c8c8c}"
+    },
+    {
+      "name": "Tinted Panel",
+      "kind": "custom",
+      "refersTo": "tinted-panel",
+      "description": "Signature: the flat panel one title is given room on (Home spotlight, title page header). It takes its cover's hue and chroma at a fixed lightness; secondary text leans toward the same hue.",
+      "html": "<article class=\"ds-tinted\" style=\"--tint:#e4a15d\"><div class=\"ds-tinted-cover\" aria-hidden=\"true\"></div><div class=\"ds-tinted-text\"><h3 class=\"ds-tinted-name\"><a href=\"#\">One Piece</a></h3><p class=\"ds-tinted-facts\">No. 1 · Manga · 1997 · Ongoing · 91%</p><p class=\"ds-tinted-summary\">As a child, Monkey D. Luffy was inspired to become a pirate by listening to the tales of the buccaneer \"Red-Haired\" Shanks.</p><div class=\"ds-tinted-actions\"><button class=\"ds-tinted-btn ds-tinted-btn-primary\">Add to Library</button><button class=\"ds-tinted-btn\">Details</button></div></div></article>",
+      "css": ".ds-tinted{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;display:grid;grid-template-columns:136px minmax(0,1fr);gap:28px;width:600px;box-sizing:border-box;padding:28px;border-radius:20px;color:#ffffff;background-color:color-mix(in oklab,var(--tint,#141414) 16%,#141414);transition:background-color 300ms ease}@supports (color:oklch(from red .62 min(c,.16) h)){.ds-tinted{background-color:color-mix(in oklab,oklch(from var(--tint,#808080) .62 min(c,.16) h) 17%,#141414);--tint-ink:oklch(from var(--tint,#808080) .73 min(c,.04) h)}}.ds-tinted-cover{aspect-ratio:2/3;border-radius:12px;background:var(--tint,#1b1b1b);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .08)}.ds-tinted-text{display:flex;flex-direction:column;min-width:0}.ds-tinted-name{margin:0;font-size:1.75rem;line-height:2.125rem;font-weight:800;letter-spacing:-.025em}.ds-tinted-name a{color:inherit;text-decoration:none;border-radius:6px}.ds-tinted-name a:focus-visible{outline:2px solid #b5e61d;outline-offset:2px}.ds-tinted-facts{margin:8px 0 0;font-size:.875rem;line-height:1.375rem;font-weight:500;font-variant-numeric:tabular-nums;color:var(--tint-ink,#a0a0a0)}.ds-tinted-summary{margin:12px 0 16px;font-size:1rem;line-height:1.625;font-weight:500;color:var(--tint-ink,#a0a0a0);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.ds-tinted-actions{display:flex;gap:12px;margin-top:auto}.ds-tinted-btn{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;height:48px;padding:0 20px;border-radius:12px;border:1px solid #303030;background:#222222;color:#ffffff;font-size:1rem;font-weight:700;white-space:nowrap;cursor:pointer;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-tinted-btn:hover{background:#2a2a2a}.ds-tinted-btn:active{transform:scale(.97)}.ds-tinted-btn:focus-visible{outline:2px solid #b5e61d;outline-offset:2px}.ds-tinted-btn-primary{border-color:transparent;background:#b5e61d;color:#0a0a0a}.ds-tinted-btn-primary:hover{background:#c5f043}.ds-tinted-btn-primary:active{background:#a2cf14}"
+    },
+    {
+      "name": "Pill Choice",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "A few exclusive choices as full pills; the switch on a shelf or a list, and the filters on Browse. The chosen one has the lime outline, lime text, and the lime wash.",
+      "html": "<div class=\"ds-pills\" role=\"group\" aria-label=\"List\"><button class=\"ds-pill ds-pill-on\" aria-pressed=\"true\">Top rated</button><button class=\"ds-pill\" aria-pressed=\"false\">New series</button><button class=\"ds-pill\" aria-pressed=\"false\">Just completed</button></div>",
+      "css": ".ds-pills{display:flex;flex-wrap:wrap;gap:6px}.ds-pill{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;height:36px;padding:0 16px;border-radius:9999px;border:1px solid #303030;background:transparent;color:#a0a0a0;font-size:.875rem;font-weight:700;white-space:nowrap;cursor:pointer;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-pill:hover{border-color:#666666;color:#ffffff}.ds-pill:active{transform:scale(.97)}.ds-pill:focus-visible{outline:2px solid #b5e61d;outline-offset:2px}.ds-pill-on,.ds-pill-on:hover{border-color:#b5e61d;background:#b5e61d1f;color:#b5e61d}"
+    },
+    {
+      "name": "Navigation Rail Item",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Rail rows (Home, Browse, Library, Import); the active one is raised with a lime icon.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item ds-nav-on\" href=\"#\"><svg class=\"ds-nav-icon\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>Home</a><a class=\"ds-nav-item\" href=\"#\"><svg class=\"ds-nav-icon\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg>Import</a></nav>",
+      "css": ".ds-nav{display:flex;flex-direction:column;gap:4px;width:208px;padding:12px;background:#141414}.ds-nav-item{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:12px;color:#a0a0a0;font-size:.875rem;font-weight:700;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-nav-item:hover{background:rgb(34 34 34 / .6);color:#ffffff}.ds-nav-item:active{transform:scale(.97)}.ds-nav-item:focus-visible{outline:2px solid #b5e61d;outline-offset:2px}.ds-nav-on,.ds-nav-on:hover{background:#222222;color:#ffffff}.ds-nav-on .ds-nav-icon{color:#b5e61d}"
+    },
+    {
+      "name": "Page Strip",
+      "kind": "custom",
+      "refersTo": "page-strip-tick",
+      "description": "Signature: reading progress as one tick per page or chapter, lit up to where the reader stopped.",
+      "html": "<div class=\"ds-strip-wrap\"><div class=\"ds-strip-meta\"><span class=\"ds-strip-ch\">Chapter 2: The Sealed District</span><span class=\"ds-strip-pg\">Page 5 of 10</span></div><div class=\"ds-strip\" role=\"img\" aria-label=\"Page 5 of 10\"><span class=\"ds-tick ds-tick-lit\"></span><span class=\"ds-tick ds-tick-lit\"></span><span class=\"ds-tick ds-tick-lit\"></span><span class=\"ds-tick ds-tick-lit\"></span><span class=\"ds-tick ds-tick-lit\"></span><span class=\"ds-tick\"></span><span class=\"ds-tick\"></span><span class=\"ds-tick\"></span><span class=\"ds-tick\"></span><span class=\"ds-tick\"></span></div></div>",
+      "css": ".ds-strip-wrap{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;width:360px}.ds-strip-meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;font-size:.875rem}.ds-strip-ch{font-weight:700;color:#ffffff}.ds-strip-pg{font-weight:500;color:#a0a0a0;font-variant-numeric:tabular-nums}.ds-strip{display:flex;gap:2px;height:6px;width:100%}.ds-tick{flex:1 1 0;min-width:0;height:100%;border-radius:9999px;background:#303030}.ds-tick-lit{background:#b5e61d}"
+    },
+    {
+      "name": "Account Prompt",
+      "kind": "custom",
+      "refersTo": "account-prompt",
+      "description": "The popover a visitor gets at the pressed Add button: both ways in, neither of them lime. Shares the menu surface, shadow, and motion.",
+      "html": "<div class=\"ds-prompt\" role=\"dialog\" aria-labelledby=\"ds-prompt-t\"><p id=\"ds-prompt-t\" class=\"ds-prompt-title\">Keeping a library needs an account</p><p class=\"ds-prompt-text\">It is free. Browsing stays open without one.</p><div class=\"ds-prompt-actions\"><a class=\"ds-prompt-btn ds-prompt-btn-secondary\" href=\"#\">Create account</a><a class=\"ds-prompt-btn ds-prompt-btn-ghost\" href=\"#\">Sign in</a></div></div>",
+      "css": ".ds-prompt{font-family:'Manrope Variable',ui-sans-serif,system-ui,sans-serif;width:336px;box-sizing:border-box;padding:16px;border-radius:16px;border:1px solid #303030;background:#222222;color:#ffffff;box-shadow:0 18px 48px -12px rgb(0 0 0 / .7),0 2px 6px rgb(0 0 0 / .4)}.ds-prompt-title{margin:0;font-size:1rem;line-height:1.5rem;font-weight:800;letter-spacing:-.025em}.ds-prompt-text{margin:4px 0 0;font-size:.875rem;line-height:1.375rem;font-weight:500;color:#a0a0a0}.ds-prompt-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.ds-prompt-btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border-radius:12px;border:1px solid transparent;font-size:.875rem;font-weight:700;white-space:nowrap;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-prompt-btn:active{transform:scale(.97)}.ds-prompt-btn:focus-visible{outline:2px solid #b5e61d;outline-offset:2px}.ds-prompt-btn-secondary{background:#222222;border-color:#303030;color:#ffffff}.ds-prompt-btn-secondary:hover{background:#2a2a2a}.ds-prompt-btn-ghost{background:transparent;color:#a0a0a0}.ds-prompt-btn-ghost:hover{background:#2a2a2a;color:#ffffff}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Lit Page",
+    "overview": "PANEL is a dark room with one light in it. The ground is near-black, the surfaces are four steps of charcoal, and the only bright thing the interface owns is a single lime. Everything else that has colour is a cover, and a title given room (the Home spotlight, a title page header) tints its panel with a little of its own cover. A visitor lands on the catalogue's front page with one trending title in the spotlight; a signed-in reader with something to resume gets where they stopped above it. Either way the brightest marks on a screen are the one way forward (one lime button) and the trail already read (lime ticks).\n\nThe system is quiet on purpose. Structure comes from hairlines and tonal steps, not from boxes: lists are rows on the ground, sections are a heading and their content, and a panel only gets a border and a fill when it is a real container (the inspector, a dialog, the import drop zone). The one filled panel in the page flow is the tinted one, and it holds a single title. Type is one family, Manrope, heavy for names and medium for everything else, on a fixed scale that does not flex with the viewport.\n\nIt refuses the streaming-site template: no auto-rotating banner carousel, no stack of look-alike cover rows or top lists, no gradient laid over a cover, no stat tiles. Where a usual site would repeat a block, PANEL uses a switch: one shelf for two formats, one list for three charts. Reading numbers are plain figures in a definition list, progress is never a percentage ring, and nothing sits above a heading.",
+    "keyCharacteristics": [
+      "Near-black ground, charcoal layers, hairline dividers; cover art supplies all other colour.",
+      "One title given room at a time, on a flat panel tinted from its own cover.",
+      "A switch instead of a repeated block.",
+      "One lime, three jobs: the primary action, the current selection, progress.",
+      "Progress is drawn as the thing it measures: one tick per page or chapter.",
+      "One typeface on a fixed rem scale; weight carries hierarchy.",
+      "Flat at rest. Only things that float above the page cast a shadow.",
+      "Phone and desktop are equals: the same inspector, the same order, different placement."
+    ],
+    "rules": [
+      {
+        "name": "The Three Jobs Rule",
+        "body": "Lime does three things and nothing else: it marks the primary action, the current selection, and progress. Links, hovers, headings, icons at rest, and decoration never use it.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Solid Rule",
+        "body": "A view carries one solid lime button. Selection is shown as lime text or a lime outline on a neutral or washed chip, never as a second solid fill. A disabled primary button drops to Raised with Ink Off text, because lime is for things that can be pressed; a loading one stays lime. When two things on a view could claim the lime, the reader's own reading wins: on Home, \"Continue chapter N\" takes it and the spotlight's action goes neutral.",
+        "section": "colors"
+      },
+      {
+        "name": "The Borrowed Colour Rule",
+        "body": "The interface owns no hue but lime and danger red. Every other colour on screen comes from a cover. A tinted panel is the only surface that borrows one: it takes the cover's hue and chroma (chroma capped at 0.16), fixes the lightness at 0.62, and mixes 17% of that into Layer, so a dark cover tints as clearly as a bright one and text keeps one contrast. It is flat, never a gradient, and with no colour it stays plain Layer.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fixed Scale Rule",
+        "body": "Sizes are fixed rem steps, about 1.2 apart. Nothing in the product scales with the viewport; a size only changes at a breakpoint.",
+        "section": "typography"
+      },
+      {
+        "name": "The Weight Rule",
+        "body": "Hierarchy is weight and colour before it is size: 800 for a name or heading, 700 for something pressable, 600 for a label, 500 for prose. Headings are sentence case with tight tracking (-0.025em); nothing is set in spaced capitals.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Eyebrow Rule",
+        "body": "A section is named by a plain heading and nothing sits above it: no kicker, no category label, no small line over a title's name. Facts go under the name. Where a facts line has to wrap, the dots between facts never open or close a line: each dot belongs to the fact after it and is clipped away at a line's start.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Block Rule",
+        "body": "A block is never repeated to show a second set of the same kind. Two formats share one shelf and three charts share one list, each behind a pill switch. A page may hold one shelf of posters per section; it never stacks look-alike rows.",
+        "section": "layout"
+      },
+      {
+        "name": "The Held Frame Rule",
+        "body": "Content that is replaced in place keeps its frame. The spotlight has one height per breakpoint whatever title it shows (the name and summary are clamped to fit beside the cover), so the ranking that drives it never moves under the pointer or the finger.",
+        "section": "layout"
+      },
+      {
+        "name": "The Floating Only Rule",
+        "body": "A shadow means \"this is above the page and will go away\". The docked inspector, cards, rows, and buttons never cast one.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep lime (#b5e61d) to its three jobs: the primary action, the current selection, and progress.",
+      "Do give each view one solid lime button, and show selection as lime text or a 2px lime outline on a neutral chip.",
+      "Do use the page strip for every reading-progress display, paired with the count in words.",
+      "Do use #a0a0a0 and #8c8c8c for readable secondary text, and keep #666666 for disabled labels and decorative marks.",
+      "Do build structure from tonal steps and 1px hairlines; put rows and sections straight on the ground.",
+      "Do keep covers at 2:3 with a 12px radius and the inner hairline ring.",
+      "Do keep controls at 44px on phones and 40px from 768px.",
+      "Do press at `scale(0.97)` over 160ms, name transition properties, and keep everything but drawers and dialogs at 300ms or less.",
+      "Do swap travel for a 200ms fade under reduced motion.",
+      "Do list only sections that work in the navigation.",
+      "Do give one title room at a time, on a flat panel tinted from its own cover at fixed lightness, with secondary text in the tinted grey.",
+      "Do use a pill switch where a block would otherwise repeat: one shelf for two formats, one list for three charts.",
+      "Do hand the lime to the reader's own reading when it competes: \"Continue chapter N\" is solid, the spotlight's action goes neutral.",
+      "Do keep the frame still when content is replaced in place, and fade the new content in from 35% over 160ms.",
+      "Do end a shelf on a cut cover, and keep hover-only actions to fine pointers.",
+      "Do answer a visitor's Add with the prompt at the button, offering both ways in without lime.",
+      "Do say beside the action that chapters are the reader's own files."
+    ],
+    "donts": [
+      "Don't use lime for links, hover states, headings, resting icons, or decoration.",
+      "Don't put a second solid lime fill beside the primary button.",
+      "Don't show reading progress as a percentage ring, a plain bar, or a stat tile.",
+      "Don't set body or caption text in #666666.",
+      "Don't add an interface colour beyond lime and danger red; cover art supplies the rest.",
+      "Don't wrap rows, sections, or figures in bordered cards; a border and fill mean a real container.",
+      "Don't put a shadow on anything that is not floating above the page.",
+      "Don't use fluid type, a second typeface, or spaced capitals.",
+      "Don't move things on hover, use `transition: all`, or delete transitions under reduced motion.",
+      "Don't build the streaming-site template: an auto-rotating banner carousel, stacked look-alike cover rows or top lists, stat tiles. One shelf with a switch is the answer to a second row.",
+      "Don't let anything rotate or advance by itself; the spotlight moves only when the reader chooses.",
+      "Don't put a kicker, eyebrow, or category label above a heading or a title's name.",
+      "Don't tint a panel with a gradient, with the cover's own lightness, or with any colour that is not a cover's.",
+      "Don't show a \"Read\" action for a title the reader has no chapters of, or send a visitor to a sign-in wall."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "b617598b3b635930999c581bf5ed7fc7f2591c065dc175ff57cf3a62e6704212"
+  }
+}

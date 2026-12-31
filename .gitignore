@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+.env.local
+
+# Local development data: the embedded PostgreSQL files and imported chapter files
+.data/
+
+# Design tool working folders
+.taste-skill/
+.impeccable/review/
+.impeccable/config.local.json
+
+# Editor and OS
+.DS_Store
+Thumbs.db
+*.log

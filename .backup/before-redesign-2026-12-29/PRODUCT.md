@@ -1,0 +1,233 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+Specified by the owner in the project brief. This replaces the earlier delegated Next.js choice.
+
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Zustand, Framer Motion, GSAP where appropriate, Lucide React icons, Recharts.
+- **Backend:** Node.js, Express, TypeScript.
+- **Database:** PostgreSQL with Prisma.
+- **Authentication:** Better Auth, or another secure solution.
+- **File storage:** Supabase Storage, or compatible object storage.
+- **Real time:** Socket.IO for live comments and notifications.
+- **Also needed:** an archive extraction library, and a virtualized list or image-loading solution for large reading sessions.
+- **Metadata:** AniList or Jikan, within their capabilities and usage rules. They supply metadata only. Never assume they provide chapter content.
+
+## Users
+
+Manga readers, manhwa and webtoon enthusiasts, and comic lovers from the general public. Each person keeps a personal library of files they obtained legally, reads on phone, tablet, and desktop, and can talk with other readers.
+
+## Product Purpose
+
+PANEL is a personal manga and manhwa reading platform: a premium digital reader, a personal reading library, and a community in one. People organize their collections, import their own legally obtained files, read in manga or manhwa/webtoon modes, track progress, bookmark pages, and discuss chapters with other readers.
+
+Success means the reading experience is beautiful, comfortable for long sessions, fast on large chapters, easy to navigate, highly customizable, and responsive on every device.
+
+## Positioning
+
+A reader, a personal library, and a community in one app, built on the reader's own legally obtained files instead of scraped content. No sharper competitive claim has been set; do not invent one.
+
+## Operating Context
+
+- **Desktop:** full navigation sidebar, large reading canvas, optional settings/comments sidebar, multi-column layouts.
+- **Tablet:** collapsible navigation, adaptable reader layout, responsive cards.
+- **Mobile:** mobile-first reading, bottom navigation, full-screen reader, touch-friendly controls, swipe navigation for manga, smooth vertical scrolling for manhwa, settings drawer.
+- Sessions are long. Chapters can be large, with very tall vertical images.
+
+## Capabilities and Constraints
+
+### Hard constraints
+
+- **Legal content only.** No unauthorized scraping and no distribution of copyrighted content. Reading content is what users import themselves.
+- **Not a static mockup.** Core features must really work. No non-functional buttons, fake interactions, or decorative controls.
+- **Manga and manhwa are both required.** Neither format is optional.
+- **Signing in is optional** (owner, 2026-12-27: "Signing in should not be the landing page, its just optional"). Anyone can open Home, Browse, and title pages. An account is needed only for the personal parts: the library, importing files, reading progress, and later comments and profiles.
+- **The catalogue shows information only.** Names, covers, summaries, and scores come from AniList. PANEL never hosts or links to chapters; the chapters a reader sees are the files they imported.
+- Each account's files, bookmarks, reading history, and private collections are isolated from other accounts.
+- Reusable components, maintainable architecture, clear API separation, proper error handling.
+- Skeleton loading states and designed empty states.
+
+### Main sections
+
+Home, Discover, My Library, Reading History, Bookmarks, Statistics, Community, Settings, User Profile. Navigation is persistent: a sidebar on desktop and a mobile-friendly menu.
+
+### Home
+
+- **Hero:** welcome message, featured title with large cover art, title, description, Continue Reading and Add to Library buttons.
+- **Continue Reading:** recently opened titles with cover, title, current chapter, progress, last read date, and a continue action.
+- **Recently Added:** recently imported titles.
+- **Popular Categories:** Action, Adventure, Fantasy, Romance, Drama, Thriller, Mystery, Horror, Slice of Life, Isekai, Psychological, Comedy.
+- **Reading Overview:** total titles, completed, currently reading, chapters read, total reading time.
+
+### Discover
+
+- Search by title, author, artist, genre, and tags.
+- Lists: trending, popular manga, popular manhwa, recently updated, highest rated, recently completed.
+- Filters and sorting: manga or manhwa, genre, status (ongoing, completed, hiatus), release year, rating, popularity, alphabetical.
+- Poster cards with hover effects and quick actions.
+
+### My Library
+
+- Shelves: Currently Reading, Plan to Read, Completed, On Hold, Dropped, Favorites.
+- Grid and list views. Search, sort, and filter inside the library.
+- Custom collections, for example Favorite Romance, Completed Masterpieces, Psychological Thrillers, To Read This Year.
+- Per title: edit reading status, update chapter progress, personal rating, personal notes, reading history.
+- Add titles manually, or import metadata where available.
+
+### Reader (the core feature)
+
+The reader detects the format automatically and lets the user switch modes by hand.
+
+- **Manga mode:** single page, double page, right-to-left and left-to-right navigation, vertical scrolling option, fit width, fit height, original size, zoom, fullscreen, keyboard navigation, previous and next page, page counter, chapter navigation.
+- **Manhwa/webtoon mode:** continuous vertical scrolling, seamless image stacking, lazy loading, smooth scrolling, automatic progress tracking, adjustable reading width, background customization, scroll position restoration, jump to next chapter. Must handle long vertical images and large chapters.
+- **Toolbar:** previous and next chapter, previous and next page, reading mode selector, zoom, fullscreen, bookmark page, settings, return to library.
+- **Progress, saved automatically:** title, chapter, page, scroll position, last reading time, completion percentage. Synced across devices. Returning to a title restores the last position.
+
+### Reader settings
+
+A sidebar or collapsible panel inside the reader. Settings persist between sessions.
+
+- **Appearance:** dark, light, AMOLED, custom background color.
+- **Reading mode:** single page, double page, vertical scrolling, continuous scrolling.
+- **Reading direction:** right to left, left to right, vertical.
+- **Customization:** image fit, reading width, page spacing, scroll speed, keyboard shortcuts, auto-hide toolbar.
+- **Language:** preferred interface language.
+
+### Bookmarks
+
+- Bookmark the current page or panel. Add personal notes and tags.
+- Organize by title, preview pages, jump straight to a bookmarked page, edit or remove.
+- A dedicated bookmarks page shown as an image gallery.
+
+### Reading History
+
+A timeline showing cover, title, chapter, last reading date, reading duration, and status. Users can resume reading or remove entries.
+
+### Statistics
+
+- Totals: titles, chapters read, reading time, completed series, currently reading.
+- Most-read genres, monthly activity, weekly trends, reading streaks, favorite series.
+- Interactive charts.
+- A yearly reading recap in the spirit of Spotify Wrapped.
+
+### Community
+
+- Comments must belong to a specific title and chapter.
+- Avatars, likes and reactions, reply threads, report, sort by newest or popular, user profiles.
+- Spoiler protection: flagged comments stay hidden until the reader chooses to reveal them.
+
+### File import
+
+- **Formats:** CBZ; CBR where the extraction library supports it; ZIP archives of images; JPG/JPEG; PNG; WebP; PDF.
+- **Workflow:** select file, validate, extract images where needed, generate thumbnails, put pages in reading order, let the user enter title, cover, chapter number, and other metadata, save to the personal library.
+- **File management:** custom folders, organize chapters, rename titles, edit metadata, delete imported files, upload more chapters.
+- Show upload progress, validation errors, and file-size limits.
+
+### AI reading assistant (optional)
+
+- Chapter summaries from user-provided content, spoiler-free recaps of chapters already read, explanations of unfamiliar terms, character reminders, reading notes, story-arc summaries.
+- Must respect reading progress. Never reveal anything from chapters the user has not read.
+- Optional. It must never interrupt normal reading.
+
+### Profile and account
+
+- **Profile:** picture, username, biography, favorite manga, favorite manhwa, statistics, public collections, reading activity.
+- **Account settings:** edit profile, change password, notification preferences, privacy, reading preferences, theme preferences, account management.
+
+### Notifications (in-app)
+
+New chapter releases for followed titles, reading reminders, replies to comments, likes and reactions, community activity, reading streak milestones. Users can customize which ones they get.
+
+### Data
+
+- Suggested entities: Users, UserProfiles, Titles, Chapters, UserLibrary, ReadingProgress, ReadingHistory, Bookmarks, Collections, CollectionItems, Comments, CommentReplies, Reactions, Notifications, UserSettings, ImportedFiles, ReadingStatistics.
+- Proper relationships, indexes, constraints, and timestamps.
+
+### Build order
+
+1. **Phase 1:** application layout, authentication, user dashboard, personal library, file importing.
+2. **Phase 2:** manga reader, manhwa reader, reading settings, reading progress sync, bookmarks.
+3. **Phase 3:** reading history, statistics dashboard, collections, user profiles.
+4. **Phase 4:** community comments, notifications, AI reading assistant.
+
+### Build status
+
+**Phase 1 is built and tested (2026-12-27):** app layout, sign up and sign in, Home, My Library, file import, plus a basic chapter view so imported chapters can be read and resumed.
+
+How it was built (decisions made during the build):
+
+- **Layout:** `client/` (React app), `server/` (Express API), `shared/contract.ts` (the API types both sides use). Run everything with `npm run dev` from the project root.
+- **Database in development:** an embedded PostgreSQL that starts with the app. Nothing to install. Data lives in `.data/pg`. In production, point `DATABASE_URL` at any PostgreSQL server.
+- **File storage:** local disk (`.data/storage`) behind a small storage interface. Supabase Storage or S3 can replace it later without touching the rest of the code.
+- **Import formats that work:** CBZ, ZIP, CBR, PDF, JPG, PNG, WebP. Pages are put in natural reading order and get a small preview image.
+- **Import limits:** 500 MB per archive or PDF, 40 MB per image, 1,000 pages per chapter, 500 files per upload, 2 GB unpacked per archive. All can be changed in `server/.env`.
+- **Sample data:** the app can generate 8 invented titles with drawn artwork. They are labelled "Sample" and can be loaded or removed from the account menu.
+- **Navigation shows only what is built**, so there are no dead links. Other sections are added as their phases ship.
+- **The chapter view is a stand-in.** It stacks the pages, saves the page you are on, and resumes there. Reading modes, zoom, and settings are Phase 2.
+- **Continue reading** lists only titles with something left to read that are not on the Completed or Dropped shelf. Finishing a chapter moves the reader's place to the next unread chapter.
+- **Design review:** an independent finish review ran on the built screens. Its eight fixes were applied and its verdict was "ship". The design system is recorded in `DESIGN.md`.
+- **Tested in a real browser:** sign up, sign in and out, sample data, library filters, title details, add/edit/remove, CBZ and image import, reading and resuming, keyboard-only use, reduced motion, phone and tablet layouts.
+- **Not used yet:** Framer Motion, GSAP, Recharts, Socket.IO. Each arrives with the phase that needs it.
+
+**Open catalogue added (2026-12-27).** The owner asked for a public landing page "similar to existing manga/manhwa reading sites but with better design". What changed:
+
+- **Home is public.** It is the catalogue's front page: a spotlight on one trending title with the trending ranking that chooses it (point, tab, or tap), a "Most popular" shelf with a Manga and Manhwa switch, one "What to read next" list with a switch (Top rated, New series, Just completed), and genre shortcuts. Under the page name a visitor reads the premise: "Find any series. Read it from your own files."
+- **For a signed-in reader, Home starts with "Continue reading":** the last title shown large with the page's one lime button ("Continue chapter N"). Their reading totals sit at the foot, and totals that are still zero are not shown.
+- **On phones the trending ranking is a strip of six numbered covers** under the spotlight. Tapping one puts it in the spotlight.
+- **Browse** (new): search by name, filter by manga or manhwa, genre, status, and release year; sort by popularity, trending, rating, newest, or name.
+- **Title pages** (new): cover, summary, score, popularity, facts, themes, and recommendations. "Add to Library" keeps a title; chapters appear there once the reader imports their own files for it. The line "Chapters are not included. You read your own files after importing them." sits right under the button.
+- **Adding without an account** opens a small prompt next to the button that was pressed, with "Create account" and "Sign in". The visitor stays on the page.
+- **Every title panel is tinted by its own cover.** When the catalogue gives no colour for a cover, the server reads one from the cover image.
+- **Library and Import** stay personal. A visitor who opens them sees a short explanation with "Create account" and "Sign in", not a sign-in wall.
+- **Catalogue source:** AniList, read by the server and cached (about 20 minutes for lists, an hour for a title). It allows roughly 30 requests a minute for the whole app, which is fine for development and small use; a busy public site would need its own copy of the data or a paid source.
+- **Left out on purpose:** adult titles and light novels; titles from outside Japan and Korea (the product is manga and manhwa).
+- **Differences from the Discover brief, and why:** search matches names only (the source cannot search by author or tag); "recently updated" became "New series" because the source has no feed of new chapters.
+- **Reading a planned title** moves it from "Plan to read" to "Currently reading" the first time one of its chapters is opened.
+- **Navigation:** Home, Browse, Library, Import.
+- **Sign out** returns to the public Home.
+- **Tested in a real browser:** browsing as a visitor, the add-to-library prompt (mouse, keyboard, phone), sign up and return to the same page, adding from Home, Browse, and a title page, importing a CBZ into a catalogue title (its catalogue cover is kept), reading and resuming, the move from "Plan to read" to "Currently reading", tap-to-select on the phone ranking, sign out, the account prompts, returning to the page after sign-in, and layouts from 360px to 1920px wide.
+- **Design review:** an independent review pass asked for eight fixes (premise up front, touch access to the spotlight, reliable tint, fewer repeated lists, a clearer way back into reading, a better account prompt, two layout bugs). All eight were applied and re-tested the same day.
+
+### Open decisions
+
+- **Guest reading.** Browsing is open to everyone. Importing and reading still need an account, because files are stored under it. Reading without an account would need temporary guest accounts.
+- **Catalogue at scale.** AniList's request limit is shared by all visitors. Decide on a long-term source before a public launch.
+- **AI provider** for the reading assistant.
+- **Production hosting** for the database and file storage.
+
+## Brand Commitments
+
+- **Name:** PANEL. The owner chose it "for now" on 2026-12-27, so it may change later (EPILOG was considered).
+- **Visual reference:** received 2026-12-27 and saved at `.impeccable/reference/owner-reference.png` (a dark reader screen with lime pill buttons). The owner's guidance on it: "I'm not saying to totally follow this exactly, like the color etc, what i am trying to say is it should be modernized, provides great user-experience, and very different from the usual reading sites." So it is a mood, not a template: calm dark layout, big plain titles, pill choices with a lime outline, room to breathe. Its reader composition (a large reading area with a settings/comments sidebar) guides the Phase 2 reader.
+- **Direction stated by the owner:** dark-first, minimalist, modern, premium, cinematic. Black and charcoal backgrounds. Lime-green accent for active states and important actions. Rounded containers (about 12–20px) with subtle borders. Smooth transitions, micro-interactions, and subtle hover animations. Clean, highly readable typography. Consistent spacing. High-quality cover artwork. No visual clutter.
+- **Suggested palette:** primary background `#0A0A0A`, secondary background `#141414`, card `#1B1B1B`, elevated `#222222`, accent `#B5E61D`, primary text `#FFFFFF`, secondary text `#A0A0A0`, muted text `#666666`, borders `#303030`.
+- **Suggested typefaces:** Inter, Manrope, or Plus Jakarta Sans. **Manrope is in use**, self-hosted.
+- **Lime is rationed.** It marks the primary action, the current selection, and progress, and nothing else. Cover art supplies every other colour.
+- **Text contrast.** The suggested muted grey `#666666` is too faint for small text, so readable secondary text uses `#A0A0A0` and `#8C8C8C`. `#666666` is kept for disabled and decorative marks.
+- **Signature detail:** the page strip. Progress is drawn as one tick per page or chapter, lit up to where the reader stopped.
+- No logo exists yet.
+
+## Evidence on Hand
+
+- **The reference image arrived on 2026-12-27** (see Brand Commitments).
+- Phase 1 code exists and runs (see Build status). No real content files, licensed cover art, or logo exist yet; sample titles use artwork the app draws itself.
+- Realistic sample data is allowed during development. The app must stay ready for real database integration.
+- Title metadata comes from AniList (in use since 2026-12-27). Jikan remains an alternative.
+
+## Product Principles
+
+1. The reading experience matters most. Every other feature supports it.
+2. Manga and manhwa are equals. Each gets a reader built for its format.
+3. Legal content only. Readers bring their own files; the app never scrapes or redistributes.
+4. Everything shown must work. No decorative controls.
+5. Phone and desktop are both first-class.
+
+## Accessibility & Inclusion
+
+No formal standard has been set. The brief requires excellent readability, keyboard navigation in the reader, touch-friendly controls, and a selectable interface language.

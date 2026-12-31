@@ -1,0 +1,786 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-31T09:25:09.146Z",
+  "title": "Design System: PANEL",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "#0b0b0d",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "layer": {
+        "role": "neutral",
+        "displayName": "Layer",
+        "canonical": "#121215",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card",
+        "canonical": "#19191d",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised",
+        "canonical": "#212126",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "raised-hover": {
+        "role": "neutral",
+        "displayName": "Raised Hover",
+        "canonical": "#2b2b31",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#35353c",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "line-soft": {
+        "role": "neutral",
+        "displayName": "Line Soft",
+        "canonical": "#232328",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Page Amber",
+        "canonical": "#ffb224",
+        "tonalRamp": [
+          "#2b1a00",
+          "#523300",
+          "#7a4e00",
+          "#a86c02",
+          "#d68d0e",
+          "#ffb224",
+          "#ffd27a",
+          "#fff0d0"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Amber Lift",
+        "canonical": "#ffc552",
+        "tonalRamp": [
+          "#2b1a00",
+          "#523300",
+          "#7a4e00",
+          "#a86c02",
+          "#d68d0e",
+          "#ffb224",
+          "#ffd27a",
+          "#fff0d0"
+        ]
+      },
+      "accent-press": {
+        "role": "primary",
+        "displayName": "Amber Press",
+        "canonical": "#e89b0c",
+        "tonalRamp": [
+          "#2b1a00",
+          "#523300",
+          "#7a4e00",
+          "#a86c02",
+          "#d68d0e",
+          "#ffb224",
+          "#ffd27a",
+          "#fff0d0"
+        ]
+      },
+      "on-accent": {
+        "role": "neutral",
+        "displayName": "On Amber",
+        "canonical": "#0b0b0d",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "accent-wash": {
+        "role": "primary",
+        "displayName": "Amber Wash",
+        "canonical": "#ffb2241f",
+        "tonalRamp": [
+          "#2b1a00",
+          "#523300",
+          "#7a4e00",
+          "#a86c02",
+          "#d68d0e",
+          "#ffb224",
+          "#ffd27a",
+          "#fff0d0"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#f4f2ed",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "#aba9a4",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "canonical": "#8f8d89",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "ink-off": {
+        "role": "neutral",
+        "displayName": "Ink Off",
+        "canonical": "#6a696d",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#121215",
+          "#19191d",
+          "#212126",
+          "#35353c",
+          "#6a696d",
+          "#aba9a4",
+          "#f4f2ed"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Signal Red",
+        "canonical": "#ff6b5e",
+        "tonalRamp": [
+          "#2b0a07",
+          "#5c1610",
+          "#8f251c",
+          "#c23a2e",
+          "#e85546",
+          "#ff6b5e",
+          "#ff9c93",
+          "#ffe1de"
+        ]
+      },
+      "danger-wash": {
+        "role": "tertiary",
+        "displayName": "Red Wash",
+        "canonical": "#ff6b5e1f",
+        "tonalRamp": [
+          "#2b0a07",
+          "#5c1610",
+          "#8f251c",
+          "#c23a2e",
+          "#e85546",
+          "#ff6b5e",
+          "#ff9c93",
+          "#ffe1de"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "hero-large": {
+        "displayName": "Hero Large",
+        "purpose": "Home's hero line from 1536px. Nothing else."
+      },
+      "hero": {
+        "displayName": "Hero",
+        "purpose": "Home's hero line and a title page's name from 1280px. Nothing else."
+      },
+      "display-large": {
+        "displayName": "Display Large",
+        "purpose": "The hero line from 640px; a title page's name from 1024px; the resume lead's name and the closing heading from 1280px."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "The open stage's name from 1280px; from 640px a title page's name, the resume lead's name, the closing heading, and the page headings."
+      },
+      "name": {
+        "displayName": "Name",
+        "purpose": "The hero line, the closing heading, a title page's name, and the page headings on phones; Home's main section headings, a stage's name, and the sign-in heading from 640px."
+      },
+      "rank-numeral": {
+        "displayName": "Rank numeral",
+        "purpose": "The outlined numerals in the ranked row: 1.1 times the cover width (7.7rem on phones to 11.55rem from 1536px), Bricolage Grotesque 800."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "In the display face, Home's main section headings, the open stage's name, and the sign-in heading on phones, and smaller section headings from 640px; Home's reading totals in Public Sans 630."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "In the display face, smaller section headings on phones (Home, the title page, Bookmarks) and the chapter panel's heading; empty-state and error headings inside a page in Public Sans 630; the wordmark at 900."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The inspector's title name, the headings of the filter panel and the chapter picker, dialog titles; the rating mark on a title page at 600."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Summaries, descriptions, and empty-state copy; the facts line on a stage; large-button and phone-field text; \"Chapter N\" in the chapter panel at 600."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "The default text size; 600 for names in rows, buttons, pills, tabs, the top bar's sections."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, small inspector headings, a poster's name, the name under a ranked cover, metadata lines."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Facts under posters, counts under covers, bottom-bar labels, the Sample and In library tags."
+      }
+    },
+    "shadows": [
+      {
+        "name": "panel",
+        "value": "0 18px 48px -12px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4)",
+        "purpose": "Menus, the search suggestions, the account prompt, dialogs, and the overlay inspector; also the two things that stand in front of artwork: the cover on a title page's billboard and the sign-in panel."
+      },
+      {
+        "name": "navbar",
+        "value": "inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 10px 32px -10px rgb(0 0 0 / 0.7)",
+        "purpose": "The floating navigation bars, Home's glass row on phones, and the reading screen's three bars. The inset line is the glass's edge."
+      },
+      {
+        "name": "navbar-glass",
+        "value": "background-color: color-mix(in oklab, #121215 80%, transparent); backdrop-filter: blur(20px) saturate(1.5)",
+        "purpose": "The smoked glass of the navigation bars, the reading screen's three bars included. Navigation only."
+      },
+      {
+        "name": "scrim",
+        "value": "rgb(0 0 0 / 0.7)",
+        "purpose": "Backdrop behind dialogs and the overlay inspector; fades with swipe progress."
+      },
+      {
+        "name": "cover-edge",
+        "value": "inset 0 0 0 1px rgb(255 255 255 / 0.08)",
+        "purpose": "Inner hairline on every cover."
+      },
+      {
+        "name": "artwork-mask",
+        "value": "mask-image: linear-gradient(to top, transparent var(--art-clear, 0%), #000 var(--art-full, 75%))",
+        "purpose": "Artwork as a band across the top: fades down into the ground. Below 1280px for a cover or the wall; at every width on a title page and behind the sign-in panel. Height 60% by default, 52% / 58% in Home's hero, 52% on a page message (--art-clear 20%), 11rem on a stage, 22rem / 24rem / 27rem / 30rem on a title page (--art-clear 8%, --art-full 80%; 14% and 94% from 640px), 100% behind the sign-in panel (--art-full 100%, at 40% opacity)."
+      },
+      {
+        "name": "artwork-mask-wide",
+        "value": "mask-image: linear-gradient(to right, transparent 16%, #000 72%), linear-gradient(to top, transparent, #000 var(--art-foot, 42%)); mask-composite: intersect",
+        "purpose": "Artwork as the right 62% from 1280px, for a cover or the wall where it is not held as a band: fades left and down. On a stage the downward fade is off (--art-foot 0%)."
+      },
+      {
+        "name": "artwork-mask-billboard",
+        "value": "mask-image: linear-gradient(to right, rgb(0 0 0 / 0.2) 30%, #000 80%), linear-gradient(to top, transparent var(--art-clear, 0%), #000 var(--art-full, 75%)); mask-composite: intersect",
+        "purpose": "A title page's band from 640px, once the words stand beside the cover: the picture is held at 20% where the words are and comes up to full strength toward the right."
+      },
+      {
+        "name": "over-art",
+        "value": "text-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 2px 22px rgb(0 0 0 / 0.5)",
+        "purpose": "The text edge: words set over a picture (a title page's name, original name, and facts row). A legibility device, not depth; never on words that sit on the ground or on a panel."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Presses, arrivals, menus, dialogs, the stage opening, the hero."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Defined as a token; nothing in the build uses it at present."
+      },
+      {
+        "name": "ease-drawer",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "The inspector (overlay and docked) and its scrim."
+      },
+      {
+        "name": "press",
+        "value": "transform scale(0.97), 160ms ease-out",
+        "purpose": "Feedback on everything pressable."
+      },
+      {
+        "name": "color-change",
+        "value": "150ms ease",
+        "purpose": "Background, border, text colour, and opacity changes on controls."
+      },
+      {
+        "name": "nav-highlight",
+        "value": "shared-layout spring, duration 0.35s, bounce 0.12",
+        "purpose": "The white 10% pill behind the current section sliding to the next one, in both bars. No slide under reduced motion."
+      },
+      {
+        "name": "wall-settle",
+        "value": "opacity 800ms ease-out from 0, scale 1100ms ease-out from 1.08",
+        "purpose": "The hero's wall of covers arriving, once."
+      },
+      {
+        "name": "rise",
+        "value": "opacity 500ms ease-out from 0, translate 500ms ease-out from 0 0.75rem; delay 70ms per beat",
+        "purpose": "A hero's words arriving in reading order: Home's hero, a title page's billboard, a page message, and the sign-in panel."
+      },
+      {
+        "name": "art-fade",
+        "value": "opacity 500ms ease-out",
+        "purpose": "A single cover used as artwork appearing once loaded."
+      },
+      {
+        "name": "emerge",
+        "value": "scroll-driven: animation-timeline view(), range entry 0% to entry 14rem, from opacity 0 and translate 0 1.5rem, linear",
+        "purpose": "Lower sections on Home coming up as they are scrolled to. CSS only; off without scroll timelines or under reduced motion."
+      },
+      {
+        "name": "reveal",
+        "value": "grid-template-rows 220ms ease-out, 1fr to 0fr; visibility hidden once closed",
+        "purpose": "The stage under the ranked row opening and closing."
+      },
+      {
+        "name": "swap",
+        "value": "opacity 160ms ease-out, from opacity 0.35",
+        "purpose": "Content replaced in place: the open stage's title, the switched list. Opacity only."
+      },
+      {
+        "name": "rank-numeral",
+        "value": "color 150ms ease, -webkit-text-stroke-color 150ms ease",
+        "purpose": "A rank numeral filling amber when its cover opens, and its outline lifting on hover."
+      },
+      {
+        "name": "menu",
+        "value": "160ms ease-out, from opacity 0 and scale(0.96) at the trigger origin",
+        "purpose": "Menus and the account prompt open and close. The search suggestions share the surface but have no entrance: they answer typing."
+      },
+      {
+        "name": "dialog",
+        "value": "220ms ease-out, from opacity 0 and scale(0.96)",
+        "purpose": "Confirm dialogs."
+      },
+      {
+        "name": "dock",
+        "value": "transform 260ms ease-drawer from translateX(1.5rem), opacity 200ms ease-out",
+        "purpose": "The docked inspector arriving."
+      },
+      {
+        "name": "drawer",
+        "value": "transform 400ms ease-drawer; exit 300ms scaled by swipe strength; 0ms while swiping",
+        "purpose": "The overlay inspector: up from the bottom on phones, in from the right from 768px."
+      },
+      {
+        "name": "reader-bars",
+        "value": "transform 250ms ease-out in, 200ms out; top bar to translateY(-100% - 1.5rem), rail to translateX(100% + 1.5rem), chapter stepper to translateY(100% + 1.5rem + safe area) below 768px and up from 768px; not while :focus-within",
+        "purpose": "The reading screen's three bars stepping aside on the way down the page and returning on the way up, on a tap on the pages, at the chapter's end, and for keyboard focus."
+      },
+      {
+        "name": "auto-scroll",
+        "value": "window scrollBy at 110px per second, whole pixels per frame; stops at a tap on the pages, at the chapter end, or when the chapter picker opens",
+        "purpose": "The reading screen moving on by itself, only while the reader has switched it on from the rail."
+      },
+      {
+        "name": "cover-fade",
+        "value": "opacity 300ms ease-out",
+        "purpose": "Cover images appear once loaded."
+      },
+      {
+        "name": "cover-hover",
+        "value": "filter brightness(1.1) 150ms; image scale 1.04 over 300ms ease-out, fine pointers only",
+        "purpose": "Covers on hover. The picture grows inside its frame; the frame does not move."
+      },
+      {
+        "name": "skeleton-sweep",
+        "value": "1.4s linear infinite",
+        "purpose": "Loading placeholder: a slow light sweep, not a pulse."
+      },
+      {
+        "name": "spinner",
+        "value": "700ms linear infinite",
+        "purpose": "Loading buttons."
+      },
+      {
+        "name": "shelf-step",
+        "value": "scrollBy 80% of the row, smooth; instant under reduced motion",
+        "purpose": "The back and forward buttons on a shelf."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "opacity 200ms ease; travel, scale, press scale, sweep, and emerge removed; reveal instant; nav highlight without slide; reader bars fade in place with visibility hidden",
+        "purpose": "prefers-reduced-motion: fades stay, movement goes."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "416px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "2xl",
+        "value": "1536px"
+      },
+      {
+        "name": "3xl",
+        "value": "1600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The solid amber action of a group of buttons on the ground. On a stage the same button is paper-white (see Stage Primary Button).",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Continue chapter 12</button>",
+      "css": ".ds-btn{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:9999px;border:1px solid transparent;font-size:.875rem;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid #ffb224;outline-offset:2px}.ds-btn-lg{height:48px;padding:0 24px;font-size:1rem}.ds-btn-primary{background:#ffb224;color:#0b0b0d}.ds-btn-primary:hover{background:#ffc552}.ds-btn-primary:active{background:#e89b0c}"
+    },
+    {
+      "name": "Stage Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary-on-stage",
+      "description": "The same primary button inside a stage: paper-white with near-black lettering, so amber never sits against a cover. Set by the stage through --btn-bg, --btn-bg-hover, --btn-bg-press, --btn-fg.",
+      "html": "<button class=\"ds-btn ds-btn-lg ds-btn-paper\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>Add to Library</button>",
+      "css": ".ds-btn{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:9999px;border:1px solid transparent;font-size:.875rem;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid #ffb224;outline-offset:2px}.ds-btn-lg{height:48px;padding:0 24px;font-size:1rem}.ds-btn-paper{background:#f4f2ed;color:#0b0b0d}.ds-btn-paper:hover{background:#fff}.ds-btn-paper:active{background:#aba9a4}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The default button for everything that is not the primary action, on the ground and on a stage.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\">Browse the catalogue</button>",
+      "css": ".ds-btn{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:9999px;border:1px solid transparent;font-size:.875rem;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid #ffb224;outline-offset:2px}.ds-btn-lg{height:48px;padding:0 24px;font-size:1rem}.ds-btn-secondary{background:#212126;border-color:#35353c;color:#f4f2ed}.ds-btn-secondary:hover{background:#2b2b31}.ds-btn-secondary:active{background:#2b2b31}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Low-weight actions such as Cancel.",
+      "html": "<button class=\"ds-btn ds-btn-ghost\">Cancel</button>",
+      "css": ".ds-btn{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:9999px;border:1px solid transparent;font-size:.875rem;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid #ffb224;outline-offset:2px}.ds-btn-lg{height:48px;padding:0 24px;font-size:1rem}.ds-btn-ghost{background:transparent;color:#aba9a4}.ds-btn-ghost:hover{background:#212126;color:#f4f2ed}.ds-btn-ghost:active{background:#212126}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Only for actions that delete.",
+      "html": "<button class=\"ds-btn ds-btn-danger\">Remove title</button>",
+      "css": ".ds-btn{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:9999px;border:1px solid transparent;font-size:.875rem;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid #ffb224;outline-offset:2px}.ds-btn-lg{height:48px;padding:0 24px;font-size:1rem}.ds-btn-danger{background:#ff6b5e1f;border-color:rgb(255 107 94 / .4);color:#ff6b5e}.ds-btn-danger:hover{background:rgb(255 107 94 / .25)}.ds-btn-danger:active{background:rgb(255 107 94 / .25)}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled form field with hint; amber border and ring on focus.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-f1\">Title <span class=\"ds-field-opt\">Optional</span></label><input id=\"ds-f1\" class=\"ds-input\" placeholder=\"Ashfall Courier\"><p class=\"ds-field-hint\">Shown under the cover.</p></div>",
+      "css": ".ds-field{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:flex;flex-direction:column;gap:6px;width:280px}.ds-field-label{display:flex;justify-content:space-between;align-items:baseline;font-size:.8125rem;font-weight:600;color:#f4f2ed}.ds-field-opt{font-weight:500;color:#8f8d89}.ds-input{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;box-sizing:border-box;width:100%;height:40px;padding:0 12px;border-radius:12px;border:1px solid #35353c;background:#121215;color:#f4f2ed;font-size:.875rem;font-weight:450;caret-color:#ffb224;transition:border-color 150ms,background-color 150ms}.ds-input::placeholder{color:#8f8d89}.ds-input:hover{border-color:#6a696d}.ds-input:focus{border-color:#ffb224}.ds-input:focus-visible{outline:2px solid #ffb224;outline-offset:-1px}.ds-input:active{border-color:#ffb224}.ds-field-hint{margin:0;font-size:.8125rem;color:#8f8d89}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "The catalogue search: a raised pill with the icon inside. In the top bar from 1024px, in Home's glass row on phones, and on Browse. Outside Browse it suggests up to five titles in a popup on the menu's surface as a name is typed.",
+      "html": "<label class=\"ds-search\"><svg class=\"ds-search-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></svg><input class=\"ds-search-input\" type=\"search\" placeholder=\"Search manga and manhwa\" aria-label=\"Search manga and manhwa by name\"></label>",
+      "css": ".ds-search{position:relative;display:block;width:256px}.ds-search-icon{position:absolute;top:50%;left:16px;transform:translateY(-50%);color:#aba9a4;pointer-events:none}.ds-search-input{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;box-sizing:border-box;width:100%;height:40px;padding:0 16px 0 40px;border-radius:9999px;border:1px solid transparent;background:#212126;color:#f4f2ed;font-size:.875rem;font-weight:450;caret-color:#ffb224;transition:border-color 150ms,background-color 150ms}.ds-search-input::placeholder{color:#8f8d89}.ds-search-input:hover{background:#2b2b31}.ds-search-input:focus{border-color:#ffb224}.ds-search-input:focus-visible{outline:2px solid #ffb224;outline-offset:-1px}.ds-search-input:active{background:#2b2b31}"
+    },
+    {
+      "name": "Top Navigation Bar",
+      "kind": "nav",
+      "refersTo": "nav-bar",
+      "description": "Signature: the floating glass pill at the top from 768px, with the wordmark, the three sections, the search, and the account. One white 10% pill sits behind the current section and slides to the next one (a shared-layout spring in the app; static here). Phones get the same glass as a 64px bar at the foot, with icons over caption labels and an amber icon for the current section.",
+      "html": "<header class=\"ds-navbar\"><a class=\"ds-wordmark\" href=\"#\" aria-label=\"PANEL home\">PANEL</a><nav aria-label=\"Main\"><ul class=\"ds-nav-list\"><li><a class=\"ds-nav-item ds-nav-on\" href=\"#\" aria-current=\"page\">Home</a></li><li><a class=\"ds-nav-item\" href=\"#\">Browse</a></li><li><a class=\"ds-nav-item\" href=\"#\">Library</a></li></ul></nav><div class=\"ds-nav-end\"><label class=\"ds-search\"><svg class=\"ds-search-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></svg><input class=\"ds-search-input\" type=\"search\" placeholder=\"Search manga and manhwa\" aria-label=\"Search manga and manhwa by name\"></label><a class=\"ds-btn ds-btn-secondary\" href=\"#\">Sign in</a></div></header>",
+      "css": ".ds-navbar{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;box-sizing:border-box;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;width:960px;height:56px;padding:0 8px 0 24px;border-radius:9999px;background-color:color-mix(in oklab,#121215 80%,transparent);backdrop-filter:blur(20px) saturate(1.5);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .08),0 10px 32px -10px rgb(0 0 0 / .7)}.ds-wordmark{justify-self:start;font-size:1.375rem;line-height:1.75rem;font-weight:900;letter-spacing:-.02em;color:#f4f2ed;text-decoration:none;border-radius:6px}.ds-wordmark:hover{color:#f4f2ed}.ds-wordmark:active{color:#f4f2ed}.ds-wordmark:focus-visible{outline:2px solid #ffb224;outline-offset:2px}.ds-nav-list{display:flex;gap:4px;margin:0;padding:0;list-style:none}.ds-nav-item{display:flex;align-items:center;height:40px;padding:0 16px;border-radius:9999px;color:#aba9a4;font-size:.875rem;font-weight:600;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,color 150ms ease}.ds-nav-item:hover{color:#f4f2ed}.ds-nav-item:active{transform:scale(.97)}.ds-nav-item:focus-visible{outline:2px solid #ffb224;outline-offset:2px}.ds-nav-on,.ds-nav-on:hover{background:rgb(255 255 255 / .1);color:#f4f2ed}.ds-nav-end{display:flex;align-items:center;gap:8px;justify-self:end;min-width:0}.ds-search{position:relative;display:block;width:256px}.ds-search-icon{position:absolute;top:50%;left:16px;transform:translateY(-50%);color:#aba9a4;pointer-events:none}.ds-search-input{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;box-sizing:border-box;width:100%;height:40px;padding:0 16px 0 40px;border-radius:9999px;border:1px solid transparent;background:#212126;color:#f4f2ed;font-size:.875rem;font-weight:450;caret-color:#ffb224;transition:border-color 150ms,background-color 150ms}.ds-search-input::placeholder{color:#8f8d89}.ds-search-input:hover{background:#2b2b31}.ds-search-input:focus{border-color:#ffb224}.ds-search-input:focus-visible{outline:2px solid #ffb224;outline-offset:-1px}.ds-search-input:active{background:#2b2b31}.ds-btn{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:9999px;border:1px solid transparent;font-size:.875rem;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid #ffb224;outline-offset:2px}.ds-btn-lg{height:48px;padding:0 24px;font-size:1rem}.ds-btn-secondary{background:#212126;border-color:#35353c;color:#f4f2ed}.ds-btn-secondary:hover{background:#2b2b31}.ds-btn-secondary:active{background:#2b2b31}"
+    },
+    {
+      "name": "Stage",
+      "kind": "custom",
+      "refersTo": "stage",
+      "description": "Signature: the dark panel a featured title is given room on. The name is in the display face, the facts open with the rating mark, the main button is paper-white, and the secondary is the ordinary one. On Home the title's own cover sits behind it, masked so it fades to the panel (not drawn here: the artwork is a cover image).",
+      "html": "<article class=\"ds-stage\"><h3 class=\"ds-stage-name\"><a href=\"#\">The Regressed Mercenary Has a Plan</a></h3><div><div class=\"ds-stage-factrow\"><span class=\"ds-rating\"><svg viewBox=\"0 0 24 24\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/></svg><span class=\"ds-sr\">Rated </span>8.1<span class=\"ds-sr\"> out of 10</span></span><p class=\"ds-stage-facts\">No. 1 · Manhwa · 2024 · Ongoing</p></div><p class=\"ds-stage-soft\">Action, Fantasy</p></div><p class=\"ds-stage-summary\">Cecil Perdium, the Mercenary King, was killed in battle before he could avenge his family. As he faces death, he learns that Duke Delphine, the man who caused the downfall of his family, didn't work alone.</p><div class=\"ds-stage-actions\"><div class=\"ds-stage-buttons\"><button class=\"ds-btn ds-btn-lg ds-btn-paper\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>Add to Library</button><a class=\"ds-btn ds-btn-lg ds-btn-secondary\" href=\"#\">Details</a></div><p class=\"ds-stage-note\">Chapters come from Asura Scans or MangaDex, when they have them.</p></div></article>",
+      "css": ".ds-stage{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;width:720px;padding:36px;border-radius:14px;background:#121215;color:#f4f2ed;font-weight:450}.ds-stage-name{margin:0;min-height:6.25rem;display:flex;align-items:flex-end;font-family:'Bricolage Grotesque','Public Sans',ui-sans-serif,system-ui,sans-serif;font-weight:740;letter-spacing:-.025em;font-size:3rem;line-height:3.125rem}.ds-stage-name a{color:inherit;text-decoration:none;border-radius:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ds-stage-name a:hover{color:inherit}.ds-stage-name a:active{color:inherit}.ds-stage-name a:focus-visible{outline:2px solid #ffb224;outline-offset:2px}.ds-stage-factrow{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;font-size:1rem;line-height:1.5rem}.ds-rating{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;gap:4px;font-weight:600;white-space:nowrap;color:#f4f2ed;font-variant-numeric:tabular-nums}.ds-rating svg{width:1em;height:1em;fill:#ffb224;stroke:#ffb224}.ds-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.ds-stage-facts{margin:0;font-size:1rem;line-height:1.5rem;font-weight:500;font-variant-numeric:tabular-nums}.ds-stage-soft{margin:0;font-size:1rem;line-height:1.5rem;color:#aba9a4}.ds-stage-summary{margin:0;max-width:34rem;min-height:4.875rem;font-size:1rem;line-height:1.625;color:#aba9a4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.ds-stage-actions{display:flex;flex-direction:column;gap:12px;margin-top:4px}.ds-stage-buttons{display:flex;flex-wrap:wrap;gap:12px}.ds-stage-note{margin:0;font-size:.875rem;line-height:1.375rem;color:#aba9a4}.ds-btn{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:9999px;border:1px solid transparent;font-size:.875rem;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid #ffb224;outline-offset:2px}.ds-btn-lg{height:48px;padding:0 24px;font-size:1rem}.ds-btn-paper{background:#f4f2ed;color:#0b0b0d}.ds-btn-paper:hover{background:#fff}.ds-btn-paper:active{background:#aba9a4}.ds-btn-secondary{background:#212126;border-color:#35353c;color:#f4f2ed}.ds-btn-secondary:hover{background:#2b2b31}.ds-btn-secondary:active{background:#2b2b31}"
+    },
+    {
+      "name": "Ranked Cover",
+      "kind": "custom",
+      "refersTo": "cover",
+      "description": "Signature: one item of the Trending row. The numeral stands beside the cover, a little behind it, drawn as a 2px outline; the open one is filled amber and its cover wears an amber ring. The grey blocks stand in for cover images.",
+      "html": "<div class=\"ds-rank-row\"><button class=\"ds-rank\" aria-expanded=\"true\"><span class=\"ds-rank-n\">1</span><span class=\"ds-rank-ring\"><span class=\"ds-rank-cover\"></span></span><span class=\"ds-rank-name\">The Regressed Mercenary Has a Plan</span></button><button class=\"ds-rank\" aria-expanded=\"false\"><span class=\"ds-rank-n\">2</span><span class=\"ds-rank-ring\"><span class=\"ds-rank-cover\"></span></span><span class=\"ds-rank-name\">Ashfall Courier</span></button></div>",
+      "css": ".ds-rank-row{display:flex;gap:20px;padding:8px}.ds-rank{--w:9.5rem;font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:grid;grid-template-columns:auto var(--w);align-items:end;padding:0;border:0;background:none;text-align:left;cursor:pointer;border-radius:6px;transition:transform 160ms cubic-bezier(.23,1,.32,1)}.ds-rank:active{transform:scale(.97)}.ds-rank:focus-visible{outline:2px solid #ffb224;outline-offset:4px}.ds-rank-n{margin-right:calc(var(--w) * -.24);font-family:'Bricolage Grotesque','Public Sans',ui-sans-serif,system-ui,sans-serif;font-size:calc(var(--w) * 1.1);font-weight:800;line-height:.76;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:transparent;-webkit-text-stroke:2px #6a696d;transition:color 150ms ease,-webkit-text-stroke-color 150ms ease}.ds-rank:hover:not([aria-expanded='true']) .ds-rank-n{-webkit-text-stroke-color:#aba9a4}.ds-rank[aria-expanded='true'] .ds-rank-n{color:#ffb224;-webkit-text-stroke-color:#ffb224}.ds-rank-ring{position:relative;display:block;border-radius:6px;outline:2px solid transparent;outline-offset:3px;transition:outline-color 150ms}.ds-rank[aria-expanded='true'] .ds-rank-ring{outline-color:#ffb224}.ds-rank-cover{display:block;aspect-ratio:2/3;border-radius:6px;background:#212126;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .08);transition:filter 150ms}.ds-rank:hover .ds-rank-cover{filter:brightness(1.1)}.ds-rank-name{grid-column:2;margin-top:12px;font-size:.8125rem;line-height:1.375;font-weight:600;color:#aba9a4;transition:color 150ms;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ds-rank:hover .ds-rank-name,.ds-rank[aria-expanded='true'] .ds-rank-name{color:#f4f2ed}"
+    },
+    {
+      "name": "Pill Choice",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "A few exclusive choices as full pills; the switch on a shelf or a list, the format choice on Browse, and the rating and status choices in its filter panel. The chosen one has the amber outline, amber text, and the amber wash.",
+      "html": "<div class=\"ds-pills\" role=\"group\" aria-label=\"List\"><button class=\"ds-pill ds-pill-on\" aria-pressed=\"true\">Top rated</button><button class=\"ds-pill\" aria-pressed=\"false\">New series</button><button class=\"ds-pill\" aria-pressed=\"false\">Just completed</button></div>",
+      "css": ".ds-pills{display:flex;flex-wrap:wrap;gap:6px}.ds-pill{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;height:36px;padding:0 16px;border-radius:9999px;border:1px solid #35353c;background:transparent;color:#aba9a4;font-size:.875rem;font-weight:600;white-space:nowrap;cursor:pointer;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-pill:hover{border-color:#6a696d;color:#f4f2ed}.ds-pill:active{transform:scale(.97)}.ds-pill:focus-visible{outline:2px solid #ffb224;outline-offset:2px}.ds-pill-on,.ds-pill-on:hover{border-color:#ffb224;background:#ffb2241f;color:#ffb224}"
+    },
+    {
+      "name": "Rating Mark",
+      "kind": "custom",
+      "description": "How readers score a title, the same wherever a score is shown: one filled amber star, then the score out of 10 to one decimal, in Ink at 600. The star is 1em, so the mark takes the size of its line: Caption on a poster, Body in a list row, Lead on a stage, Headline in a title page's figures.",
+      "html": "<div class=\"ds-rating-sizes\"><span style=\"font-size:.75rem\"><span class=\"ds-rating\"><svg viewBox=\"0 0 24 24\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/></svg><span class=\"ds-sr\">Rated </span>8.4<span class=\"ds-sr\"> out of 10</span></span></span><span style=\"font-size:.875rem\"><span class=\"ds-rating\"><svg viewBox=\"0 0 24 24\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/></svg><span class=\"ds-sr\">Rated </span>8.4<span class=\"ds-sr\"> out of 10</span></span></span><span style=\"font-size:1rem\"><span class=\"ds-rating\"><svg viewBox=\"0 0 24 24\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/></svg><span class=\"ds-sr\">Rated </span>8.4<span class=\"ds-sr\"> out of 10</span></span></span><span style=\"font-size:1.75rem\"><span class=\"ds-rating\"><svg viewBox=\"0 0 24 24\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/></svg><span class=\"ds-sr\">Rated </span>8.4<span class=\"ds-sr\"> out of 10</span></span></span></div>",
+      "css": ".ds-rating-sizes{display:flex;align-items:baseline;gap:24px}.ds-rating{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;gap:4px;font-weight:600;white-space:nowrap;color:#f4f2ed;font-variant-numeric:tabular-nums}.ds-rating svg{width:1em;height:1em;fill:#ffb224;stroke:#ffb224}.ds-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}"
+    },
+    {
+      "name": "Page Strip",
+      "kind": "custom",
+      "refersTo": "page-strip-tick",
+      "description": "Signature: reading progress as one tick per page or chapter, lit in amber up to where the reader stopped.",
+      "html": "<div class=\"ds-strip-wrap\"><div class=\"ds-strip-meta\"><span class=\"ds-strip-ch\">Chapter 2: The Sealed District</span><span class=\"ds-strip-pg\">Page 5 of 10</span></div><div class=\"ds-strip\" role=\"img\" aria-label=\"Page 5 of 10\"><span class=\"ds-tick ds-tick-lit\"></span><span class=\"ds-tick ds-tick-lit\"></span><span class=\"ds-tick ds-tick-lit\"></span><span class=\"ds-tick ds-tick-lit\"></span><span class=\"ds-tick ds-tick-lit\"></span><span class=\"ds-tick\"></span><span class=\"ds-tick\"></span><span class=\"ds-tick\"></span><span class=\"ds-tick\"></span><span class=\"ds-tick\"></span></div></div>",
+      "css": ".ds-strip-wrap{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;width:360px}.ds-strip-meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;font-size:.875rem}.ds-strip-ch{font-weight:600;color:#f4f2ed}.ds-strip-pg{font-weight:450;color:#aba9a4;font-variant-numeric:tabular-nums}.ds-strip{display:flex;gap:2px;height:6px;width:100%}.ds-tick{flex:1 1 0;min-width:0;height:100%;border-radius:9999px;background:#35353c}.ds-tick-lit{background:#ffb224}"
+    },
+    {
+      "name": "Account Prompt",
+      "kind": "custom",
+      "refersTo": "account-prompt",
+      "description": "The popover a visitor gets at the pressed Add button: both ways in, neither of them amber. Shares the menu surface, shadow, and motion.",
+      "html": "<div class=\"ds-prompt\" role=\"dialog\" aria-labelledby=\"ds-prompt-t\"><p id=\"ds-prompt-t\" class=\"ds-prompt-title\">Keeping a library needs an account</p><p class=\"ds-prompt-text\">It is free. Browsing stays open without one.</p><div class=\"ds-prompt-actions\"><a class=\"ds-btn ds-btn-secondary\" href=\"#\">Create account</a><a class=\"ds-btn ds-btn-ghost\" href=\"#\">Sign in</a></div></div>",
+      "css": ".ds-prompt{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;width:336px;box-sizing:border-box;padding:16px;border-radius:14px;border:1px solid #35353c;background:#212126;color:#f4f2ed;box-shadow:0 18px 48px -12px rgb(0 0 0 / .7),0 2px 6px rgb(0 0 0 / .4)}.ds-prompt-title{margin:0;font-size:1rem;line-height:1.5rem;font-weight:630}.ds-prompt-text{margin:4px 0 0;font-size:.875rem;line-height:1.375rem;font-weight:450;color:#aba9a4}.ds-prompt-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.ds-btn{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:9999px;border:1px solid transparent;font-size:.875rem;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid #ffb224;outline-offset:2px}.ds-btn-lg{height:48px;padding:0 24px;font-size:1rem}.ds-btn-secondary{background:#212126;border-color:#35353c;color:#f4f2ed}.ds-btn-secondary:hover{background:#2b2b31}.ds-btn-secondary:active{background:#2b2b31}.ds-btn-ghost{background:transparent;color:#aba9a4}.ds-btn-ghost:hover{background:#212126;color:#f4f2ed}.ds-btn-ghost:active{background:#212126}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Dark Room",
+    "overview": "PANEL is a dark room, and cover artwork is the only bright thing in it. The page is near-black with warm paper-white type. Artwork fills the top of Home and sits behind whichever title is featured, and it fades into the ground through a mask; nothing is laid over it. Words are few, large, and white. PANEL has one colour of its own, amber, which marks the way forward on the dark page, the current selection, progress, and focus. Everything else that has colour is a cover.\n\nThe rest is quiet on purpose. Structure comes from hairlines and tonal steps, not from boxes: lists are rows on the ground, sections are a heading and their content, and a panel only gets a border and a fill when it is a real container (the inspector, the filter panel, a dialog, the chapter list with its own controls, the sign-in form over its artwork). Printed things have small corners (covers 6px, stages and panels 14px); things you press are round (buttons, search, navigation, choices are full pills). Navigation is a pill of smoked glass that floats over the page: across the top from 768px, across the bottom on phones. There is no sidebar. Type is two families on a fixed scale: Bricolage Grotesque for the large lines, Public Sans for everything else.\n\nIt refuses the streaming-site template: no auto-rotating banner carousel, no stack of look-alike cover rows or top lists, no gradient laid over a cover, no stat tiles. Where a usual site would repeat a block, PANEL uses a switch: one shelf for two formats, one list for three charts. Trending is one row of covers behind large outlined numerals, and the cover that is pressed is answered on a stage directly under the row. The two earlier looks are kept as anti-references: dark panels with a little cover colour mixed in, and the lime-and-coloured-sheets look with a sidebar that this one replaced on 2026-12-31 (the sheet, its notch, and the colour read from a cover were removed from the code that day).",
+    "keyCharacteristics": [
+      "Near-black ground, paper-white ink, hairline dividers.",
+      "Cover artwork is the light: behind the hero and behind a featured title, masked so it fades to the ground.",
+      "Amber is PANEL's own: the main action on the ground, selection, progress, focus.",
+      "A featured title sits on a stage, a dark panel whose main button is paper-white, so amber never sits against a cover.",
+      "Navigation floats: a glass pill at the top from 768px, at the bottom on phones, with one highlight that slides to the current section.",
+      "A ranked row answered in place: press a cover, its stage opens under the row.",
+      "A switch instead of a repeated block.",
+      "Progress is drawn as the thing it measures: one tick per page or chapter.",
+      "Round to press, nearly square to read: pills for controls, 6px covers, 14px stages and panels.",
+      "A display face for the large lines, a text face for the rest, on a fixed rem scale.",
+      "Flat at rest. Only things that float above the page cast a shadow.",
+      "Phone and desktop are equals: the same row, the same stage, the same inspector, different placement."
+    ],
+    "rules": [
+      {
+        "name": "The House Colour Rule",
+        "body": "Amber is PANEL's own colour and nothing else is. It marks the primary action on the ground, the current selection, progress, and focus. Links, hovers, headings, icons at rest, and decoration never use it, and it is never the fill of a panel or a section. The one mark outside those jobs is the star of the rating mark, which is amber wherever a score is shown.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Solid Rule",
+        "body": "A group of buttons carries one solid amber button, and the others are neutral. Selection is shown as amber text or an amber outline on a neutral or washed chip, never as a second solid fill. A disabled primary button drops to Raised with Ink Off text, because its colour is for things that can be pressed; a loading one keeps its colour. For a visitor, Home has two such groups, far apart: the hero and the close.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stage Button Rule",
+        "body": "On a stage the main button is paper-white (Ink fill, Ground lettering; hover pure white, press Ink 2), not amber. A stage can have a cover behind it, and amber would fight the cover. The title page's billboard takes the same button for the same reason: its artwork sits behind it. The page strip and the focus ring stay amber on a stage.",
+        "section": "colors"
+      },
+      {
+        "name": "The Unlit Artwork Rule",
+        "body": "Artwork is never darkened by a gradient or tint laid over it. It is masked, so it fades out to the ground toward the words. The ground stays the ground, and the words sit on it, not on the picture. Where words do have to stand over a picture (a title page's name, original name, and facts, from 640px), the mask holds the picture far back under them and the words carry a soft dark edge of their own; still nothing is laid over the picture.",
+        "section": "colors"
+      },
+      {
+        "name": "The Context Rule",
+        "body": "Shared parts are never told where they are. Button, page strip, and cover read their colours from context values (`--btn-*`, `--btn2-*`, `--strip-on`, `--strip-off`, `--cover-edge`) set once on the page root. A stage swaps only the main button's four values (`--btn-bg`, `--btn-bg-hover`, `--btn-bg-press`, `--btn-fg`); everything else on it is the same as on the ground.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fixed Scale Rule",
+        "body": "Sizes are fixed rem steps, about 1.2 apart, with two display steps and two hero steps above them. Nothing in the product scales with the viewport; a size only changes at a breakpoint. The two hero steps are for a hero's one line only: Home's hero line, and at the lower step a title page's name. (Two things are sized from their own box, not from the window: a rank numeral from its cover's width, and the lettering on a cover with no image.)",
+        "section": "typography"
+      },
+      {
+        "name": "The Two Faces Rule",
+        "body": "The display face is for the few large lines that lead a view: Home's hero line and section headings, a featured title's name, the closing heading, the heading of every screen (Browse, Library, Bookmarks, edit details, sign in, create account, a page message), the section headings on Home, the title page, and Bookmarks (the chapter panel's \"N Chapters\" among them), the rank numerals. It is one unit (740, -0.025em) wherever it appears. Headings inside the inspector, a drawer, or a dialog, empty and error headings inside a page, and all running text stay in Public Sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Weight Rule",
+        "body": "In Public Sans, hierarchy is weight and colour before it is size: 630 for a name or heading, 600 for a label or anything pressable, 450 for prose, and 900 for the wordmark alone. Headings are sentence case; nothing is set in spaced capitals.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Eyebrow Rule",
+        "body": "A section is named by a plain heading and nothing sits above it: no kicker, no category label. Facts go under the name. Where a facts line has to wrap, the dots between facts never open or close a line: each dot belongs to the fact after it and is clipped away at a line's start.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Block Rule",
+        "body": "A block is never repeated to show a second set of the same kind. Two formats share one shelf and three charts share one list, each behind a pill switch. A page may hold one shelf of posters per section; it never stacks look-alike rows.",
+        "section": "layout"
+      },
+      {
+        "name": "The Held Frame Rule",
+        "body": "Content that is replaced in place keeps its frame. The open stage on Home has one height per breakpoint whatever title it shows: the name always takes two lines of room, the genres line keeps its line, and the summary is clamped to three lines inside a fixed minimum. The page under it holds still while the reader goes through the ranking. What leads Home (the wall and premise, or the reader's last title) waits until the session is known, so the page never opens one way and then rearranges.",
+        "section": "layout"
+      },
+      {
+        "name": "The Answer Under Its Source Rule",
+        "body": "The ranked row is the same at every width: the row stays in place, the pressed cover does not move, and its stage opens directly beneath, 24px below, pushing the page down. The open cover is marked on the row itself, by its amber ring and filled numeral.",
+        "section": "layout"
+      },
+      {
+        "name": "The Floating Only Rule",
+        "body": "A shadow means \"this floats above the page\": the navigation bars, menus, the account prompt, dialogs, the overlay inspector. Two things that stand in front of artwork take the same shadow: the cover on a title page's billboard and the sign-in panel. The docked inspector, stages, the chapter panel, cards, rows, and buttons never cast one. Glass is for the navigation bars only, which includes the reading screen's three bars.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep amber (#ffb224) as PANEL's own colour: the primary action on the ground, the current selection, progress, and focus.",
+      "Do give each group of buttons one solid amber button at most, and show selection as amber text or a 2px amber outline on a neutral chip.",
+      "Do give a featured title a stage: a Layer panel (#121215) with a 14px radius, the name in the display face, and a paper-white (#f4f2ed) main button with near-black lettering.",
+      "Do put artwork behind words by masking it so it fades to the ground: a band across the top on small screens, the right 62% from 1280px.",
+      "Do let shared parts read their colours from context (`--btn-*`, `--btn2-*`, `--strip-*`, `--cover-edge`), so one Button, one PageStrip, and one Cover serve the ground and the stage.",
+      "Do answer a ranked cover under its row: the row stays in place, the stage opens 24px beneath it, the open cover wears the amber ring and a filled numeral, and pressing it again closes the stage.",
+      "Do float the navigation: a glass pill at the top from 768px and at the bottom on phones, with one highlight that slides to the current section. The reading screen floats its own three glass bars the same way.",
+      "Do set the large lines (Home's hero line, a featured title's name, every screen's heading, the section headings on Home and the title page, the rank numerals) in Bricolage Grotesque at 740 and -0.025em, and everything else in Public Sans.",
+      "Do use the page strip for every reading-progress display, paired with the count in words.",
+      "Do use #aba9a4 and #8f8d89 for readable secondary text, and keep #6a696d for disabled labels and decorative marks.",
+      "Do build structure from tonal steps and 1px hairlines; put rows and sections straight on the ground.",
+      "Do keep things you press as full pills, covers at 2:3 with a 6px radius and the inner edge, fields at 12px, stages and containers at 14px.",
+      "Do keep controls at 44px on phones and 40px from 768px, and keep the page clear of the floating bottom bar.",
+      "Do set Public Sans names and headings at 630, labels and pressable text at 600, prose at 450, at the typeface's own spacing.",
+      "Do press at `scale(0.97)` over 160ms, name transition properties, and keep everything but the hero's one arrival, drawers, and dialogs at 300ms or less.",
+      "Do swap travel for a 200ms fade under reduced motion.",
+      "Do list only sections that work in the navigation.",
+      "Do use a pill switch where a block would otherwise repeat: one shelf for two formats, one list for three charts.",
+      "Do keep the frame still when content is replaced in place, and fade the new content in from 35% over 160ms.",
+      "Do end a shelf on a cut cover, and keep hover-only actions to fine pointers.",
+      "Do answer a visitor's Add with the prompt at the button, offering both ways in without amber.",
+      "Do say plainly, beside the action, when a title has nothing to read here.",
+      "Do give the few words that stand over artwork the text edge, and hold the picture back under them with the mask; use it nowhere else.",
+      "Do show a score as the rating mark: one filled amber star, then the score out of 10 to one decimal, in Ink at 600."
+    ],
+    "donts": [
+      "Don't use amber for links, hover states, headings, resting icons (the rating star aside), or decoration, or as the fill of a panel.",
+      "Don't put a second solid amber fill beside the primary button, or an amber button on a stage.",
+      "Don't lay a gradient or a dark tint over a cover or over artwork; mask the artwork instead.",
+      "Don't bring back a sidebar or a navigation rail for the app's sections, or a bar that sits flush against the window's edge. The reading screen's icon rail is that screen's tools, not navigation, and its page strip on the window's top edge is progress, not a bar.",
+      "Don't bring back the earlier looks: bright sheets in a cover's colour with black ink, lime, or dark panels with cover colour mixed in.",
+      "Don't put glass or blur on anything but the navigation bars, the reading screen's three bars included.",
+      "Don't show reading progress as a percentage ring, a plain bar, or a stat tile.",
+      "Don't set body or caption text in #6a696d.",
+      "Don't add an interface colour beyond amber and danger red; covers supply the rest.",
+      "Don't wrap rows, sections, or figures in bordered cards; a border and fill mean a real container: one that floats or slides in, a list with its own controls (the chapter panel) and the About panel that pairs with it, or a form over artwork (the sign-in panel).",
+      "Don't put a shadow on anything that is not floating above the page or standing in front of artwork, a stage and the chapter panel included.",
+      "Don't use fluid type, a third typeface, the display face for running text or for headings inside the inspector, a drawer, or a dialog, or spaced capitals.",
+      "Don't round a cover like a control or square off a button; the two shapes say what can be pressed.",
+      "Don't move things out of place on hover, use `transition: all`, or delete transitions under reduced motion.",
+      "Don't build the streaming-site template: an auto-rotating banner carousel, stacked look-alike cover rows or top lists, stat tiles. One shelf with a switch is the answer to a second row.",
+      "Don't let anything rotate, open, or advance by itself; the stage changes only when the reader presses a cover, and the page scrolls by itself only while the reader has auto-scroll switched on.",
+      "Don't put a kicker, eyebrow, or category label above a heading or a title's name.",
+      "Don't leave a reading action live for a title with nothing to read here, or send a visitor to a sign-in wall."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "0c2f774b39e41aed247a3e7d1492b8ba770a8421ddb046af21fb9c26fd156a2d"
+  }
+}

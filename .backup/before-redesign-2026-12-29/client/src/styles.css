@@ -1,0 +1,410 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/manrope';
+
+/*
+  PANEL tokens. The palette is the owner's: black and charcoal grounds, one lime accent.
+  Lime is spent on three jobs only: the primary action, the current selection, and progress.
+*/
+@theme {
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-ground: #0a0a0a;
+  --color-layer: #141414;
+  --color-card: #1b1b1b;
+  --color-raised: #222222;
+  --color-raised-hover: #2a2a2a;
+  --color-line: #303030;
+  --color-line-soft: #222222;
+
+  --color-accent: #b5e61d;
+  --color-accent-hover: #c5f043;
+  --color-accent-press: #a2cf14;
+  --color-on-accent: #0a0a0a;
+  --color-accent-wash: #b5e61d1f;
+
+  --color-ink: #ffffff;
+  --color-ink-2: #a0a0a0;
+  /* Smallest grey that still passes 4.5:1 on the card layer. */
+  --color-ink-3: #8c8c8c;
+  /* The brief's muted grey: disabled text and decorative marks only. */
+  --color-ink-off: #666666;
+
+  --color-danger: #ff6b5e;
+  --color-danger-wash: #ff6b5e1f;
+
+  /* Fixed rem scale, about 1.2 between steps. Product UI does not use fluid type. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.375rem;
+  --text-md: 1rem;
+  --text-md--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.125rem;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 2.5rem;
+
+  --radius-control: 12px;
+  --radius-panel: 16px;
+  --radius-sheet: 20px;
+
+  /* Strong curves; the built-in CSS easings are too weak to read at UI durations. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --breakpoint-xs: 26rem;
+  --breakpoint-3xl: 100rem;
+
+  --shadow-panel: 0 18px 48px -12px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-ground);
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-line) transparent;
+    scrollbar-width: thin;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: 500;
+    font-feature-settings: 'ss01' on;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: var(--color-accent);
+  }
+
+  /* On fields the ring sits on the border, so focus reads as one line, not two. */
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline-offset: -1px;
+  }
+
+  /* Native pickers follow the dark scheme; this keeps their arrow from doubling ours. */
+  select {
+    appearance: none;
+  }
+
+  ::placeholder {
+    color: var(--color-ink-3);
+    opacity: 1;
+  }
+
+  button {
+    touch-action: manipulation;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Press feedback shared by everything pressable: 160ms, transform only. */
+@utility pressable {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+/* Thin scroll area for shelves that scroll sideways. */
+@utility shelf-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Secondary text on a tinted panel: the usual grey, leaning toward the panel's own hue. */
+@utility ink-tint {
+  color: var(--tint-ink, var(--color-ink-2));
+}
+
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@layer components {
+  /* Loading placeholder. A slow sweep, not a pulse, so it reads as "arriving". */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-card);
+    border-radius: var(--radius-control);
+  }
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.05), transparent);
+    animation: skeleton-sweep 1.4s linear infinite;
+  }
+
+  /* New thumbnails and rows arrive from a visible near-final state. */
+  .arrive {
+    transition:
+      opacity 220ms var(--ease-out),
+      transform 220ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  /*
+    A panel that borrows its cover's colour. The cover's colour arrives as --tint; without one the
+    panel stays a neutral charcoal.
+  */
+  .tinted {
+    background-color: color-mix(in oklab, var(--tint, var(--color-layer)) 16%, var(--color-layer));
+    transition: background-color 300ms ease;
+  }
+  /*
+    Where the browser can take a colour apart, only the cover's hue and strength are kept and the
+    lightness is fixed. A dark cover then tints as clearly as a bright one, and text on the panel
+    keeps the same contrast whatever the cover.
+  */
+  @supports (color: oklch(from red 0.62 min(c, 0.16) h)) {
+    .tinted {
+      background-color: color-mix(in oklab, oklch(from var(--tint, #808080) 0.62 min(c, 0.16) h) 17%, var(--color-layer));
+      --tint-ink: oklch(from var(--tint, #808080) 0.73 min(c, 0.04) h);
+    }
+  }
+
+  /*
+    A row of covers that scrolls sideways and bleeds to the page margins. The covers are sized so a
+    whole number of them fit and the next one shows just under half: a cut cover says "there is more".
+  */
+  .shelf {
+    --shelf-n: 2;
+    --shelf-gap: 1rem;
+    --shelf-pad: 1rem;
+    display: flex;
+    gap: var(--shelf-gap);
+    margin-inline: calc(var(--shelf-pad) * -1);
+    padding-inline: var(--shelf-pad);
+    scroll-padding-inline: var(--shelf-pad);
+  }
+  .shelf > * {
+    flex: none;
+    width: calc((100% + var(--shelf-pad) - var(--shelf-n) * var(--shelf-gap)) / (var(--shelf-n) + 0.45));
+    scroll-snap-align: start;
+  }
+  @media (min-width: 40rem) {
+    .shelf {
+      --shelf-n: 3;
+      --shelf-gap: 1.25rem;
+      --shelf-pad: 1.5rem;
+    }
+  }
+  @media (min-width: 48rem) {
+    .shelf {
+      --shelf-n: 4;
+    }
+  }
+  @media (min-width: 64rem) {
+    .shelf {
+      --shelf-n: 5;
+      --shelf-pad: 2.5rem;
+    }
+  }
+  @media (min-width: 80rem) {
+    .shelf {
+      --shelf-n: 6;
+    }
+  }
+  @media (min-width: 96rem) {
+    .shelf {
+      --shelf-n: 7;
+    }
+  }
+
+  /*
+    Content that replaces other content in the same frame (the Home spotlight). It starts most of
+    the way there, so skimming a list never flashes an empty panel.
+  */
+  .swap {
+    transition: opacity 160ms var(--ease-out);
+    @starting-style {
+      opacity: 0.35;
+    }
+  }
+
+  /*
+    The inspector overlay: a bottom sheet on phones, a side panel from 768px.
+    It follows the finger while swiping (the --drawer-swipe-* values come from Base UI),
+    and the exit is scaled by how hard it was flung.
+  */
+  .inspector-popup {
+    transform: translateY(var(--drawer-swipe-movement-y, 0px));
+    transition: transform 400ms var(--ease-drawer);
+    will-change: transform;
+  }
+  .inspector-popup[data-swiping] {
+    transition-duration: 0ms;
+  }
+  .inspector-popup[data-starting-style],
+  .inspector-popup[data-ending-style] {
+    transform: translateY(100%);
+  }
+  .inspector-popup[data-ending-style] {
+    transition-duration: calc(var(--drawer-swipe-strength, 1) * 300ms);
+  }
+  @media (min-width: 48rem) {
+    .inspector-popup {
+      transform: translateX(var(--drawer-swipe-movement-x, 0px));
+    }
+    .inspector-popup[data-starting-style],
+    .inspector-popup[data-ending-style] {
+      transform: translateX(100%);
+    }
+  }
+
+  /* The same inspector, docked beside the library on wide screens. It only needs to arrive. */
+  .dock {
+    transition:
+      transform 260ms var(--ease-drawer),
+      opacity 200ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateX(1.5rem);
+    }
+  }
+
+  .scrim {
+    opacity: calc(1 - var(--drawer-swipe-progress, 0));
+    transition: opacity 400ms var(--ease-drawer);
+  }
+  .scrim[data-swiping] {
+    transition-duration: 0ms;
+  }
+  .scrim[data-starting-style],
+  .scrim[data-ending-style] {
+    opacity: 0;
+  }
+  .scrim[data-ending-style] {
+    transition-duration: calc(var(--drawer-swipe-strength, 1) * 300ms);
+  }
+
+  .menu-popup {
+    transform-origin: var(--transform-origin);
+    transition:
+      transform 160ms var(--ease-out),
+      opacity 160ms var(--ease-out);
+  }
+  .menu-popup[data-starting-style],
+  .menu-popup[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  .dialog-popup {
+    transition:
+      transform 220ms var(--ease-out),
+      opacity 220ms var(--ease-out);
+  }
+  .dialog-popup[data-starting-style],
+  .dialog-popup[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Fewer and gentler, not zero: keep the fades, drop the travel. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+  .arrive,
+  .dock {
+    transition: opacity 200ms ease;
+    @starting-style {
+      transform: none;
+    }
+  }
+  /* The panel still tracks a swipe, but opens and closes with a fade instead of travelling. */
+  .inspector-popup {
+    transition: opacity 200ms ease;
+  }
+  .inspector-popup[data-starting-style],
+  .inspector-popup[data-ending-style] {
+    transform: none;
+    opacity: 0;
+    transition-duration: 200ms;
+  }
+  .scrim,
+  .scrim[data-ending-style] {
+    transition: opacity 200ms ease;
+  }
+  .menu-popup[data-starting-style],
+  .menu-popup[data-ending-style],
+  .dialog-popup[data-starting-style],
+  .dialog-popup[data-ending-style] {
+    transform: none;
+  }
+  .pressable:active:not(:disabled) {
+    transform: none;
+  }
+}

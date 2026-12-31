@@ -1,0 +1,579 @@
+@import 'tailwindcss';
+
+/*
+  Public Sans, self-hosted. Two files: Latin, and the extended set that carries the macrons in
+  romanised names. The licence sits beside them in assets/fonts/OFL.txt.
+*/
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/public-sans-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+100-130, U+134-148, U+14A-151, U+154-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1D4, U+1EA-1EB, U+1FA-21B, U+237, U+259, U+2C7, U+2DD, U+1E0C-1E0D,
+    U+1E24-1E25, U+1E44-1E45, U+1E5A-1E5B, U+1E62-1E63, U+1E6C-1E6D, U+1E80-1E85, U+1E92-1E93, U+1EF2-1EF9, U+2020, U+20A1, U+20A3-20A4, U+20A6, U+20A9,
+    U+20AB, U+20B9-20BA, U+2113;
+}
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/public-sans-latin.woff2') format('woff2');
+  unicode-range:
+    U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+2013-2014, U+2018-201A, U+201C-201E,
+    U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+/*
+  A sheet's colour is a registered colour, so it can fade from one title's to the next and take
+  everything mixed from it (secondary ink, hairlines, the button's lettering) along with it.
+*/
+@property --sheet {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #d1cdc2;
+}
+
+/*
+  PANEL tokens. The app is ink: a near-black ground with paper-white type. Colour arrives on
+  sheets. Every title is printed on a sheet of its own cover's colour, in black ink; PANEL's own
+  sheet and signals are lime.
+*/
+@theme {
+  --font-sans: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+  /* Names and headings. Public Sans is set at its own spacing; nothing is tracked in. */
+  --font-weight-title: 630;
+
+  --color-ground: #0b0b0d;
+  --color-layer: #121215;
+  --color-card: #19191d;
+  --color-raised: #212126;
+  --color-raised-hover: #2b2b31;
+  --color-line: #35353c;
+  --color-line-soft: #232328;
+
+  --color-accent: #b5e61d;
+  --color-accent-hover: #c5f043;
+  --color-accent-press: #a2cf14;
+  --color-on-accent: #0b0b0d;
+  --color-accent-wash: #b5e61d1f;
+
+  /* Paper white, a little warm, so long sessions are not lit by pure white. */
+  --color-ink: #f4f2ed;
+  --color-ink-2: #aba9a4;
+  /* Smallest grey that still passes 4.5:1 on the card layer. */
+  --color-ink-3: #8f8d89;
+  /* Disabled text and decorative marks only. */
+  --color-ink-off: #6a696d;
+
+  /* A sheet with no cover colour to print on: plain newsprint. */
+  --color-stock: #d1cdc2;
+  /* What is printed on a sheet. */
+  --color-sheet-ink: #0b0b0d;
+
+  --color-danger: #ff6b5e;
+  --color-danger-wash: #ff6b5e1f;
+
+  /* Fixed rem scale, about 1.2 between steps. Product UI does not use fluid type. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.375rem;
+  --text-md: 1rem;
+  --text-md--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.125rem;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 2.5rem;
+  /* The two display steps. Only a title's name on its own sheet is set this large. */
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 3.125rem;
+  --text-5xl: 3.75rem;
+  --text-5xl--line-height: 3.875rem;
+
+  /* Printed things are nearly square-cornered; things you press are round. */
+  --radius-cover: 6px;
+  --radius-control: 12px;
+  --radius-panel: 14px;
+  --radius-sheet: 14px;
+
+  /* Strong curves; the built-in CSS easings are too weak to read at UI durations. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --breakpoint-xs: 26rem;
+  --breakpoint-3xl: 100rem;
+
+  --shadow-panel: 0 18px 48px -12px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4);
+}
+
+@layer base {
+  /*
+    What the shared parts are made of on the ink ground. A sheet swaps these for its own, so one
+    Button, one PageStrip and one Cover serve both grounds without being told where they are.
+  */
+  :root {
+    --btn-bg: var(--color-accent);
+    --btn-bg-hover: var(--color-accent-hover);
+    --btn-bg-press: var(--color-accent-press);
+    --btn-fg: var(--color-on-accent);
+    --btn-off-bg: var(--color-raised);
+    --btn-off-fg: var(--color-ink-off);
+    --btn2-bg: var(--color-raised);
+    --btn2-bg-hover: var(--color-raised-hover);
+    --btn2-line: var(--color-line);
+    --btn2-fg: var(--color-ink);
+    --strip-on: var(--color-accent);
+    --strip-off: var(--color-line);
+    --cover-edge: rgb(255 255 255 / 0.08);
+  }
+
+  html {
+    color-scheme: dark;
+    background: var(--color-ground);
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-line) transparent;
+    scrollbar-width: thin;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: 450;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: var(--color-accent);
+  }
+
+  /* On fields the ring sits on the border, so focus reads as one line, not two. */
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline-offset: -1px;
+  }
+
+  /* Native pickers follow the dark scheme; this keeps their arrow from doubling ours. */
+  select {
+    appearance: none;
+  }
+
+  ::placeholder {
+    color: var(--color-ink-3);
+    opacity: 1;
+  }
+
+  button {
+    touch-action: manipulation;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Press feedback shared by everything pressable: 160ms, transform only. */
+@utility pressable {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+/* Thin scroll area for shelves that scroll sideways. */
+@utility shelf-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Secondary text that may sit on a sheet: the sheet's own softened ink there, the usual grey elsewhere. */
+@utility on-sheet-2 {
+  color: var(--sheet-ink-2, var(--color-ink-2));
+}
+
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@layer components {
+  /* Loading placeholder. A slow sweep, not a pulse, so it reads as "arriving". */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-card);
+    border-radius: var(--radius-control);
+  }
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.05), transparent);
+    animation: skeleton-sweep 1.4s linear infinite;
+  }
+
+  /* New thumbnails and rows arrive from a visible near-final state. */
+  .arrive {
+    transition:
+      opacity 220ms var(--ease-out),
+      transform 220ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  /*
+    A sheet: a block of coloured stock with black ink on it. A title's sheet takes its cover's
+    colour through --sheet (see lib/color.ts); without one it is plain newsprint. The stock is
+    always light, so the ink keeps one contrast on every title.
+  */
+  .sheet {
+    --sheet: var(--color-stock);
+    --sheet-ink-2: color-mix(in oklab, var(--color-sheet-ink) 76%, var(--sheet));
+    --sheet-line: color-mix(in oklab, var(--color-sheet-ink) 22%, var(--sheet));
+    --btn-bg: var(--color-sheet-ink);
+    --btn-bg-hover: color-mix(in oklab, var(--color-sheet-ink) 84%, var(--sheet));
+    --btn-bg-press: color-mix(in oklab, var(--color-sheet-ink) 92%, var(--sheet));
+    --btn-fg: var(--sheet);
+    --btn-off-bg: color-mix(in oklab, var(--color-sheet-ink) 14%, var(--sheet));
+    --btn-off-fg: color-mix(in oklab, var(--color-sheet-ink) 52%, var(--sheet));
+    --btn2-bg: transparent;
+    --btn2-bg-hover: color-mix(in oklab, var(--color-sheet-ink) 10%, transparent);
+    --btn2-line: color-mix(in oklab, var(--color-sheet-ink) 46%, var(--sheet));
+    --btn2-fg: var(--color-sheet-ink);
+    --strip-on: var(--color-sheet-ink);
+    --strip-off: var(--sheet-line);
+    --cover-edge: rgb(0 0 0 / 0.14);
+    background-color: var(--sheet);
+    color: var(--color-sheet-ink);
+    /* Going from one title to the next is a colour change, so plain ease. */
+    transition: --sheet 200ms ease;
+  }
+  /* PANEL speaking for itself. */
+  .sheet-house {
+    --sheet: var(--color-accent);
+  }
+  .sheet :focus-visible {
+    outline-color: var(--color-sheet-ink);
+  }
+  .sheet ::selection {
+    background: var(--color-sheet-ink);
+    color: var(--sheet);
+  }
+
+  /*
+    The mark that ties an open sheet to the cover it belongs to. Home.tsx moves it by writing its
+    transform directly: it slides when another cover is chosen and tracks 1:1 while the row scrolls.
+  */
+  .notch {
+    position: absolute;
+    top: -7px;
+    left: -8px;
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    background-color: var(--sheet);
+    transition:
+      transform 240ms var(--ease-in-out),
+      opacity 150ms ease;
+  }
+  .notch[data-tracking] {
+    transition: none;
+  }
+
+  /*
+    A sheet that opens under its row and pushes the page down. Height is the one thing with no
+    transform to stand in for it, so it is kept short. Closed, it is out of reach of Tab as well.
+  */
+  .reveal {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 220ms var(--ease-out);
+  }
+  .reveal > * {
+    min-height: 0;
+    overflow: hidden;
+    transition: visibility 0s;
+  }
+  .reveal[data-open='false'] {
+    grid-template-rows: 0fr;
+  }
+  .reveal[data-open='false'] > * {
+    visibility: hidden;
+    transition: visibility 0s 220ms;
+  }
+
+  /*
+    A row of covers that scrolls sideways and bleeds to the page margins. The covers are sized so a
+    whole number of them fit and the next one shows just under half: a cut cover says "there is more".
+  */
+  .shelf {
+    --shelf-n: 2;
+    --shelf-gap: 1rem;
+    --shelf-pad: 1rem;
+    display: flex;
+    gap: var(--shelf-gap);
+    margin-inline: calc(var(--shelf-pad) * -1);
+    padding-inline: var(--shelf-pad);
+    scroll-padding-inline: var(--shelf-pad);
+  }
+  .shelf > * {
+    flex: none;
+    width: calc((100% + var(--shelf-pad) - var(--shelf-n) * var(--shelf-gap)) / (var(--shelf-n) + 0.45));
+    scroll-snap-align: start;
+  }
+  @media (min-width: 40rem) {
+    .shelf {
+      --shelf-n: 3;
+      --shelf-gap: 1.25rem;
+      --shelf-pad: 1.5rem;
+    }
+  }
+  @media (min-width: 48rem) {
+    .shelf {
+      --shelf-n: 4;
+    }
+  }
+  @media (min-width: 64rem) {
+    .shelf {
+      --shelf-n: 5;
+      --shelf-pad: 2.5rem;
+    }
+  }
+  @media (min-width: 80rem) {
+    .shelf {
+      --shelf-n: 6;
+    }
+  }
+  @media (min-width: 96rem) {
+    .shelf {
+      --shelf-n: 7;
+    }
+  }
+  /* The ranked row on Home shows one more cover than a poster shelf, so its sheet fits under it. */
+  .shelf.shelf-rank {
+    --shelf-n: 3;
+  }
+  @media (min-width: 40rem) {
+    .shelf.shelf-rank {
+      --shelf-n: 4;
+    }
+  }
+  @media (min-width: 48rem) {
+    .shelf.shelf-rank {
+      --shelf-n: 5;
+    }
+  }
+  @media (min-width: 64rem) {
+    .shelf.shelf-rank {
+      --shelf-n: 6;
+    }
+  }
+  @media (min-width: 80rem) {
+    .shelf.shelf-rank {
+      --shelf-n: 7;
+    }
+  }
+  @media (min-width: 96rem) {
+    .shelf.shelf-rank {
+      --shelf-n: 8;
+    }
+  }
+
+  /*
+    Content that replaces other content in the same frame (the open sheet on Home). It starts most
+    of the way there, so going through the ranking never flashes an empty sheet.
+  */
+  .swap {
+    transition: opacity 160ms var(--ease-out);
+    @starting-style {
+      opacity: 0.35;
+    }
+  }
+
+  /*
+    The inspector overlay: a bottom sheet on phones, a side panel from 768px.
+    It follows the finger while swiping (the --drawer-swipe-* values come from Base UI),
+    and the exit is scaled by how hard it was flung.
+  */
+  .inspector-popup {
+    transform: translateY(var(--drawer-swipe-movement-y, 0px));
+    transition: transform 400ms var(--ease-drawer);
+    will-change: transform;
+  }
+  .inspector-popup[data-swiping] {
+    transition-duration: 0ms;
+  }
+  .inspector-popup[data-starting-style],
+  .inspector-popup[data-ending-style] {
+    transform: translateY(100%);
+  }
+  .inspector-popup[data-ending-style] {
+    transition-duration: calc(var(--drawer-swipe-strength, 1) * 300ms);
+  }
+  @media (min-width: 48rem) {
+    .inspector-popup {
+      transform: translateX(var(--drawer-swipe-movement-x, 0px));
+    }
+    .inspector-popup[data-starting-style],
+    .inspector-popup[data-ending-style] {
+      transform: translateX(100%);
+    }
+  }
+
+  /* The same inspector, docked beside the library on wide screens. It only needs to arrive. */
+  .dock {
+    transition:
+      transform 260ms var(--ease-drawer),
+      opacity 200ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateX(1.5rem);
+    }
+  }
+
+  .scrim {
+    opacity: calc(1 - var(--drawer-swipe-progress, 0));
+    transition: opacity 400ms var(--ease-drawer);
+  }
+  .scrim[data-swiping] {
+    transition-duration: 0ms;
+  }
+  .scrim[data-starting-style],
+  .scrim[data-ending-style] {
+    opacity: 0;
+  }
+  .scrim[data-ending-style] {
+    transition-duration: calc(var(--drawer-swipe-strength, 1) * 300ms);
+  }
+
+  .menu-popup {
+    transform-origin: var(--transform-origin);
+    transition:
+      transform 160ms var(--ease-out),
+      opacity 160ms var(--ease-out);
+  }
+  .menu-popup[data-starting-style],
+  .menu-popup[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  .dialog-popup {
+    transition:
+      transform 220ms var(--ease-out),
+      opacity 220ms var(--ease-out);
+  }
+  .dialog-popup[data-starting-style],
+  .dialog-popup[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Fewer and gentler, not zero: keep the fades, drop the travel. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+  .arrive,
+  .dock {
+    transition: opacity 200ms ease;
+    @starting-style {
+      transform: none;
+    }
+  }
+  /* The panel still tracks a swipe, but opens and closes with a fade instead of travelling. */
+  .inspector-popup {
+    transition: opacity 200ms ease;
+  }
+  .inspector-popup[data-starting-style],
+  .inspector-popup[data-ending-style] {
+    transform: none;
+    opacity: 0;
+    transition-duration: 200ms;
+  }
+  .scrim,
+  .scrim[data-ending-style] {
+    transition: opacity 200ms ease;
+  }
+  .menu-popup[data-starting-style],
+  .menu-popup[data-ending-style],
+  .dialog-popup[data-starting-style],
+  .dialog-popup[data-ending-style] {
+    transform: none;
+  }
+  .pressable:active:not(:disabled) {
+    transform: none;
+  }
+  /* A sheet still changes colour. Its mark stops sliding, and it opens at once instead of growing. */
+  .notch {
+    transition: opacity 150ms ease;
+  }
+  .reveal,
+  .reveal[data-open='false'] > * {
+    transition: none;
+  }
+}
+

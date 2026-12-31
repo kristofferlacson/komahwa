@@ -1,0 +1,19 @@
+{
+  "name": "panel",
+  "private": true,
+  "description": "PANEL: a personal manga and manhwa reading platform.",
+  "scripts": {
+    "setup": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -k -n db,api,web -c gray,green,cyan \"npm run db\" \"npm run dev:api\" \"npm run dev:web\"",
+    "start": "npm --prefix client run build && concurrently -k -n db,api,web -c gray,green,cyan \"npm run db\" \"npm run start:api\" \"npm --prefix client run preview\"",
+    "start:api": "npm --prefix server run db:wait && npm --prefix server run db:push && npm --prefix server start",
+    "db": "npm --prefix server run db",
+    "dev:api": "npm --prefix server run db:wait && npm --prefix server run db:push && npm --prefix server run dev",
+    "dev:web": "npm --prefix client run dev",
+    "build": "npm --prefix client run build && npm --prefix server run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0",
+    "wait-on": "^8.0.0"
+  }
+}
