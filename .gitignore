@@ -15,3 +15,6 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
+
+.backup/
+.claude/skills/design-taste-frontend/
