@@ -1,9 +1,8 @@
 import { getJson, cached, isoTime, MINUTE, unreachable, type SourceChapter, type SourceListing, type SourcePage } from './shared.ts';
 
 /**
- * The one place that talks to MangaDex. Komahwa stores none of it: a chapter list is remembered for
- * a few minutes, and page addresses are asked for when a chapter is opened, because MangaDex hands
- * them out for a short time only.
+ * The one place that talks to MangaDex. Komahwa stores none of its pages, and asks where they are
+ * when a chapter is opened, because MangaDex hands those addresses out for a short time only.
  *
  * A catalogue title (AniList) is matched to its MangaDex entry through the AniList id that
  * MangaDex keeps on each series. Without that link there is no match, so a title never opens the
@@ -24,7 +23,7 @@ const FEED_MAX_PAGES = 20;
 const get = <T>(path: string) => getJson<T>(NAME, API + path);
 
 interface MangaList {
-  data: { id: string; attributes: { links: Record<string, string> | null } }[];
+  data: { id: string; attributes: { links: Record<string, string> | null; tags?: { attributes: { name: { en?: string } } }[] | null } }[];
 }
 
 export interface Feed {
@@ -41,17 +40,23 @@ interface AtHome {
   chapter: { hash: string; dataSaver: string[] };
 }
 
-/** The MangaDex series for a catalogue title, or null when MangaDex does not have it. */
-function findManga(catalogId: number, names: string[]): Promise<string | null> {
+/** MangaDex leaves explicit series out of its answers unless every rating is asked for. */
+const ratings = (explicit: boolean) => (explicit ? ['safe', 'suggestive', 'erotica', 'pornographic'].map((rating) => `&contentRating[]=${rating}`).join('') : '');
+
+/** The MangaDex series for a catalogue title and its tags there, or null when MangaDex does not have it. */
+function findManga(catalogId: number, names: string[], explicit: boolean): Promise<{ id: string; tags: string[] } | null> {
   return cached(`mangadex:match:${catalogId}`, MATCH_FRESH_FOR, async () => {
     for (const name of new Set(names)) {
-      const answer = await get<MangaList>(`/manga?limit=20&title=${encodeURIComponent(name)}`);
+      const answer = await get<MangaList>(`/manga?limit=20&title=${encodeURIComponent(name)}${ratings(explicit)}`);
       const match = answer.data.find((manga) => manga.attributes.links?.al === String(catalogId));
-      if (match) return match.id;
+      if (match) return { id: match.id, tags: (match.attributes.tags ?? []).flatMap((tag) => tag.attributes.name.en ?? []) };
     }
     return null;
   });
 }
+
+/** The tags MangaDex files a catalogue title under. Empty when it does not have the title. */
+export const tagsOf = async (catalogId: number, names: string[], explicit: boolean) => (await findManga(catalogId, names, explicit))?.tags ?? [];
 
 /**
  * Turns MangaDex's uploads into the chapters that can be read here: one upload per chapter number,
@@ -84,12 +89,12 @@ export function pickChapters(uploads: Feed['data']): Pick<SourceListing, 'chapte
   return { chapters, externalCount: [...external].filter((number) => !readable.has(number)).length };
 }
 
-function listChapters(mangaId: string): Promise<Pick<SourceListing, 'chapters' | 'externalCount'>> {
+function listChapters(mangaId: string, explicit: boolean): Promise<Pick<SourceListing, 'chapters' | 'externalCount'>> {
   return cached(`mangadex:chapters:${mangaId}`, CHAPTERS_FRESH_FOR, async () => {
     const uploads: Feed['data'] = [];
     for (let page = 0; page < FEED_MAX_PAGES; page += 1) {
       const answer = await get<Feed>(
-        `/manga/${mangaId}/feed?limit=${FEED_PAGE}&offset=${page * FEED_PAGE}&translatedLanguage[]=en&order[chapter]=asc&includes[]=scanlation_group&includeFutureUpdates=0`,
+        `/manga/${mangaId}/feed?limit=${FEED_PAGE}&offset=${page * FEED_PAGE}&translatedLanguage[]=en&order[chapter]=asc&includes[]=scanlation_group&includeFutureUpdates=0${ratings(explicit)}`,
       );
       uploads.push(...answer.data);
       if ((page + 1) * FEED_PAGE >= answer.total) break;
@@ -99,10 +104,10 @@ function listChapters(mangaId: string): Promise<Pick<SourceListing, 'chapters' |
 }
 
 /** What MangaDex has for a catalogue title. `names` are tried in order until one finds the series. */
-export async function listing(catalogId: number, names: string[]): Promise<SourceListing> {
-  const mangaId = await findManga(catalogId, names);
-  if (!mangaId) return { source: null, chapters: [], externalCount: 0 };
-  return { source: { name: NAME, url: `https://mangadex.org/title/${mangaId}` }, ...(await listChapters(mangaId)) };
+export async function listing(catalogId: number, names: string[], explicit: boolean): Promise<SourceListing> {
+  const manga = await findManga(catalogId, names, explicit);
+  if (!manga) return { source: null, chapters: [], externalCount: 0 };
+  return { source: { name: NAME, url: `https://mangadex.org/title/${manga.id}` }, ...(await listChapters(manga.id, explicit)) };
 }
 
 /** A MangaDex chapter is named by its bare id. Chapters saved before there were other sources are named this way. */

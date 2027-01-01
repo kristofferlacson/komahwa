@@ -8,12 +8,12 @@ import { useAccount } from '@/lib/auth.ts';
 import { catalogFacts, catalogMeta, useAddToLibrary, useLibraryIndex } from '@/lib/catalog.ts';
 import type { AddToLibrary } from '@/lib/catalog.ts';
 import { cn } from '@/lib/cn.ts';
-import { chapterNumber, firstName, FORMAT_LABEL, greeting, lastRead, readingTime, SHELF_LABEL } from '@/lib/format.ts';
+import { chapterNumber, firstName, FORMAT_LABEL, greeting, lastRead, MATURITY_LABEL, readingTime, SHELF_LABEL } from '@/lib/format.ts';
 import { useDocumentTitle } from '@/lib/hooks.ts';
-import { useCatalogHome, useHome } from '@/lib/queries.ts';
+import { useCatalogHome, useHome, useReadyChapter } from '@/lib/queries.ts';
 import { buttonClass } from '@/components/Button.tsx';
 import { Art, CatalogNote, FactLine, LibraryAction, PillChoice, pillClass, Poster, PosterShelf, Rating, SearchBox, ShelfArrows, titlePath, useShelfScroll, Wall } from '@/components/Catalog.tsx';
-import { Cover } from '@/components/Cover.tsx';
+import { Cover, MatureMark } from '@/components/Cover.tsx';
 import { PageStrip } from '@/components/PageStrip.tsx';
 import { ErrorState, Skeleton, Wordmark } from '@/components/States.tsx';
 
@@ -40,6 +40,7 @@ export function Home() {
   const hello = `${greeting()}${name ? `, ${name}` : ''}`;
   const reading = signedIn ? (personal.data?.continueReading ?? []).filter((title) => title.position) : [];
   const [lead, ...rest] = reading.slice(0, 3);
+  useReadyChapter(lead?.position?.chapterId);
   const overview = signedIn ? personal.data?.overview : undefined;
   // What leads the page depends on whether the reader has something to go back to. The hero and
   // the catalogue wait for that answer, so the page never opens one way and then rearranges itself.
@@ -182,7 +183,7 @@ function ResumeLead({ title }: { title: TitleSummary }) {
     >
       {/* The button is the way in; the cover is a second one for a mouse or a finger. */}
       <Link to={to} tabIndex={-1} aria-hidden="true" className="rounded-cover sm:row-span-2">
-        <Cover src={title.coverUrl} name={title.name} isSample={false} eager />
+        <Cover src={title.coverUrl} name={title.name} maturity={title.maturity} isSample={false} eager />
       </Link>
       <div className="min-w-0">
         <h2 id="resume-name" className="display line-clamp-2 text-2xl sm:text-4xl xl:text-5xl">
@@ -210,11 +211,11 @@ function ContinueRow({ title }: { title: TitleSummary }) {
   if (!position) return null;
   return (
     <Link to={`/read/${position.chapterId}`} className="pressable grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-4 rounded-control p-2 hover:bg-layer">
-      <Cover src={title.coverUrl} name={title.name} isSample={false} width={160} />
+      <Cover src={title.coverUrl} name={title.name} isSample={false} />
       <div className="min-w-0">
         <p className="truncate text-md font-semibold">{title.name}</p>
         <p className="tabular truncate text-base text-ink-2">
-          Chapter {chapterNumber(position.chapterNumber)} · Page {position.pageIndex + 1} of {position.pageCount} · {lastRead(position.updatedAt)}
+          {[MATURITY_LABEL[title.maturity], `Chapter ${chapterNumber(position.chapterNumber)}`, `Page ${position.pageIndex + 1} of ${position.pageCount}`, lastRead(position.updatedAt)].filter(Boolean).join(' · ')}
         </p>
         <PageStrip
           className="mt-2.5"
@@ -313,6 +314,7 @@ function Trending({ titles, library, onAdd, addingId, startOpen }: { titles: Cat
                   <Cover
                     src={item.coverUrl}
                     name={item.name}
+                    maturity={item.maturity}
                     tint={item.coverColor}
                     eager={position < 6}
                     className="transition-[filter] duration-150 group-hover:brightness-110"
@@ -349,6 +351,7 @@ function Trending({ titles, library, onAdd, addingId, startOpen }: { titles: Cat
 
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-3 text-md">
+                  <MatureMark maturity={title.maturity} />
                   <Rating score={title.score} />
                   <FactLine className="tabular font-medium" facts={[`No. ${shown + 1}`, ...catalogFacts(title, ['format', 'year', 'status'])]} />
                 </div>
@@ -367,7 +370,7 @@ function Trending({ titles, library, onAdd, addingId, startOpen }: { titles: Cat
                   </Link>
                 </div>
                 {/* Said beside the button, so nobody expects every title to have chapters. */}
-                <p className="text-base text-ink-2">{entry ? `In your library, on ${SHELF_LABEL[entry.shelf]}.` : 'Chapters come from Asura Scans or MangaDex, when they have them.'}</p>
+                <p className="text-base text-ink-2">{entry ? `In your library, on ${SHELF_LABEL[entry.shelf]}.` : 'Chapters come from whichever source has the most of them.'}</p>
               </div>
             </article>
           </div>
@@ -496,13 +499,13 @@ function Lists({ data }: { data: CatalogHomeResponse }) {
                 )}
               >
                 {ranked && <span className="tabular text-center text-md font-title text-ink-3">{position + 1}</span>}
-                <Cover src={title.coverUrl} name={title.name} tint={title.coverColor} width={160} className="rounded-sm" />
+                <Cover src={title.coverUrl} name={title.name} tint={title.coverColor} className="rounded-sm" />
                 <span className="min-w-0">
                   <span className="block truncate text-base font-semibold">{title.name}</span>
                   <span className="tabular block truncate text-sm text-ink-3">
                     {key === 'recentlyCompleted'
-                      ? [FORMAT_LABEL[title.format], title.chapterCount ? `${title.chapterCount} chapters` : null].filter(Boolean).join(' · ')
-                      : catalogMeta(title, ['format', 'year'])}
+                      ? [...catalogFacts(title, ['mature', 'format']), title.chapterCount ? `${title.chapterCount} chapters` : null].filter(Boolean).join(' · ')
+                      : catalogMeta(title, ['mature', 'format', 'year'])}
                   </span>
                 </span>
                 <Rating score={title.score} className="text-base" />

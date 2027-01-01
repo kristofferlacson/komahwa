@@ -2,6 +2,7 @@ import type { Bookmark } from '../../../shared/contract.ts';
 import { prisma } from '../db.ts';
 import { invalidField, notFound } from '../errors.ts';
 import { ownedChapter } from './chapters.ts';
+import { maturityIn } from './genres.ts';
 import { pageThumbUrl, sourcePageUrl } from './serialize.ts';
 
 /** Every page the account has marked, the newest first, each with the picture of its page. */
@@ -16,7 +17,7 @@ export async function listBookmarks(userId: string): Promise<Bookmark[]> {
           name: true,
           pageCount: true,
           sourceId: true,
-          title: { select: { id: true, name: true } },
+          title: { select: { id: true, name: true, genres: true } },
           // Only chapters whose pages are stored here have any (the samples); they are short.
           pages: { select: { id: true, index: true } },
         },
@@ -32,6 +33,7 @@ export async function listBookmarks(userId: string): Promise<Bookmark[]> {
       chapterName: chapter.name,
       titleId: chapter.title.id,
       titleName: chapter.title.name,
+      maturity: maturityIn(chapter.title.genres),
       pageIndex,
       // Pages stored here win, as they do in the reader; otherwise the page is at the source.
       imageUrl: stored ? pageThumbUrl(stored.id) : chapter.sourceId ? sourcePageUrl(chapter.sourceId, pageIndex) : null,

@@ -1,5 +1,5 @@
 import { ApiError } from '../errors.ts';
-import { cached, getText, isoTime, MINUTE, nameKey, unreachable, type SourceChapter, type SourceListing, type SourcePage } from './shared.ts';
+import { allAtOnce, cached, getText, isoTime, MINUTE, nameKey, unreachable, type SourceChapter, type SourceListing, type SourcePage } from './shared.ts';
 
 /**
  * The one place that talks to Lagoon Scans, a group that puts its own translations of manhwa on
@@ -66,8 +66,8 @@ export function readPages(html: string): string[] {
 function findSeries(catalogId: number, names: string[]): Promise<string | null> {
   return cached(`lagoon:match:${catalogId}`, MATCH_FRESH_FOR, async () => {
     // Its series are filed under their English or romanised names.
-    for (const name of new Set(names.filter((name) => /[a-z]/i.test(name)))) {
-      const match = matchSeries(names, readSearch(await page(`/?s=${encodeURIComponent(name)}`)));
+    for (const results of allAtOnce(new Set(names.filter((name) => /[a-z]/i.test(name))), (name) => page(`/?s=${encodeURIComponent(name)}`))) {
+      const match = matchSeries(names, readSearch(await results));
       if (match) return match;
     }
     return null;

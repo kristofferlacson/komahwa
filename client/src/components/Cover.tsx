@@ -1,32 +1,61 @@
-import { useState } from 'react';
-import { artUrl, type ArtWidth } from '@/lib/format.ts';
+import { useEffect, useRef, useState } from 'react';
+import type { Maturity } from '@shared/contract.ts';
+import { artUrl, MATURITY_LABEL } from '@/lib/format.ts';
 import { cn } from '@/lib/cn.ts';
+
+/** The mark of a mature title. "18+" is a solid light chip and "Suggestive" a quiet dark one, so they are never taken for each other. */
+export function MatureMark({ maturity, className }: { maturity: Maturity; className?: string }) {
+  if (maturity === 'general') return null;
+  return (
+    <span className={cn('rounded-sm px-1.5 py-0.5 font-sans text-xs font-semibold tracking-normal [text-shadow:none]', maturity === 'explicit' ? 'bg-ink text-ground' : 'bg-raised text-ink', className)}>
+      {MATURITY_LABEL[maturity]}
+    </span>
+  );
+}
 
 interface CoverProps {
   src: string | null;
   /** Shown as lettering when there is no cover image yet. */
   name: string;
+  /** Marks the cover of a mature title. Leave it out where the cover is too small for it, and say it in the text beside it. */
+  maturity?: Maturity;
   isSample?: boolean;
   /** Load at once instead of lazily; use for the one cover at the top of a screen. */
   eager?: boolean;
   /** The cover's own dominant colour. It fills the frame until the image arrives. */
   tint?: string | null;
-  /** How wide a picture to load, in screen pixels: 160 for a small one in a row, 720 for a title's own page. Cards take the default. */
-  width?: ArtWidth;
+  /** Part of a backdrop: it stays with the small picture, however sharp the screen. */
+  backdrop?: boolean;
   className?: string;
 }
 
 /**
  * A title's cover at the 2:3 poster ratio. The frame is sized by CSS before the image arrives,
  * so nothing shifts when it loads. The image is decorative: the title's name always sits beside it.
+ * It comes in small first, at about a third of the weight, so a screen full of covers is there soon.
  */
-export function Cover({ src, name, isSample = false, eager = false, tint, width = 360, className }: CoverProps) {
+export function Cover({ src, name, maturity = 'general', isSample = false, eager = false, tint, backdrop = false, className }: CoverProps) {
+  const image = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
-  const picture = artUrl(src, width);
+  const [sharp, setSharp] = useState(false);
+  const picture = artUrl(src, sharp ? 460 : 230);
   const showImage = picture !== null && !failed;
   // A cover loaded straight from another site: that site is not told which Komahwa page asked for it.
   const external = picture !== null && /^https?:\/\//.test(picture);
+
+  // Where the screen shows clearly more than the small picture's 230 pixels, the sharp one takes its place once the cover is on screen.
+  useEffect(() => {
+    const cover = image.current;
+    if (!loaded || backdrop || !cover || cover.width * devicePixelRatio < 276) return;
+    const watch = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      watch.disconnect();
+      setSharp(true);
+    });
+    watch.observe(cover);
+    return () => watch.disconnect();
+  }, [loaded, backdrop]);
 
   return (
     <div
@@ -40,14 +69,15 @@ export function Cover({ src, name, isSample = false, eager = false, tint, width 
     >
       {showImage ? (
         <img
+          ref={image}
           src={picture}
           alt=""
           referrerPolicy={external ? 'no-referrer' : undefined}
           loading={eager ? 'eager' : 'lazy'}
-          decoding="async"
           draggable={false}
           onLoad={() => setLoaded(true)}
-          onError={() => setFailed(true)}
+          // A sharp picture that does not come leaves the small one standing.
+          onError={() => (sharp ? setSharp(false) : setFailed(true))}
           // Under a mouse, the picture leans in a little inside its frame when the thing it belongs to is pointed at.
           className={cn('size-full object-cover transition-[opacity,scale] duration-300 ease-out pointer-fine:group-hover:scale-[1.04]', loaded ? 'opacity-100' : 'opacity-0')}
         />
@@ -60,6 +90,7 @@ export function Cover({ src, name, isSample = false, eager = false, tint, width 
       {isSample && (
         <span className="absolute top-1.5 left-1.5 rounded-sm bg-ground/85 px-1.5 py-0.5 text-xs font-semibold text-ink">Sample</span>
       )}
+      <MatureMark maturity={maturity} className="absolute bottom-1.5 left-1.5" />
     </div>
   );
 }

@@ -7,6 +7,7 @@ import type {
 } from '../../../shared/contract.ts';
 import type { Prisma } from '../generated/prisma/client.ts';
 import { mostUsedSource } from '../source/index.ts';
+import { maturityIn } from './genres.ts';
 import { chapterFraction, toPercent, type ProgressMark } from './progress.ts';
 
 /* ------------------------------------------------------------------ urls */
@@ -115,6 +116,7 @@ export function toTitleSummary(title: TitleRecord): TitleSummary {
     format: title.format,
     author: title.author,
     genres: title.genres,
+    maturity: maturityIn(title.genres),
     publicationStatus: title.publicationStatus,
     // The reader's own cover wins; a title added from the catalogue falls back to the catalogue's image.
     coverUrl: coverUrl(title.id, title.coverKey) ?? title.externalCoverUrl,

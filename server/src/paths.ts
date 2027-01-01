@@ -17,7 +17,7 @@ export function loadDotEnv(): void {
   }
 }
 
-/** Where runtime data lives: `pg/` (development database), `storage/` (page files and covers kept here). */
+/** Where runtime data lives: `pg/` (development database), `storage/` (page files and covers kept here), `answers/` (see `lib/kept.ts`). */
 export function dataDir(): string {
   const custom = process.env.DATA_DIR?.trim();
   return custom ? path.resolve(serverDir, custom) : path.join(projectRoot, '.data');

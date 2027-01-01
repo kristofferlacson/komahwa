@@ -1,3 +1,4 @@
+import { kept } from '../lib/kept.ts';
 import { cached, MINUTE, nameKey, USER_AGENT } from '../source/shared.ts';
 
 /**
@@ -5,8 +6,11 @@ import { cached, MINUTE, nameKey, USER_AGENT } from '../source/shared.ts';
  * series next to its AniList id. AniList knows only a few of them, so on its own a title is not
  * found under the name another site gives it ("Job Change Log" for "Ctrl+Alt+Resign").
  *
- * MangaBaka's data is free for personal use with credit, which the catalogue note gives. Nothing
- * here is needed to browse or read: when MangaBaka does not answer, there are no other names.
+ * It also tags series in far more detail than AniList does. A mature title is only shown once
+ * those tags were looked at, for anyone under age in it.
+ *
+ * MangaBaka's data is free for personal use with credit, which the catalogue note gives. No general
+ * title needs it: when MangaBaka does not answer, there are no other names.
  */
 
 const API = 'https://api.mangabaka.org/v1';
@@ -18,6 +22,7 @@ const MAX_NAMES = 6;
 export interface Series {
   titles?: { language?: string | null; title?: string | null }[] | null;
   source?: { anilist?: { id?: number | null } | null } | null;
+  tags?: string[] | null;
 }
 
 /** One answer, or null when MangaBaka has nothing there. Anything else that goes wrong is thrown, so it is not remembered. */
@@ -62,7 +67,7 @@ export function findByOtherName(text: string): Promise<{ id: number; name: strin
   ).catch(() => []);
 }
 
-/** What MangaBaka holds for one catalogue title, for `pickOtherNames`. Null when it does not know the title or cannot be asked. Never fails. */
+/** What MangaBaka holds for one catalogue title: its names and tags. Null when it does not know the title. Fails when it cannot be asked. */
 export function seriesOf(catalogId: number): Promise<Series | null> {
-  return cached(`names:title:${catalogId}`, FRESH_FOR, async () => (await get<{ data?: { series?: Series[] | null } | null }>(`/source/anilist/${catalogId}`))?.data?.series?.[0] ?? null).catch(() => null);
+  return kept(`names:title:${catalogId}`, FRESH_FOR, async () => (await get<{ data?: { series?: Series[] | null } | null }>(`/source/anilist/${catalogId}`))?.data?.series?.[0] ?? null);
 }

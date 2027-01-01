@@ -18,7 +18,7 @@ Specified by the owner in the project brief. This replaces the earlier delegated
 - **Real time:** Socket.IO for live comments and notifications.
 - **Also needed:** a virtualized list or image-loading solution for large reading sessions. (No archive extraction library since importing was removed on 2026-12-31.)
 - **Metadata:** AniList or Jikan, within their capabilities and usage rules. They supply metadata only. Never assume they provide chapter content.
-- **Chapters:** Asura Scans' open data service for manhwa, MangaDex's public API for everything else and as the fallback (both since 2026-12-31). See "More places to read from" under Build status.
+- **Chapters:** five open chapter sources, listed under Hard constraints. Each has its own file in `server/src/source/`.
 
 ## Users
 
@@ -47,12 +47,14 @@ A reader, a personal library, and a community in one app. Since 2026-12-31 it is
 
 ### Hard constraints
 
-- **Private use only (owner, 2026-12-31).** Chapters are read from Asura Scans, Lagoon Scans, Weeb Central and MangaDex. The owner accepted this because the app "won't be publicly used". Komahwa stores no chapter pages and passes none on. **Before any public release, replace the chapter source with a licensed one.** (Until this date the rule was: legal content only, readers import their own files.)
+- **Private use only (owner, 2026-12-31).** Chapters are read from Asura Scans, Lagoon Scans, Weeb Central and MangaDex, and explicit manhwa also from manga18fx (since 2027-01-01). The owner accepted this because the app "won't be publicly used". Komahwa stores no chapter pages and passes none on. **Before any public release, replace the chapter source with a licensed one.** (Until this date the rule was: legal content only, readers import their own files.)
 - **No locks worked around (2026-12-31).** A chapter source is only asked in the open, by a program that names itself. Where a site puts up a browser check, a login, a paywall, or a locked data service, Komahwa does not get past it: the source is left out and that is said plainly.
+- **Never anything sexual that involves minors, whatever the setting (owner, 2027-01-01).** A mature title is listed only when what is known about it says its cast is grown up. One that leaves this open stays out, harmless ones included. This is not a setting and must not become one.
+- **Opening a mature series asks the reader's age first (owner, 2027-01-01).** A search by name finds them for everyone, marked. Home and lists leave them out until a person who says they are 18 or older turns them on. A suggestive series is never treated the same as an explicit one.
 - **Not a static mockup.** Core features must really work. No non-functional buttons, fake interactions, or decorative controls.
 - **Manga and manhwa are both required.** Neither format is optional.
 - **Signing in is optional** (owner, 2026-12-27: "Signing in should not be the landing page, its just optional"). Anyone can open Home, Browse, and title pages. An account is needed only for the personal parts: the library, a saved reading place, and later comments and profiles. Reading a chapter needs no account (owner, 2026-12-31: "to be able to read, it should not require signing in").
-- **A catalogue and four chapter sources, nothing stored.** Names, covers, summaries, and scores come from AniList. Chapters come from Asura Scans and Lagoon Scans (manhwa, matched by the title's own names), Weeb Central and MangaDex (manga and manhwa, matched by the title's AniList id), and only when they have them. Komahwa stores neither the catalogue nor the pages. Page images pass through Komahwa's server on their way to the reader, because MangaDex refuses browsers that ask from any site but localhost.
+- **A catalogue and five chapter sources, no pages stored.** Names, covers, summaries, and scores come from AniList. Chapters come from Asura Scans and Lagoon Scans (manhwa, matched by the title's own names), Weeb Central and MangaDex (manga and manhwa, matched by the title's AniList id), and manga18fx (explicit manhwa only, matched by the title's own names), and only when they have them. Komahwa stores no pages. What was answered about a title (names, summary, chapter list) is kept for two days so that it opens at once (since 2027-01-01). Page images pass through Komahwa's server on their way to the reader, because MangaDex refuses browsers that ask from any site but localhost.
 - Each account's library, bookmarks, reading history, and private collections are isolated from other accounts.
 - Reusable components, maintainable architecture, clear API separation, proper error handling.
 - Skeleton loading states and designed empty states.
@@ -187,7 +189,7 @@ How it was built (decisions made during the build):
 - **Every title panel takes its colour from its own cover.** When the catalogue gives no colour for a cover, it is read from the cover image. (Since 2026-12-29 the colour is a bright sheet, not a dark tint. See the redesign note below.)
 - **Library and Import** stay personal. A visitor who opens them sees a short explanation with "Create account" and "Sign in", not a sign-in wall.
 - **Catalogue source:** AniList, read by the server and cached (about 20 minutes for lists, an hour for a title). It allows roughly 30 requests a minute for the whole app, which is fine for development and small use; a busy public site would need its own copy of the data or a paid source.
-- **Left out on purpose:** adult titles and light novels; titles from outside Japan and Korea (the product is manga and manhwa).
+- **Left out on purpose:** adult titles (since 2027-01-01 they can be turned on, see "Mature series" below) and light novels; titles from outside Japan and Korea (the product is manga and manhwa).
 - **Differences from the Discover brief, and why:** search matches names only (the source cannot search by author or tag); "recently updated" became "New series" because the source has no feed of new chapters.
 - **Reading a planned title** moves it from "Plan to read" to "Currently reading" the first time one of its chapters is opened.
 - **Navigation:** Home, Browse, Library, Import.
@@ -338,11 +340,47 @@ How it was built (decisions made during the build):
 - **Not checked:** whether another app already uses the name. That matters only for a public release.
 - **The files from before this change** are in `.backup/before-rename-2026-12-31/`.
 
+**Mature series, found by a search and opened after an age check (2027-01-01).** The owner asked why some series could not be found ("How come some manwha series are missing like 'Circles' 'Love Quest' 'Can I live with you (manga)'"). The catalogue left out every mature title. Then the owner said: "Let me find, open, and read those series like any other", "Keep them hidden by default and show them only after someone turns on a setting and confirms they are 18 or older", "Label them clearly, and don't treat a mildly suggestive series the same as an explicit one", "Never show anything sexual that involves minors, whatever the setting", and, for chapters, "add one made for mature manhwa, such as Manga18, only if it fills real gaps and can be read openly within the site's own rules". What changed:
+
+- **A search by name finds them for everyone, and opening one asks.** A dialog over the page the reader is on says what the series is marked and asks "Are you 18 or older?". One press opens it, and turns the setting below on as far as that series needs. Cancel leaves the reader where they were. (First built, the setting kept them out of searches too. The owner looked for "love quest" signed out and said: "How come it is still not appearing, they should be searchable but once you click them, thats when it asks". The question was then a page of its own, and the owner said: "When it asks, it should just be a modal".)
+- **Until then an 18+ series shows little in a search:** its name, its rating and its mark, over a cover so blurred that only the colours are left, with no summary and no add button. A suggestive one shows its cover.
+- **One setting, three steps, for Home and for lists:** Hidden (the default), Suggestive (nudity and innuendo, no explicit sex), 18+ (explicit too). Leaving Hidden takes pressing "I am 18 or older". It is in the account menu ("Mature series") and, for visitors too, at the foot of Browse and in the filter panel.
+- **It counts for one person in one place.** An account keeps its choice in that browser. A visitor's choice ends with the tab. Another account, another tab, or signing out starts hidden. The choice is never part of a page's address, so a shared link asks the next person too.
+- **The server holds them back.** Home, lists, "More like this", title pages and chapters answer without mature titles unless the request asks for them. A search by name lists them as locked, and it is the server that blurs the cover.
+- **Marks.** "18+" is a solid light chip, "Suggestive" a quiet dark one: on covers, on the title page, and as the first fact in lists.
+- **The library keeps what its reader put there,** marked, and it stays readable whatever the setting. Home leaves it out of its lists while the setting is off. The mark is kept among the title's genres, so there was no database change.
+- **The age check.** All of it must pass before a mature title is listed or opened, and there is no way to turn it off. (1) AniList's tags must say the cast is grown up ("Primarily Adult Cast", "College" or "Office", with at least half the votes), and no tag, name or summary may point to someone under age. (2) MangaBaka's tags, which are far more detailed, must name nobody under age and no school without a college. If MangaBaka cannot be asked, the title is not shown. (3) When a title is opened, MangaDex's tags are read as well. The rules are in `server/src/catalog/maturity.ts`, with their check in `server/scripts/check-source.ts`.
+- **What the age check leaves out.** Among the most popular titles, the first part passes 27 of 50 explicit manhwa, 10 of 50 explicit manga, 3 of 50 suggestive manhwa and 4 of 50 suggestive manga. The second part then refused 7 of the 46 titles looked at. Some of what is left out is surely harmless. That is the price of the rule, on purpose.
+- **A fifth chapter source, manga18fx, for explicit manhwa only.** It filled a real gap: Circles has 218 chapters there and 161 on MangaDex. It serves its pages to anyone, its robots file leaves them open, and its pictures carry no lock. It files series under other names, so a title matches only when exactly one series there goes by one of the title's own names. When several do and carry its Korean name, they are copies of one series, and the longest is taken. The note at the foot of the catalogue names it only to a reader who chose 18+.
+- **Looked at and left out, plainly:** manga18.club turns this program away and its robots file closes its data service. manga18.me can be opened, but its terms forbid passing its pages on.
+- **The three series that were asked for** can be found, opened and read from chapter 1: Circles (the catalogue calls it "Drama Queens"; searching "Circles" finds it first) with 218 chapters, Love Quest with 48, Can I Live With You? (suggestive) with 88.
+- **Four more were asked for next.** Someone Stop Her! (asked for as "can someone stop her?") is found under that name, with 127 chapters: manga18fx holds two copies of it, which used to leave it unmatched. Guilty Circle is found too, its cast is at college, but it can only be read from chapter 88, because MangaDex no longer has the ones before and no other source has the series. **Lust Geass and Sex & Dungeon stay out:** both catalogues place them among high school students, and MangaBaka tags sex between students and with teachers. That is the age check doing its work, not a gap to fill.
+- **Speed.** Home and lists ask for nothing new and are as fast as before. A search by name costs a few small extra requests the first time a mature series turns up in it (four at most in the searches tried), waits two seconds for them at most, and none after that.
+- **Not built, because nobody asked:** a "mature only" filter on Browse. The setting is kept per browser, not in the account.
+- **Tested** on a separate copy in a real browser at phone and desktop sizes, as a visitor and signed in: the age question, the dialog, all three steps, search, suggestions, reading, switching source, adding to the library, the reading place, a bookmark, editing a title, turning the setting off, signing out, and a second account. Not tested on a real phone.
+- **The state before this change** is the commit `74e6458`.
+
+**The reader and every other page load faster, second round (2027-01-01, later).** The owner said: "it still takes way too long to load in the raders page, (fasten the load for all pages)". What changed:
+
+- **A chapter's pages come in reading order.** The page being opened is fetched first, with the line to itself, then the one under it, then the rest, three screens ahead of the reader. Before, four or five pages were fetched at once and slowed each other down. A jump to the end of a chapter no longer fetches the pages in between.
+- **A page is passed on while it is still coming in,** so the top of a long manhwa page is on screen early. Before, the server waited for all of it.
+- **What is pressed next is fetched ahead:** the chapter behind "Start reading" and "Continue", and the next chapter once the end of this one is near, each with the page it opens on. On a phone, where the first page can leave room under it, the second one too. Nothing else is fetched ahead: the sources are not asked for titles nobody opened.
+- **A title opened from a list is there at once,** with what the list already said of it. Its banner, themes, other names and similar titles follow. One that is in the library says so, with the right buttons, from the first moment. A mature title still waits for the server, which checks it every time.
+- **Covers come in small first** (230 pixels wide). On a screen that can show more, a sharp one (460, as wide as AniList has them) takes over once the cover is looked at. AniList's sharp files weigh up to 690 KB, and a phone used to wait for all of them.
+- **Answers are kept in `.data/answers`,** so a restart no longer makes every page slow again: names, summaries, search results and chapter lists, for two days after their fresh period. Never a chapter's pages, nor where they can be found. The folder can be deleted at any time; it fills again.
+- **A chapter list from last time is shown at once and corrected a few seconds later** when there are new chapters, on the title's page and in the library. This replaces the earlier rule that a chapter list is always waited for.
+- **The sources are asked for all of a title's names at the same time,** not one name after another.
+- **A cover without a colour of its own gets a plain frame until it is in.** Reading the colour out of the picture held a title's page up by as much as 1.5 seconds. That code is gone.
+- **Weeb Central's chapters are read whatever a series calls them.** Spy x Family counts in "Mission 12", Sailor Moon in "Act 12", Monster in "Kapitel 12", Slam Dunk and Vagabond in "# 12". Komahwa only knew "Chapter" and "Episode", so these showed nothing to read there. Spy x Family went from 0 to 163 chapters.
+- **Measured** on the running app in development mode, at phone size, the same way before and after: "Start reading" to the first page 0.9 to 1.3 s, now 0.4 to 0.6; the next chapter 0.7 to 1.2 s, now 0.01 to 0.14. On a separate copy: a title from a list 1.4 to 1.8 s, now about 0.1; covers of a list nobody opened yet, on a phone, 2.6 to 3.8 s after the list, now 0.1 to 0.7; a chapter picked from the list 0.6 to 0.8 s, against 1.2 with its pages fetched side by side.
+- **What is left is outside Komahwa:** a title opened by its address for the first time waits 2.5 to 3.3 seconds for AniList and the chapter sources, and the line here carries about 1.1 MB a second in all.
+- **Tested** on a separate copy in a real browser, as a visitor and signed in: reading, jumping to the end, a page that fails and "Try again", next and previous chapter, a bookmark's page, the saved place, adding by reading, a list that was out of date after a restart, and the age question. Not tested on a real phone.
+
 ### Open decisions
 
 - **A visitor's reading place.** Reading is open to everyone since 2026-12-31, but only an account keeps the place. Remembering a visitor's place on their own device is possible later if it is missed.
-- **Chapter coverage.** Manga is read from MangaDex or Weeb Central, manhwa from those two plus Asura Scans and Lagoon Scans, since 2026-12-31. A title none of them has still shows nothing to read; a few more open sources were found and can be added if that happens often (see the note above).
-- **Remembering the chosen source in the account.** It is kept per browser today. Keeping it in the account would carry it between devices and needs a small database change.
+- **Chapter coverage.** Manga is read from MangaDex or Weeb Central, manhwa from those two plus Asura Scans and Lagoon Scans, since 2026-12-31, and explicit manhwa from manga18fx too, since 2027-01-01. A title none of them has still shows nothing to read; a few more open sources were found and can be added if that happens often (see the note above).
+- **Remembering the chosen source, and the choice about mature series, in the account.** Both are kept per browser today. Keeping them in the account would carry them between devices and needs a small database change.
 - **MyAnimeList scores.** Asked of the owner on 2026-12-31, not answered yet.
 - **Catalogue at scale.** AniList's request limit is shared by all visitors. Decide on a long-term source before a public launch.
 - **AI provider** for the reading assistant.
@@ -361,15 +399,14 @@ How it was built (decisions made during the build):
 - **Colours in use since 2026-12-31:** background `#0b0b0d`, layers `#121215` / `#19191d` / `#212126`, borders `#35353c`, text `#f4f2ed`, secondary text `#aba9a4` and `#8f8d89`, accent `#ffb224` (amber). These replace the suggested palette above.
 - **Text contrast.** The suggested muted grey `#666666` is too faint for small text, so readable secondary text uses lighter greys (now `#aba9a4` and `#8f8d89`). The faintest grey is kept for disabled and decorative marks.
 - **Signature detail:** the page strip. Progress is drawn as one tick per page or chapter, lit up to where the reader stopped.
-- No logo exists yet.
 
 ## Evidence on Hand
 
 - **The reference image arrived on 2026-12-27** (see Brand Commitments).
-- Phase 1 code exists and runs (see Build status). No real content files, licensed cover art, or logo exist yet; sample titles use artwork the app draws itself.
+- Phase 1 code exists and runs (see Build status). No real content files or licensed cover art exist yet; sample titles use artwork the app draws itself.
 - Realistic sample data is allowed during development. The app must stay ready for real database integration.
 - Title metadata comes from AniList (in use since 2026-12-27). Jikan remains an alternative.
-- Chapters come from Asura Scans (manhwa) and MangaDex (in use since 2026-12-31).
+- Chapters come from the five sources named under Hard constraints (the first in use since 2026-12-31).
 
 ## Product Principles
 

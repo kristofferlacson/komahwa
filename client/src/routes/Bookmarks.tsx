@@ -8,7 +8,7 @@ import { chapterLabel, lastRead, plural } from '@/lib/format.ts';
 import { useDocumentTitle } from '@/lib/hooks.ts';
 import { useBookmarks, useSetBookmark } from '@/lib/queries.ts';
 import { buttonClass, IconButton } from '@/components/Button.tsx';
-import { Cover } from '@/components/Cover.tsx';
+import { Cover, MatureMark } from '@/components/Cover.tsx';
 import { EmptyState, ErrorState, Skeleton } from '@/components/States.tsx';
 
 // The Library's grid, so a marked page is the size of a cover there.
@@ -71,7 +71,7 @@ export function Bookmarks() {
           <section key={titleId} aria-labelledby={`marks-${titleId}`}>
             <div className="mb-4 flex items-baseline justify-between gap-4">
               <h2 id={`marks-${titleId}`} className="display min-w-0 text-xl sm:text-2xl">
-                {pages[0]?.titleName}
+                {pages[0]?.titleName} <MatureMark maturity={pages[0]?.maturity ?? 'general'} className="ml-1 align-middle" />
               </h2>
               <Link to={`/library?title=${titleId}`} className="shrink-0 text-base font-semibold text-ink-2 transition-colors duration-150 hover:text-ink">
                 Open in Library

@@ -5,7 +5,7 @@ import type { CatalogTitle, TitleSummary } from '@shared/contract.ts';
 import { useAccountPrompt } from '@/components/AccountPrompt.tsx';
 import { errorMessage } from './api.ts';
 import { useAccount } from './auth.ts';
-import { compactCount, FORMAT_LABEL, PUBLICATION_LABEL } from './format.ts';
+import { compactCount, FORMAT_LABEL, MATURITY_LABEL, PUBLICATION_LABEL } from './format.ts';
 import { useAddFromCatalog, useTitles } from './queries.ts';
 
 /** The reader's library titles that came from the catalogue, by catalogue id. Empty for visitors. */
@@ -52,11 +52,12 @@ export function useAddToLibrary() {
   return { add, addingId: mutation.isPending ? (mutation.variables ?? null) : null };
 }
 
-type Fact = 'format' | 'year' | 'status' | 'readers';
+type Fact = 'mature' | 'format' | 'year' | 'status' | 'readers';
 
 /** The facts worth a glance, one string each, skipping whatever is unknown. */
 export function catalogFacts(title: CatalogTitle, parts: Fact[]): string[] {
   const text: Record<Fact, string | null> = {
+    mature: MATURITY_LABEL[title.maturity],
     format: FORMAT_LABEL[title.format],
     year: title.releaseYear ? String(title.releaseYear) : null,
     status: title.publicationStatus === 'UNKNOWN' ? null : PUBLICATION_LABEL[title.publicationStatus],

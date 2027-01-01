@@ -4,6 +4,7 @@ import type { ApiErrorBody, ApiErrorCode } from '../../shared/contract.ts';
 const STATUS: Record<ApiErrorCode, number> = {
   UNAUTHENTICATED: 401,
   NOT_FOUND: 404,
+  MATURE_HIDDEN: 403,
   VALIDATION: 400,
   CONFLICT: 409,
   CATALOG_UNAVAILABLE: 503,

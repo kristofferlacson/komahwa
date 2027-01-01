@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { createAuthClient } from 'better-auth/react';
+import { useGuestMature } from './store.ts';
 
 /** Talks to Better Auth at /api/auth on the current origin (the dev server proxies /api). */
 export const authClient = createAuthClient();
@@ -31,6 +32,8 @@ export async function signOut(): Promise<boolean> {
   setLeaving(true);
   const { error } = await authClient.signOut();
   if (error) setLeaving(false);
+  // Whoever is here next starts without mature titles, even if they were on in this tab before signing in.
+  else useGuestMature.setState({ level: undefined });
   return !error;
 }
 

@@ -16,6 +16,11 @@ export type Format = 'MANGA' | 'MANHWA';
 export type Shelf = 'READING' | 'PLAN_TO_READ' | 'COMPLETED' | 'ON_HOLD' | 'DROPPED';
 export type PublicationStatus = 'ONGOING' | 'COMPLETED' | 'HIATUS' | 'UNKNOWN';
 
+/** How mature a title is: 'suggestive' has nudity and innuendo but no explicit sex, 'explicit' has it. */
+export type Maturity = 'general' | 'suggestive' | 'explicit';
+/** How far past general titles a reader chose to go: 'explicit' includes the suggestive ones. */
+export type MatureLevel = Exclude<Maturity, 'general'>;
+
 /** The twelve categories named in the brief. Titles may also carry other genres. */
 export const BRIEF_GENRES = [
   'Action',
@@ -35,6 +40,8 @@ export const BRIEF_GENRES = [
 export type ApiErrorCode =
   | 'UNAUTHENTICATED'
   | 'NOT_FOUND'
+  /** The title is mature and the request did not ask for titles like it. `fields.mature` is the MatureLevel that shows it. */
+  | 'MATURE_HIDDEN'
   | 'VALIDATION'
   | 'CONFLICT'
   /** The catalogue or the chapter source did not answer, or its request allowance ran out. Safe to try again shortly. */
@@ -71,6 +78,7 @@ export interface TitleSummary {
   format: Format;
   author: string | null;
   genres: string[];
+  maturity: Maturity;
   publicationStatus: PublicationStatus;
   /**
    * The reader's own cover as a relative, cache-busted URL. A title added from the catalogue that
@@ -240,6 +248,7 @@ export interface Bookmark {
   chapterName: string | null;
   titleId: string;
   titleName: string;
+  maturity: Maturity;
   /** Zero-based. */
   pageIndex: number;
   /** The marked page as a picture. Null when the chapter has no page there any more. */
@@ -282,8 +291,13 @@ export interface SampleResponse {
  * The public catalogue: information about published manga and manhwa (names, covers, summaries,
  * scores) from AniList. Chapters and their pages come from chapter sources: Asura Scans and Lagoon
  * Scans for manhwa (matched by the title's own names), Weeb Central and MangaDex for manga and
- * manhwa (matched by the title's AniList id). A title is read from the source with the most
- * chapters of it unless the reader chooses another. Komahwa stores no pages from any of them.
+ * manhwa (matched by the title's AniList id), and manga18fx for explicit manhwa only (matched by
+ * name). A title is read from the source with the most chapters of it unless the reader chooses
+ * another. Komahwa stores no pages from any of them.
+ *
+ * Mature titles are left out of every answer unless the request asks for them. Only a search by
+ * name lists them for everyone, and then `locked`. One whose cast is not known to be grown up is
+ * never listed, whatever is asked for.
  */
 
 /** Genres the catalogue can be filtered by. */
@@ -322,6 +336,9 @@ export interface CatalogTitle {
   author: string | null;
   artist: string | null;
   genres: string[];
+  maturity: Maturity;
+  /** Set on a mature title that a search found and the request did not ask to see: opening it answers MATURE_HIDDEN. */
+  locked?: true;
   releaseYear: number | null;
   /** Average score from the source's readers, 0-100. Null when too few people have rated it. */
   score: number | null;
@@ -329,11 +346,11 @@ export interface CatalogTitle {
   popularity: number;
   /** Chapters published. Null while the series is still running, or when the source does not know. */
   chapterCount: number | null;
-  /** Absolute image URL at the source. */
+  /** Absolute image URL at the source. Of a locked explicit title, the relative URL of a blurred one. */
   coverUrl: string | null;
-  /** The cover's main colour as #rrggbb, for tinting the surface around it. Lists may leave it null. */
+  /** The cover's main colour as #rrggbb, to fill its frame with until the picture is in. Null when the source names none. */
   coverColor: string | null;
-  /** Plain text. Shortened in lists; complete on the title's own page. */
+  /** Plain text. Shortened in lists; complete on the title's own page. Left out of a locked explicit title. */
   description: string | null;
   /** Set by a search that found the title under a name it does not carry here: that name. */
   otherName?: string;
@@ -381,6 +398,8 @@ export interface CatalogQuery {
   sort?: CatalogSort;
   /** 1-based. */
   page?: string;
+  /** Lists mature titles too, this far. Left out, only general ones are listed, and with `q` the mature ones locked. */
+  mature?: MatureLevel;
 }
 
 export interface CatalogListResponse {
@@ -425,6 +444,8 @@ export interface CatalogChaptersResponse {
   sources: ChapterSourceOption[];
   /** The source the list is built on: the reader's choice when it has the title, otherwise the one with the most. Chapters it lacks come from the others. Null when nothing can be read. */
   sourceKey: string | null;
+  /** True when this is the list from last time and a new one is being put together. Ask again in a few seconds for that one. */
+  refreshing: boolean;
 }
 
 /** Body of POST /api/titles/from-catalog. */
@@ -441,6 +462,9 @@ export interface CatalogLinkResponse {
 
 /**
  * Route list
+ *
+ * GET /api/home and everything under /api/catalog except a page's image take ?mature=MatureLevel.
+ * Left out, mature titles are too, and opening one answers 403 MATURE_HIDDEN.
  *
  * GET    /api/catalog/home                -> CatalogHomeResponse (no session needed)
  * GET    /api/catalog/titles ?CatalogQuery -> CatalogListResponse (no session needed)

@@ -9,7 +9,7 @@ const TIMEOUT_MS = 10_000;
 const MAX_CACHED = 300;
 
 export interface SourceChapter {
-  /** Names the chapter at its source: a bare id at MangaDex, `asura:<series>:<number>` at Asura Scans, `lagoon:<page>` at Lagoon Scans. */
+  /** Names the chapter at its source: a bare id at MangaDex, `asura:<series>:<number>` at Asura Scans, `lagoon:<page>` at Lagoon Scans, `weebcentral:<id>` at Weeb Central, `manga18fx:<series>:<chapter>` at manga18fx. */
   id: string;
   number: number;
   name: string | null;
@@ -78,7 +78,28 @@ export function cached<T>(key: string, freshForMs: number, load: () => Promise<T
   return task;
 }
 
+/** Asks about every item at once. The answers are looked at in order, and the first good one ends that, so one that fails after it has nobody to tell. */
+export function allAtOnce<Item, Answer>(items: Iterable<Item>, ask: (item: Item) => Promise<Answer>): Promise<Answer>[] {
+  const answers = [...items].map(ask);
+  for (const answer of answers) answer.catch(() => {});
+  return answers;
+}
+
+/** What `task` brings back, or null once `ms` have gone by. The task itself goes on: what it remembers is there for the next ask. */
+export function inTime<T>(task: Promise<T>, ms: number): Promise<T | null> {
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<null>((resolve) => (timer = setTimeout(resolve, ms, null)));
+  return Promise.race([task, late]).finally(() => clearTimeout(timer));
+}
+
 export const forget = (key: string) => cache.delete(key);
+
+/** The value that comes up most often. Null when there are none. */
+export function mostCommon<T>(values: T[]): T | null {
+  const counts = new Map<T, number>();
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return [...counts].sort((first, second) => second[1] - first[1])[0]?.[0] ?? null;
+}
 
 /** One answer from a source that went well. `source` is its name, for the messages a reader may see. */
 async function ask(source: string, url: string, accept: string): Promise<Response> {

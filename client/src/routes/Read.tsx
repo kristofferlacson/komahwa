@@ -6,12 +6,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { ChapterDetail } from '@shared/contract.ts';
 import type { ReactNode } from 'react';
 import { Page } from '@/app/AppShell.tsx';
-import { api, errorMessage } from '@/lib/api.ts';
+import { api, ApiError, errorMessage } from '@/lib/api.ts';
 import { cn } from '@/lib/cn.ts';
 import { chapterLabel, chapterNumber } from '@/lib/format.ts';
 import { useDocumentTitle } from '@/lib/hooks.ts';
 import { useAccount } from '@/lib/auth.ts';
-import { keys, useBookmarks, useCatalogChapter, useCatalogChapters, useChapter, useSetBookmark, useTitle } from '@/lib/queries.ts';
+import { keys, useBookmarks, useCatalogChapter, useCatalogChapters, useChapter, useReadyChapter, useSetBookmark, useTitle } from '@/lib/queries.ts';
 import { Button, buttonClass } from '@/components/Button.tsx';
 import { TextField } from '@/components/Field.tsx';
 import { InspectorDrawer } from '@/components/Overlays.tsx';
@@ -57,6 +57,8 @@ export function ReadCatalog() {
   const query = useCatalogChapter(catalogId, number, !pending && !signedIn);
   // A signed-in reader's place is kept in their library, so they open chapters from the title's page.
   if (signedIn) return <Navigate to={titlePath} replace />;
+  // That page also asks the reader's age before a mature title opens.
+  if (query.error instanceof ApiError && query.error.code === 'MATURE_HIDDEN') return <Navigate to={titlePath} replace />;
   return <Opened query={query} guest={titlePath} />;
 }
 
@@ -151,8 +153,6 @@ function Reader({ chapter, guest, startAt, onReload }: { chapter: ChapterDetail;
       },
     );
   };
-  // A page whose size the source did not give takes the image's shape once it has loaded.
-  const [shapes, setShapes] = useState<Record<number, string>>({});
   const [failed, setFailed] = useState<ReadonlySet<number>>(new Set());
   const pageNodes = useRef<(HTMLElement | null)[]>([]);
   const endNode = useRef<HTMLDivElement>(null);
@@ -218,6 +218,34 @@ function Reader({ chapter, guest, startAt, onReload }: { chapter: ChapterDetail;
       endObserver.disconnect();
     };
   }, [lastIndex]);
+
+  // The page being opened comes first, with the line to itself, then the one under it. After those two (`turn` 2) the others follow, each fetched three screens before the reader gets to it.
+  const [turn, setTurn] = useState(0);
+  const [nearEnd, setNearEnd] = useState(false);
+  useEffect(() => {
+    if (turn < 2) {
+      // A page that is slow to come does not hold up the rest for long.
+      const timer = window.setTimeout(() => setTurn(turn + 1), 1500);
+      return () => window.clearTimeout(timer);
+    }
+    const near = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting) continue;
+          near.unobserve(target);
+          // Set on the picture itself: only the pages in reach are fetched, not the ones a jump to the end passes over.
+          const picture = target.querySelector('img');
+          if (picture) picture.loading = 'eager';
+          if (target === pageNodes.current[lastIndex]) setNearEnd(true);
+        }
+      },
+      { rootMargin: '0px 0px 300% 0px' },
+    );
+    for (const node of pageNodes.current) if (node) near.observe(node);
+    return () => near.disconnect();
+  }, [turn, lastIndex]);
+  // With the end of the chapter that near, the next one is got ready too.
+  useReadyChapter(nearEnd ? chapter.nextChapterId : null, guest ? chapter.titleId : undefined);
 
   const save = useCallback(
     (keepalive = false) => {
@@ -352,41 +380,41 @@ function Reader({ chapter, guest, startAt, onReload }: { chapter: ChapterDetail;
             } else setBarsHidden((hidden) => !hidden);
           }}
         >
-          {pages.map((page, index) => (
-            <li
-              key={page.id}
-              data-index={index}
-              ref={(node) => {
-                pageNodes.current[index] = node;
-              }}
-              className="scroll-mt-20 bg-card"
-              style={{ aspectRatio: page.width ? `${page.width} / ${page.height}` : (shapes[index] ?? '2 / 3') }}
-            >
-              {failed.has(index) ? (
-                <div className="flex size-full flex-col items-center justify-center gap-4 p-6 text-center">
-                  <p className="text-md text-ink-2">Page {index + 1} did not load.</p>
-                  <Button onClick={reload}>Try again</Button>
-                </div>
-              ) : (
-                <img
-                  src={page.url}
-                  alt={`Page ${index + 1}`}
-                  width={page.width || undefined}
-                  height={page.height || undefined}
-                  loading={Math.abs(index - startIndex) <= 1 ? 'eager' : 'lazy'}
-                  decoding="async"
-                  draggable={false}
-                  onLoad={
-                    page.width
-                      ? undefined
-                      : ({ currentTarget: image }) => setShapes((known) => ({ ...known, [index]: `${image.naturalWidth} / ${image.naturalHeight}` }))
-                  }
-                  onError={() => setFailed((known) => new Set(known).add(index))}
-                  className="block size-full"
-                />
-              )}
-            </li>
-          ))}
+          {pages.map((page, index) => {
+            const shape = page.width ? `${page.width} / ${page.height}` : '2 / 3';
+            return (
+              <li
+                key={page.id}
+                data-index={index}
+                ref={(node) => {
+                  pageNodes.current[index] = node;
+                }}
+                className="scroll-mt-20 bg-card"
+              >
+                {failed.has(index) ? (
+                  <div style={{ aspectRatio: shape }} className="flex flex-col items-center justify-center gap-4 p-6 text-center">
+                    <p className="text-md text-ink-2">Page {index + 1} did not load.</p>
+                    <Button onClick={reload}>Try again</Button>
+                  </div>
+                ) : turn < 2 && (index < startIndex || index > startIndex + turn) ? (
+                  <div style={{ aspectRatio: shape }} />
+                ) : (
+                  <img
+                    src={page.url}
+                    alt={`Page ${index + 1}`}
+                    loading={index === startIndex ? 'eager' : 'lazy'}
+                    decoding="async"
+                    draggable={false}
+                    onLoad={() => setTurn((known) => Math.min(2, Math.max(known, index - startIndex + 1)))}
+                    onError={() => setFailed((known) => new Set(known).add(index))}
+                    // `auto`: the picture's own shape takes over as soon as its first bytes are in, so a page whose size the source did not give is never drawn out of shape.
+                    style={{ aspectRatio: `auto ${shape}` }}
+                    className="block w-full"
+                  />
+                )}
+              </li>
+            );
+          })}
         </ol>
       )}
 

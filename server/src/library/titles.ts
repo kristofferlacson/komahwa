@@ -1,5 +1,6 @@
 import type {
   HomeResponse,
+  MatureLevel,
   ShelfCounts,
   TitleDetail,
   TitleListResponse,
@@ -7,6 +8,7 @@ import type {
   TitleSummary,
 } from '../../../shared/contract.ts';
 import { getCatalogTitle } from '../catalog/catalog.ts';
+import { MATURE_WORD, shows } from '../catalog/maturity.ts';
 import { prisma } from '../db.ts';
 import { invalidField, notFound } from '../errors.ts';
 import type { Prisma } from '../generated/prisma/client.ts';
@@ -76,18 +78,20 @@ export async function listTitles(userId: string, query: TitleQueryData): Promise
   return { titles, counts: countShelves(library.map(({ summary }) => summary)) };
 }
 
-export async function getHome(userId: string): Promise<HomeResponse> {
+/** The reader's own side of Home. Its lists leave out titles more mature than they chose to see; those stay in the library. */
+export async function getHome(userId: string, mature: MatureLevel | undefined): Promise<HomeResponse> {
   const library = await loadLibrary(userId);
   const summaries = library.map(({ summary }) => summary);
+  const shown = summaries.filter((title) => shows(mature, title.maturity));
 
-  const opened = summaries
+  const opened = shown
     .filter((title) => title.position !== null)
     .sort((a, b) => newestFirst(a.lastReadAt ?? '', b.lastReadAt ?? ''));
   // "Continue reading" is for titles with something left to read that the reader has not set aside.
   const unfinished = opened.filter(
     (title) => title.shelf !== 'COMPLETED' && title.shelf !== 'DROPPED' && title.chaptersRead < title.chapterCount,
   );
-  const added = [...summaries].sort(sorters.added);
+  const added = [...shown].sort(sorters.added);
   const lead = unfinished[0] ?? opened[0] ?? added[0];
 
   return {
@@ -117,8 +121,7 @@ export async function getTitleDetail(userId: string, titleId: string, sync = tru
   return toTitleDetail(record);
 }
 
-/** The reader's library title for a catalogue entry, or null when they have not added it. */
-/** The reader's library title for a catalogue entry. `pick` is the chapter source they chose for it, if any. */
+/** The reader's library title for a catalogue entry, or null when they have not added it. `pick` is the chapter source they chose for it, if any. */
 export async function findByCatalogId(userId: string, catalogId: number, pick?: string | null): Promise<TitleDetail | null> {
   const record = await prisma.title.findFirst({
     where: { ownerId: userId, catalogId },
@@ -138,7 +141,8 @@ export async function addFromCatalog(userId: string, catalogId: number, pick?: s
   const existing = await findByCatalogId(userId, catalogId, pick);
   if (existing) return { title: existing, created: false };
 
-  const entry = await getCatalogTitle(catalogId);
+  // Adding is done from the title's page, which a mature title only has for a reader who chose to see it.
+  const entry = await getCatalogTitle(catalogId, 'explicit');
   const created = await prisma.title.create({
     data: {
       ownerId: userId,
@@ -148,7 +152,7 @@ export async function addFromCatalog(userId: string, catalogId: number, pick?: s
       author: entry.author?.slice(0, 120),
       artist: entry.artist?.slice(0, 120),
       description: entry.description?.slice(0, 5000),
-      genres: entry.genres.slice(0, 20),
+      genres: [...entry.genres.slice(0, 19), ...(entry.maturity === 'general' ? [] : [MATURE_WORD[entry.maturity]])],
       tags: entry.tags.slice(0, 30),
       releaseYear: entry.releaseYear,
       catalogId,

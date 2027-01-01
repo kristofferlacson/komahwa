@@ -1,4 +1,4 @@
-import type { Format, PublicationStatus, Shelf } from '@shared/contract.ts';
+import type { Format, Maturity, PublicationStatus, Shelf } from '@shared/contract.ts';
 
 export const SHELF_LABEL: Record<Shelf, string> = {
   READING: 'Currently reading',
@@ -11,6 +11,9 @@ export const SHELF_LABEL: Record<Shelf, string> = {
 export const SHELVES: Shelf[] = ['READING', 'PLAN_TO_READ', 'COMPLETED', 'ON_HOLD', 'DROPPED'];
 
 export const FORMAT_LABEL: Record<Format, string> = { MANGA: 'Manga', MANHWA: 'Manhwa' };
+
+/** What a mature title is marked with. A general one carries no mark. */
+export const MATURITY_LABEL: Record<Maturity, string | null> = { general: null, suggestive: 'Suggestive', explicit: '18+' };
 
 export const PUBLICATION_LABEL: Record<PublicationStatus, string> = {
   ONGOING: 'Ongoing',
@@ -75,8 +78,8 @@ export function compactCount(value: number): string {
   return compact.format(value);
 }
 
-/** The widths the server hands artwork out in: small pictures, cards, a title's own cover, banners. */
-export type ArtWidth = 160 | 360 | 720 | 1920;
+/** The widths the server hands artwork out in: a cover's small picture, its sharp one, and banners. */
+type ArtWidth = 230 | 460 | 1920;
 
 /**
  * Where to load a cover or banner from. Catalogue artwork is far larger at its source than any

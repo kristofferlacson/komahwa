@@ -128,7 +128,7 @@ export function Segmented<T extends string>({ label, value, options, onChange, h
       <span id={id} className="text-sm font-semibold text-ink">
         {label}
       </span>
-      <div role="radiogroup" aria-labelledby={id} className="grid auto-cols-fr grid-flow-col gap-1 rounded-control border border-line bg-layer p-1">
+      <div role="radiogroup" aria-labelledby={id} className="grid auto-cols-[minmax(max-content,1fr)] grid-flow-col gap-1 rounded-control border border-line bg-layer p-1">
         {options.map((option) => {
           const selected = option.value === value;
           return (

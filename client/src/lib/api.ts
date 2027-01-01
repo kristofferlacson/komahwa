@@ -13,6 +13,7 @@ import type {
   ChapterResponse,
   ChapterSummary,
   HomeResponse,
+  MatureLevel,
   ProgressInput,
   SampleResponse,
   TitleListResponse,
@@ -81,17 +82,19 @@ function queryString(query: object): string {
 }
 
 export const api = {
-  home: () => request<HomeResponse>('/api/home'),
+  // `mature` is how far past general titles the reader chose to go, wherever one is taken.
+  home: (mature?: MatureLevel) => request<HomeResponse>(`/api/home${queryString({ mature })}`),
 
-  // The public catalogue. These four work without an account.
-  catalogHome: () => request<CatalogHomeResponse>('/api/catalog/home'),
+  // The public catalogue. These work without an account.
+  catalogHome: (mature?: MatureLevel) => request<CatalogHomeResponse>(`/api/catalog/home${queryString({ mature })}`),
   catalogTitles: (query: CatalogQuery = {}) => request<CatalogListResponse>(`/api/catalog/titles${queryString(query)}`),
-  catalogTitle: (id: number) => request<CatalogTitleResponse>(`/api/catalog/titles/${id}`),
+  catalogTitle: (id: number, mature?: MatureLevel) => request<CatalogTitleResponse>(`/api/catalog/titles/${id}${queryString({ mature })}`),
   // `source` is the chapter source the reader chose for the title, wherever one is taken.
-  catalogChapters: (id: number, source?: string) => request<CatalogChaptersResponse>(`/api/catalog/titles/${id}/chapters${queryString({ source })}`),
+  catalogChapters: (id: number, source?: string, mature?: MatureLevel) =>
+    request<CatalogChaptersResponse>(`/api/catalog/titles/${id}/chapters${queryString({ source, mature })}`),
   // One chapter read without an account. Both parts come straight from the page address; the server checks them.
-  catalogChapter: (id: string, number: string, source?: string) =>
-    request<ChapterResponse>(`/api/catalog/titles/${encodeURIComponent(id)}/chapters/${encodeURIComponent(number)}${queryString({ source })}`),
+  catalogChapter: (id: string, number: string, source?: string, mature?: MatureLevel) =>
+    request<ChapterResponse>(`/api/catalog/titles/${encodeURIComponent(id)}/chapters/${encodeURIComponent(number)}${queryString({ source, mature })}`),
   // The reader's own copy of a catalogue title.
   catalogLink: (catalogId: number, source?: string) => request<CatalogLinkResponse>(`/api/titles/by-catalog/${catalogId}${queryString({ source })}`),
   addFromCatalog: (catalogId: number, source?: string) =>

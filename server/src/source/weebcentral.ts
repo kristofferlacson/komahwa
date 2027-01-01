@@ -1,5 +1,5 @@
 import { ApiError } from '../errors.ts';
-import { cached, getText, isoTime, MINUTE, nameKey, unreachable, type SourceChapter, type SourceListing, type SourcePage } from './shared.ts';
+import { allAtOnce, cached, getText, isoTime, MINUTE, mostCommon, nameKey, unreachable, type SourceChapter, type SourceListing, type SourcePage } from './shared.ts';
 
 /**
  * The one place that talks to Weeb Central, a large library of manga and manhwa in English. It
@@ -44,15 +44,18 @@ export function readCatalogId(html: string): number | null {
 /** The chapters on a series' chapter list: one per number, ascending. The list does not say how long each one is. */
 export function readChapters(html: string): SourceChapter[] {
   const readable = new Map<number, SourceChapter>();
-  const rows = html.matchAll(new RegExp(`<a href="(?:https://weebcentral\\.com)?/chapters/(${ID})"[^>]*>(.*?)</a>`, 'gs'));
-  for (const [, id, row] of rows) {
-    // Only plainly numbered chapters. A series split into seasons repeats its numbers, and those rows say so in front.
-    const text = />\s*(?:Chapter|Episode)\s+(\d{1,5}(?:\.\d{1,3})?)\s*</.exec(row!)?.[1];
-    if (!text) continue;
-    const number = Number(text);
+  // Only plainly numbered rows. A series split into seasons repeats its numbers, and those rows say so in front.
+  const rows = [...html.matchAll(new RegExp(`<a href="(?:https://weebcentral\\.com)?/chapters/(${ID})"[^>]*>(.*?)</a>`, 'gs'))].flatMap(([, id, row]) => {
+    const [, word, number] = />\s*([a-z]+|#)\s+(\d{1,5}(?:\.\d{1,3})?)\s*</i.exec(row!) ?? [];
+    return word ? [{ id, word, number: Number(number), publishedAt: isoTime(/datetime="([^"]*)"/.exec(row!)?.[1]) }] : [];
+  });
+  // Some series count in a word of their own, like "Mission 12". It is the one most rows use, so an "Extra 1" among them is not taken for chapter 1.
+  const plain = rows.filter(({ word }) => /^(chapter|episode|#)$/i.test(word));
+  const own = mostCommon(rows.map(({ word }) => word));
+  for (const { id, number, publishedAt } of plain.length > 0 ? plain : rows.filter(({ word }) => word === own && !/^vol/i.test(word))) {
     // The list is newest first, so of two uploads of one chapter the newer is kept.
     if (readable.has(number)) continue;
-    readable.set(number, { id: `${KEY}:${id}`, number, name: null, pageCount: 0, group: null, publishedAt: isoTime(/datetime="([^"]*)"/.exec(row!)?.[1]) });
+    readable.set(number, { id: `${KEY}:${id}`, number, name: null, pageCount: 0, group: null, publishedAt });
   }
   return [...readable.values()].sort((first, second) => first.number - second.number);
 }
@@ -62,6 +65,8 @@ export function readPages(html: string): string[] {
   return [...html.matchAll(/<img\s[^>]*?src="([^"]+)"[^>]*?alt="Page \d+"/gs)].map(([, url]) => url!.replaceAll('&amp;', '&'));
 }
 
+const chaptersOf = (id: string) => cached(`${KEY}:chapters:${id}`, CHAPTERS_FRESH_FOR, async () => readChapters(await page(`/series/${id}/full-chapter-list`)));
+
 /** The Weeb Central series for a catalogue title, or null when it does not have it for sure. */
 function findSeries(catalogId: number, names: string[]): Promise<string | null> {
   return cached(`${KEY}:match:${catalogId}`, MATCH_FRESH_FOR, async () => {
@@ -69,12 +74,14 @@ function findSeries(catalogId: number, names: string[]): Promise<string | null> 
     const opened = new Set<string>();
     const unlinked: string[] = [];
     // Its series are filed under their English or romanised names.
-    for (const name of new Set(names.filter((name) => /[a-z]/i.test(name)))) {
-      const found = readSearch(await page(`/search/data?text=${encodeURIComponent(name)}&limit=8&sort=Best+Match&order=Descending&official=Any&display_mode=Minimal+Display`));
-      for (const series of found) {
+    const search = (name: string) => page(`/search/data?text=${encodeURIComponent(name)}&limit=8&sort=Best+Match&order=Descending&official=Any&display_mode=Minimal+Display`);
+    for (const results of allAtOnce(new Set(names.filter((name) => /[a-z]/i.test(name))), search)) {
+      for (const series of readSearch(await results)) {
         if (opened.size >= CHECKED) break;
         if (opened.has(series.id)) continue;
         opened.add(series.id);
+        // The first result is nearly always the one, so its chapters are fetched while its page is looked at.
+        if (opened.size === 1) chaptersOf(series.id).catch(() => {});
         const linked = readCatalogId(await page(`/series/${series.id}`));
         if (linked === catalogId) return series.id;
         if (linked === null && wanted.has(nameKey(series.title))) unlinked.push(series.id);
@@ -88,8 +95,7 @@ function findSeries(catalogId: number, names: string[]): Promise<string | null> 
 export async function listing(catalogId: number, names: string[]): Promise<SourceListing> {
   const id = await findSeries(catalogId, names);
   if (!id) return { source: null, chapters: [], externalCount: 0 };
-  const chapters = await cached(`${KEY}:chapters:${id}`, CHAPTERS_FRESH_FOR, async () => readChapters(await page(`/series/${id}/full-chapter-list`)));
-  return { source: { name: NAME, url: `${SITE}/series/${id}` }, chapters, externalCount: 0 };
+  return { source: { name: NAME, url: `${SITE}/series/${id}` }, chapters: await chaptersOf(id), externalCount: 0 };
 }
 
 export const owns = (sourceChapterId: string) => CHAPTER_ID.test(sourceChapterId);

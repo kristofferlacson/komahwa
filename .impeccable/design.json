@@ -631,6 +631,13 @@
       "css": ".ds-rating-sizes{display:flex;align-items:baseline;gap:24px}.ds-rating{font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;gap:4px;font-weight:600;white-space:nowrap;color:#f4f2ed;font-variant-numeric:tabular-nums}.ds-rating svg{width:1em;height:1em;fill:#ffb224;stroke:#ffb224}.ds-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}"
     },
     {
+      "name": "Mature Mark",
+      "kind": "custom",
+      "description": "How a title that is not for everyone is told apart: \"18+\" is a solid light chip, \"Suggestive\" a quiet dark one, so the two are never taken for each other. 600 Caption, 4px radius, no border and no red. At the bottom left of a cover, first in the facts of a title page or a stage; where a cover is too small, the same word opens the line of facts as plain text. In a search by name, a locked 18+ title shows its cover as a blur of colours with the mark sharp on top.",
+      "html": "<span class=\"ds-mature ds-mature-18\">18+</span> <span class=\"ds-mature\">Suggestive</span>",
+      "css": ".ds-mature{display:inline-block;padding:2px 6px;border-radius:4px;background:#212126;color:#f4f2ed;font-family:'Public Sans',ui-sans-serif,system-ui,sans-serif;font-size:.75rem;line-height:1.1rem;font-weight:600}.ds-mature-18{background:#f4f2ed;color:#0b0b0d}"
+    },
+    {
       "name": "Page Strip",
       "kind": "custom",
       "refersTo": "page-strip-tick",
@@ -755,7 +762,8 @@
       "Do answer a visitor's Add with the prompt at the button, offering both ways in without amber.",
       "Do say plainly, beside the action, when a title has nothing to read here.",
       "Do give the few words that stand over artwork the text edge, and hold the picture back under them with the mask; use it nowhere else.",
-      "Do show a score as the rating mark: one filled amber star, then the score out of 10 to one decimal, in Ink at 600."
+      "Do show a score as the rating mark: one filled amber star, then the score out of 10 to one decimal, in Ink at 600.",
+      "Do mark a mature title wherever it shows, with the chip on a cover and with the word in a line of facts, and keep \"18+\" and \"Suggestive\" looking different."
     ],
     "donts": [
       "Don't use amber for links, hover states, headings, resting icons (the rating star aside), or decoration, or as the fill of a panel.",
@@ -763,7 +771,7 @@
       "Don't lay a gradient or a dark tint over a cover or over artwork; mask the artwork instead.",
       "Don't bring back a sidebar or a navigation rail for the app's sections, or a bar that sits flush against the window's edge. The reading screen's icon rail is that screen's tools, not navigation, and its page strip on the window's top edge is progress, not a bar.",
       "Don't bring back the earlier looks: bright sheets in a cover's colour with black ink, lime, or dark panels with cover colour mixed in.",
-      "Don't put glass or blur on anything but the navigation bars, the reading screen's three bars included.",
+      "Don't put glass or blur on anything but the navigation bars, the reading screen's three bars included. (The blurred cover of a locked 18+ title is a picture made that way, not an effect.)",
       "Don't show reading progress as a percentage ring, a plain bar, or a stat tile.",
       "Don't set body or caption text in #6a696d.",
       "Don't add an interface colour beyond amber and danger red; covers supply the rest.",
@@ -781,6 +789,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "90e1849f0bb3f6b0a7454fb7f80ac9af75cead4edd99d23ca7126aba2a98f054"
+    "digest": "ab52c78d4fe38131aac9fdb6ec13d068ed52f701a6cedca7b63db3ef2b6324f3"
   }
 }

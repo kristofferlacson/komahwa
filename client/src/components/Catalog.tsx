@@ -3,19 +3,23 @@ import type { FormEvent, ReactNode, RefObject } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Autocomplete } from '@base-ui/react/autocomplete';
 import { Check, ChevronLeft, ChevronRight, Play, Plus, Search, Star } from 'lucide-react';
-import type { CatalogHomeResponse, CatalogTitle, TitleSummary } from '@shared/contract.ts';
-import { catalogMeta } from '@/lib/catalog.ts';
+import type { CatalogHomeResponse, CatalogTitle, MatureLevel, TitleSummary } from '@shared/contract.ts';
+import { catalogFacts, catalogMeta } from '@/lib/catalog.ts';
 import type { AddToLibrary } from '@/lib/catalog.ts';
 import { errorMessage } from '@/lib/api.ts';
 import { cn } from '@/lib/cn.ts';
 import { artUrl } from '@/lib/format.ts';
 import { useDebounced } from '@/lib/hooks.ts';
+import { useMature } from '@/lib/mature.ts';
 import { useCatalogSuggestions } from '@/lib/queries.ts';
 import { Button, buttonClass, IconButton, Spinner } from './Button.tsx';
 import { Cover } from './Cover.tsx';
+import { askAge } from './MatureDialog.tsx';
 import { Skeleton } from './States.tsx';
 
 export const titlePath = (id: number) => `/title/${id}`;
+/** A locked title asks the reader's age before it opens. */
+const askToOpen = (title: CatalogTitle) => askAge({ level: title.maturity as MatureLevel, name: title.name, to: titlePath(title.id) });
 
 /**
  * How readers rate a title, out of 10, beside one amber star. The same mark everywhere a score is
@@ -39,7 +43,8 @@ export function Art({ src }: { src: string | null }) {
   if (!src) return null;
   return (
     <img
-      src={artUrl(src, 1920) ?? undefined}
+      // A cover is 460 pixels wide at most, and in that size the browser often has it already.
+      src={artUrl(src, src.includes('/cover/') ? 460 : 1920) ?? undefined}
       alt=""
       // Artwork loaded straight from another site: that site is not told which Komahwa page asked for it.
       referrerPolicy="no-referrer"
@@ -54,17 +59,17 @@ export function Art({ src }: { src: string | null }) {
 /** How many covers hang on the wall: four rows of six, or six of four on a narrow screen. */
 const WALL_COVERS = 24;
 
-/** A wall of covers as the picture behind words: both popular lists, taken turn about so manga and manhwa mix. */
+/** A wall of covers as the picture behind words: both popular lists, taken turn about so manga and manhwa mix. Nothing on it can carry a mark, so mature titles are left off. */
 export function Wall({ data }: { data: CatalogHomeResponse }) {
   const covers = data.popularManga
     .flatMap((title, index) => [title, data.popularManhwa[index]])
-    .filter((title): title is CatalogTitle => Boolean(title?.coverUrl))
+    .filter((title): title is CatalogTitle => Boolean(title?.coverUrl) && title?.maturity === 'general')
     .slice(0, WALL_COVERS);
   return (
     <ul className="wall">
       {covers.map((title) => (
         <li key={title.id}>
-          <Cover src={title.coverUrl} name={title.name} tint={title.coverColor} />
+          <Cover src={title.coverUrl} name={title.name} tint={title.coverColor} backdrop />
         </li>
       ))}
     </ul>
@@ -89,10 +94,21 @@ interface PosterProps {
 export function Poster({ title, meta, inLibrary, adding, onAdd, eager }: PosterProps) {
   return (
     <div className="group relative">
-      <Link to={titlePath(title.id)} className="pressable block rounded-cover">
+      <Link
+        to={titlePath(title.id)}
+        aria-haspopup={title.locked && 'dialog'}
+        onClick={(event) => {
+          // Opened in a tab of its own, the title's page does the asking.
+          if (!title.locked || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          event.preventDefault();
+          askToOpen(title);
+        }}
+        className="pressable block rounded-cover"
+      >
         <Cover
           src={title.coverUrl}
           name={title.name}
+          maturity={title.maturity}
           tint={title.coverColor}
           eager={eager}
           className="transition-[filter] duration-150 group-hover:brightness-110"
@@ -109,7 +125,7 @@ export function Poster({ title, meta, inLibrary, adding, onAdd, eager }: PosterP
           <Check aria-hidden="true" className="size-3.5" />
           In library
         </span>
-      ) : (
+      ) : title.locked ? null : ( // Opening it asks the reader's age. It is added from its page, after that.
         <button
           type="button"
           aria-label={`Add ${title.name} to your library`}
@@ -309,17 +325,16 @@ export function SearchBox({ className, defaultValue = '', placeholder = 'Search 
                   <Autocomplete.Item
                     key={item.id}
                     value={item}
-                    onClick={() => {
-                      setText('');
-                      navigate(titlePath(item.id));
-                    }}
+                    onClick={() => (item.locked ? askToOpen(item) : navigate(titlePath(item.id)))}
                     className={suggestionClass}
                   >
-                    <Cover src={item.coverUrl} name={item.name} tint={item.coverColor} width={160} className="w-9 shrink-0 rounded-sm" />
+                    <Cover src={item.coverUrl} name={item.name} tint={item.coverColor} className="w-9 shrink-0 rounded-sm" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-base font-semibold">{item.name}</span>
                       {/* Found under a name it does not show: that name says why it is here. */}
-                      <span className="block truncate text-sm text-ink-2">{item.otherName ? `Also called ${item.otherName}` : catalogMeta(item, ['format', 'year', 'status'])}</span>
+                      <span className="block truncate text-sm text-ink-2">
+                        {[...catalogFacts(item, ['mature']), item.otherName ? `Also called ${item.otherName}` : catalogMeta(item, ['format', 'year', 'status'])].join(' · ')}
+                      </span>
                     </span>
                     <Rating score={item.score} className="text-sm" />
                   </Autocomplete.Item>
@@ -357,65 +372,21 @@ export function FactLine({ facts, className }: { facts: (Fact | null | false | u
 /** A fact for a FactLine. The class is for the rare fact that steps aside on the narrowest screens. */
 type Fact = string | { text: string; className?: string };
 
-/** Where the catalogue's information and the chapters come from. */
+const credit = (name: string, href: string) => (
+  <a href={href} target="_blank" rel="noreferrer" className="font-semibold text-ink-2 underline decoration-ink-off underline-offset-4 transition-colors duration-150 hover:text-ink">
+    {name}
+  </a>
+);
+
+/** Where the catalogue's information and the chapters come from. The source of explicit manhwa is only named to a reader who chose to see those. */
 export function CatalogNote({ className }: { className?: string }) {
+  const { level } = useMature();
   return (
     <p className={cn('max-w-[46rem] text-sm leading-relaxed text-ink-3', className)}>
-      Names, covers, and summaries come from{' '}
-      <a
-        href="https://anilist.co"
-        target="_blank"
-        rel="noreferrer"
-        className="font-semibold text-ink-2 underline decoration-ink-off underline-offset-4 transition-colors duration-150 hover:text-ink"
-      >
-        AniList
-      </a>
-      , and the other names a title goes by from{' '}
-      <a
-        href="https://mangabaka.org"
-        target="_blank"
-        rel="noreferrer"
-        className="font-semibold text-ink-2 underline decoration-ink-off underline-offset-4 transition-colors duration-150 hover:text-ink"
-      >
-        MangaBaka
-      </a>
-      . Chapters come from{' '}
-      <a
-        href="https://asurascans.com"
-        target="_blank"
-        rel="noreferrer"
-        className="font-semibold text-ink-2 underline decoration-ink-off underline-offset-4 transition-colors duration-150 hover:text-ink"
-      >
-        Asura Scans
-      </a>
-      ,{' '}
-      <a
-        href="https://lagoonscans.com"
-        target="_blank"
-        rel="noreferrer"
-        className="font-semibold text-ink-2 underline decoration-ink-off underline-offset-4 transition-colors duration-150 hover:text-ink"
-      >
-        Lagoon Scans
-      </a>
-      ,{' '}
-      <a
-        href="https://weebcentral.com"
-        target="_blank"
-        rel="noreferrer"
-        className="font-semibold text-ink-2 underline decoration-ink-off underline-offset-4 transition-colors duration-150 hover:text-ink"
-      >
-        Weeb Central
-      </a>{' '}
-      and{' '}
-      <a
-        href="https://mangadex.org"
-        target="_blank"
-        rel="noreferrer"
-        className="font-semibold text-ink-2 underline decoration-ink-off underline-offset-4 transition-colors duration-150 hover:text-ink"
-      >
-        MangaDex
-      </a>
-      , and the groups that translate them. Komahwa stores none of them.
+      Names, covers, and summaries come from {credit('AniList', 'https://anilist.co')}, and the other names a title goes by from {credit('MangaBaka', 'https://mangabaka.org')}. Chapters
+      come from {credit('Asura Scans', 'https://asurascans.com')}, {credit('Lagoon Scans', 'https://lagoonscans.com')}, {credit('Weeb Central', 'https://weebcentral.com')}
+      {level === 'explicit' && <>, {credit('manga18fx', 'https://manga18fx.com')}</>} and {credit('MangaDex', 'https://mangadex.org')}, and the groups that translate them. Komahwa stores
+      none of them.
     </p>
   );
 }

@@ -1,8 +1,8 @@
-import { pipeline } from 'node:stream/promises';
 import { Router, type Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../db.ts';
 import { notFound } from '../errors.ts';
+import { passOn } from '../lib/send.ts';
 import { storage } from '../storage/index.ts';
 import { parse } from '../validate.ts';
 
@@ -20,12 +20,7 @@ async function sendImage(res: Response, key: string, contentType: string, what: 
     'Cache-Control': 'private, max-age=31536000, immutable',
     'X-Content-Type-Options': 'nosniff',
   });
-  try {
-    await pipeline(object.stream, res);
-  } catch (error) {
-    // The reader navigated away mid-download. Nothing to report.
-    if ((error as NodeJS.ErrnoException).code !== 'ERR_STREAM_PREMATURE_CLOSE') throw error;
-  }
+  await passOn(res, object.stream);
 }
 
 export const filesRouter = Router();

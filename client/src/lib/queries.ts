@@ -1,6 +1,8 @@
-import { keepPreviousData, QueryClient, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { BookmarkListResponse, CatalogLinkResponse, CatalogQuery, TitlePatch, TitleQuery, TitleResponse } from '@shared/contract.ts';
+import { useEffect } from 'react';
+import { QueryClient, queryOptions, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { BookmarkListResponse, CatalogLinkResponse, CatalogQuery, CatalogTitle, CatalogTitleResponse, MatureLevel, TitlePatch, TitleQuery, TitleResponse } from '@shared/contract.ts';
 import { api, ApiError } from './api.ts';
+import { useMature } from './mature.ts';
 import { usePrefs } from './store.ts';
 
 export const queryClient = new QueryClient({
@@ -21,12 +23,13 @@ export const keys = {
   title: (id: string) => ['title', id] as const,
   chapter: (id: string) => ['chapter', id] as const,
   bookmarks: ['bookmarks'] as const,
-  // Everything under 'catalog' is public and the same for every visitor.
-  catalogHome: ['catalog', 'home'] as const,
+  // Everything under 'catalog' is public, and the same for everyone who chose to see as much of it ('mature').
+  catalogHome: (mature?: MatureLevel) => ['catalog', 'home', mature ?? null] as const,
+  catalogSuggestions: (q: string, mature?: MatureLevel) => ['catalog', 'suggest', q, mature ?? null] as const,
   catalogTitles: (query: CatalogQuery) => ['catalog', 'titles', query] as const,
-  catalogTitle: (id: number) => ['catalog', 'title', id] as const,
-  catalogChapters: (id: number, source?: string) => ['catalog', 'chapters', id, source ?? null] as const,
-  catalogChapter: (id: string, number: string, source?: string) => ['catalog', 'chapter', id, number, source ?? null] as const,
+  catalogTitle: (id: number, mature?: MatureLevel) => ['catalog', 'title', id, mature ?? null] as const,
+  catalogChapters: (id: number, source?: string, mature?: MatureLevel) => ['catalog', 'chapters', id, source ?? null, mature ?? null] as const,
+  catalogChapter: (id: string, number: string, source?: string, mature?: MatureLevel) => ['catalog', 'chapter', id, number, source ?? null, mature ?? null] as const,
   /** The reader's own library title for a catalogue entry. Personal, so not under 'catalog'. */
   catalogLink: (catalogId: number, source?: string) => ['catalog-link', catalogId, source ?? null] as const,
 };
@@ -35,7 +38,7 @@ const SHARED_KEYS = new Set<unknown>(['catalog']);
 
 /**
  * Drops everything cached for the account, so the next person on this browser never sees it.
- * The public catalogue stays: it is the same for everyone. Call it once nobody is signed in;
+ * The public catalogue stays: nothing in it says who asked. Call it once nobody is signed in;
  * by then the personal screens are gone or switched off, so nothing refetches.
  */
 export function forgetAccountData() {
@@ -45,7 +48,8 @@ export function forgetAccountData() {
 
 /** The reader's own Home data. Off for visitors, who have none. */
 export function useHome(enabled = true) {
-  return useQuery({ queryKey: keys.home, queryFn: api.home, enabled });
+  const { level } = useMature();
+  return useQuery({ queryKey: [...keys.home, level ?? null], queryFn: () => api.home(level), enabled });
 }
 
 export function useTitles(query: TitleQuery, enabled = true) {
@@ -66,10 +70,18 @@ export function useTitle(id: string | null) {
   });
 }
 
-export function useChapter(id: string) {
-  // Nothing about a chapter changes while it is open, so it is only fetched again when the reader asks.
-  return useQuery({ queryKey: keys.chapter(id), queryFn: () => api.chapter(id), staleTime: 0, refetchOnWindowFocus: false });
-}
+// Nothing about a chapter changes while it is open, so it is only fetched again when the reader asks.
+const chapterQuery = (id: string) => queryOptions({ queryKey: keys.chapter(id), queryFn: () => api.chapter(id), staleTime: 0, refetchOnWindowFocus: false });
+/** A chapter straight from the catalogue, read without an account. */
+const catalogChapterQuery = (catalogId: string, number: string, source?: string, level?: MatureLevel) =>
+  queryOptions({
+    queryKey: keys.catalogChapter(catalogId, number, source, level),
+    queryFn: () => api.catalogChapter(catalogId, number, source, level),
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+  });
+
+export const useChapter = (id: string) => useQuery(chapterQuery(id));
 
 /** The pages the reader marked, newest first. */
 export function useBookmarks(enabled = true) {
@@ -96,16 +108,39 @@ export function useSetBookmark() {
 /** The chapter source the reader chose for a catalogue title in this browser, if they chose one. */
 export const useSourcePick = (catalogId: number): string | undefined => usePrefs((state) => state.sources[catalogId]);
 
-/** A chapter read straight from the catalogue, without an account. Fetched like `useChapter`, for the same reason. */
 export function useCatalogChapter(catalogId: string, number: string, enabled: boolean) {
   const source = useSourcePick(Number(catalogId));
-  return useQuery({
-    queryKey: keys.catalogChapter(catalogId, number, source),
-    queryFn: () => api.catalogChapter(catalogId, number, source),
-    staleTime: 0,
-    refetchOnWindowFocus: false,
-    enabled,
-  });
+  const { level, ready } = useMature();
+  return useQuery({ ...catalogChapterQuery(catalogId, number, source, level), enabled: enabled && ready });
+}
+
+/**
+ * Fetches a chapter before it is opened, with the picture of the page it opens on, so that opening
+ * it shows that page at once. `id` is a chapter of the reader's own or, with `catalogId`, the
+ * number of one straight from the catalogue. Without an `id` there is nothing to fetch.
+ */
+export function useReadyChapter(id: string | null | undefined, catalogId?: string) {
+  const client = useQueryClient();
+  const source = useSourcePick(Number(catalogId));
+  const { level, ready } = useMature();
+  useEffect(() => {
+    if (!id || !ready) return;
+    const chapter = catalogId ? client.fetchQuery(catalogChapterQuery(catalogId, id, source, level)) : client.fetchQuery(chapterQuery(id));
+    chapter.then(
+      ({ chapter: { pages, position } }) => {
+        const [first, second] = pages.slice(position?.pageIndex ?? 0);
+        if (!first) return;
+        const picture = new Image();
+        // On a phone the first page can leave room under it. Then the one after it is in view too.
+        picture.onload = () => {
+          if (second && (picture.height / picture.width) * innerWidth < innerHeight) new Image().src = second.url;
+        };
+        picture.src = first.url;
+      },
+      // Nobody asked for it yet. Should it fail again when it is opened, the reader says so.
+      () => {},
+    );
+  }, [client, id, catalogId, source, level, ready]);
 }
 
 /** Refreshes every list a library change can touch. */
@@ -182,44 +217,83 @@ export function useDeleteChapter(titleId: string) {
 // The catalogue changes slowly, and the server caches it too.
 const CATALOG_STALE = 5 * 60_000;
 
+/**
+ * The general titles that came by in a list. A title's page opens with what is known here while the
+ * rest of it is fetched. A mature title's page waits for the server, which looks at it once more.
+ */
+const cards = new Map<number, CatalogTitle>();
+function note(titles: CatalogTitle[]) {
+  for (const title of titles) if (title.maturity === 'general') cards.set(title.id, title);
+}
+
+const listTitles = async (query: CatalogQuery) => {
+  const list = await api.catalogTitles(query);
+  note(list.titles);
+  return list;
+};
+
 export function useCatalogHome() {
-  return useQuery({ queryKey: keys.catalogHome, queryFn: api.catalogHome, staleTime: CATALOG_STALE });
+  const { level, ready } = useMature();
+  return useQuery({
+    queryKey: keys.catalogHome(level),
+    queryFn: async () => {
+      const home = await api.catalogHome(level);
+      Object.values(home).forEach(note);
+      return home;
+    },
+    staleTime: CATALOG_STALE,
+    enabled: ready,
+  });
 }
 
 /**
  * Titles for a name that is still being typed, for the suggestions under a search field. It asks
  * for the same first page Browse would, so going on to Browse costs the catalogue nothing more.
- * The last answer stays up while the next one is on its way, so the list does not blink.
+ * The last answer stays up while the next one is on its way, so the list does not blink. Not when
+ * the choice about mature titles changed: then nothing of the old answer may stay.
  */
 export function useCatalogSuggestions(q: string) {
+  const { level, ready } = useMature();
   return useQuery({
-    queryKey: ['catalog', 'suggest', q] as const,
-    queryFn: () => api.catalogTitles({ q }),
-    enabled: q.length >= 2,
+    queryKey: keys.catalogSuggestions(q, level),
+    queryFn: () => listTitles({ q, mature: level }),
+    enabled: ready && q.length >= 2,
     staleTime: CATALOG_STALE,
-    placeholderData: keepPreviousData,
+    placeholderData: (previous, last) => (last?.queryKey[3] === (level ?? null) ? previous : undefined),
   });
 }
 
 /** One page at a time; "Show more" asks for the next. */
 export function useCatalogTitles(query: CatalogQuery) {
+  const { level, ready } = useMature();
   return useInfiniteQuery({
-    queryKey: keys.catalogTitles(query),
-    queryFn: ({ pageParam }) => api.catalogTitles({ ...query, page: String(pageParam) }),
+    queryKey: keys.catalogTitles({ ...query, mature: level }),
+    queryFn: ({ pageParam }) => listTitles({ ...query, mature: level, page: String(pageParam) }),
+    enabled: ready,
     initialPageParam: 1,
     getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
     staleTime: CATALOG_STALE,
-    // Keep the last results on screen while a changed filter loads, so the grid does not blank.
-    placeholderData: (previous) => previous,
+    // Keep the last results on screen while a changed filter loads, so the grid does not blank. Not when the choice about mature titles changed.
+    placeholderData: (previous, last) => (last?.queryKey[2].mature === level ? previous : undefined),
   });
 }
 
+/** A catalogue title. One opened from a list is there at once as that list had it (`isPlaceholderData`), without what only its own page tells. */
 export function useCatalogTitle(id: number | null) {
+  const { level, ready } = useMature();
   return useQuery({
-    queryKey: keys.catalogTitle(id ?? 0),
-    queryFn: () => api.catalogTitle(id as number),
-    enabled: id !== null,
+    queryKey: keys.catalogTitle(id ?? 0, level),
+    queryFn: async () => {
+      const answer = await api.catalogTitle(id as number, level);
+      note(answer.title.similar);
+      return answer;
+    },
+    enabled: ready && id !== null,
     staleTime: CATALOG_STALE,
+    placeholderData: (): CatalogTitleResponse | undefined => {
+      const card = cards.get(id ?? 0);
+      return card && { title: { ...card, bannerUrl: null, volumeCount: null, tags: [], otherNames: [], sourceUrl: '', sourceName: 'AniList', similar: [] } };
+    },
   });
 }
 
@@ -231,12 +305,15 @@ export function useCatalogTitle(id: number | null) {
  */
 export function useCatalogChapters(id: number, enabled = true, otherwise?: string | null) {
   const source = useSourcePick(id) ?? otherwise ?? undefined;
+  const { level, ready } = useMature();
   return useQuery({
-    queryKey: keys.catalogChapters(id, source),
-    queryFn: () => api.catalogChapters(id, source),
+    queryKey: keys.catalogChapters(id, source, level),
+    queryFn: () => api.catalogChapters(id, source, level),
     staleTime: CATALOG_STALE,
-    enabled,
+    enabled: enabled && ready,
     placeholderData: (previous, last) => (last?.queryKey[2] === id ? previous : undefined),
+    // The list from last time is shown at once. The server is putting a new one together, so it is asked for that shortly, a few times at most.
+    refetchInterval: ({ state }) => (state.data?.refreshing && state.dataUpdateCount < 4 ? 2_500 : false),
   });
 }
 

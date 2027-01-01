@@ -1,9 +1,10 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Check, ExternalLink, Play, Plus, Search } from 'lucide-react';
 import { toast } from 'sonner';
-import type { CatalogChaptersResponse, CatalogTitleDetail, TitleDetail } from '@shared/contract.ts';
+import type { CatalogChaptersResponse, CatalogTitleDetail, MatureLevel, TitleDetail } from '@shared/contract.ts';
 import { Page, PageMessage } from '@/app/AppShell.tsx';
 import { ApiError, errorMessage } from '@/lib/api.ts';
 import { useAccount } from '@/lib/auth.ts';
@@ -11,12 +12,13 @@ import { catalogFacts, useAddToLibrary, useLibraryIndex } from '@/lib/catalog.ts
 import { cn } from '@/lib/cn.ts';
 import { chapterNumber, lastRead, plural, SHELF_LABEL } from '@/lib/format.ts';
 import { useDocumentTitle } from '@/lib/hooks.ts';
-import { useAddFromCatalog, useCatalogChapters, useCatalogLink, useCatalogTitle, useSourcePick } from '@/lib/queries.ts';
+import { useAddFromCatalog, useCatalogChapters, useCatalogLink, useCatalogTitle, useReadyChapter, useSourcePick } from '@/lib/queries.ts';
 import { usePrefs } from '@/lib/store.ts';
 import { Button, buttonClass } from '@/components/Button.tsx';
 import { Art, CatalogNote, FactLine, LibraryAction, Poster, PosterShelf, Rating, searchClass, ShelfArrows, useShelfScroll } from '@/components/Catalog.tsx';
-import { Cover } from '@/components/Cover.tsx';
+import { Cover, MatureMark } from '@/components/Cover.tsx';
 import { SelectControl } from '@/components/Field.tsx';
+import { askAge } from '@/components/MatureDialog.tsx';
 import { PageStrip } from '@/components/PageStrip.tsx';
 import { ErrorState, Skeleton } from '@/components/States.tsx';
 
@@ -32,7 +34,14 @@ export function CatalogTitlePage() {
   const { signedIn } = useAccount();
   const catalog = useCatalogTitle(id);
   const link = useCatalogLink(id, signedIn);
+  // Asked for along with the title and not after it: each takes about as long as the other.
+  useCatalogChapters(id ?? 0, id !== null);
   useDocumentTitle(catalog.data?.title.name ?? 'Title');
+  // A mature title the reader has not said yes to: the question is asked over the page while it waits.
+  const asking = catalog.error instanceof ApiError && catalog.error.code === 'MATURE_HIDDEN' ? (catalog.error.fields.mature as MatureLevel) : null;
+  useEffect(() => {
+    if (asking) askAge({ level: asking });
+  }, [asking]);
 
   const missing = id === null || (catalog.error instanceof ApiError && catalog.error.status === 404);
   if (missing) {
@@ -49,7 +58,7 @@ export function CatalogTitlePage() {
       </PageMessage>
     );
   }
-  if (catalog.isPending) {
+  if (catalog.isPending || asking) {
     return (
       <Page>
         <TitleSkeleton />
@@ -65,10 +74,28 @@ export function CatalogTitlePage() {
   }
 
   // Keyed by id, so going from one title to a similar one starts the page fresh at the top.
-  return <TitleView key={catalog.data.title.id} title={catalog.data.title} entry={signedIn ? (link.data?.title ?? null) : null} />;
+  return (
+    <TitleView
+      key={catalog.data.title.id}
+      title={catalog.data.title}
+      partial={catalog.isPlaceholderData}
+      entry={signedIn ? (link.data?.title ?? null) : null}
+      settled={!signedIn || !link.isPending}
+    />
+  );
 }
 
-function TitleView({ title, entry }: { title: CatalogTitleDetail; entry: TitleDetail | null }) {
+interface TitleViewProps {
+  title: CatalogTitleDetail;
+  /** The title is only what the list it was opened from said of it. The rest is on its way. */
+  partial: boolean;
+  /** The reader's own copy of the title. */
+  entry: TitleDetail | null;
+  /** False while it is not known yet whether there is such a copy. */
+  settled: boolean;
+}
+
+function TitleView({ title, partial, entry, settled }: TitleViewProps) {
   const { add, addingId } = useAddToLibrary();
   const library = useLibraryIndex();
   const similar = useShelfScroll();
@@ -76,6 +103,18 @@ function TitleView({ title, entry }: { title: CatalogTitleDetail; entry: TitleDe
   const source = useCatalogChapters(title.id, true, entry?.source);
   const { open, opening } = useOpenChapter(title, entry);
   const first = source.data?.chapters[0];
+  // Until the reader's own copy is there, the library's list says what the top of the page needs of it.
+  const copy = entry ?? (settled ? null : (library.get(title.id) ?? null));
+  // The chapter behind the main button is fetched ahead, so that the press is answered at once.
+  const own = copy?.position?.chapterId ?? entry?.chapters[0]?.id;
+  useReadyChapter(own ?? (settled && first ? String(first.number) : null), own ? undefined : String(title.id));
+  // When the sources turn out to have more chapters than the reader's own copy, reading the copy again adds them to it.
+  const client = useQueryClient();
+  const listed = source.data?.chapters.length ?? 0;
+  const have = entry?.chapterCount;
+  useEffect(() => {
+    if (have !== undefined && listed > have) void client.invalidateQueries({ queryKey: ['catalog-link', title.id] });
+  }, [client, title.id, have, listed]);
   const creator = title.author ?? title.artist;
   const about: { term: string; value: string; half?: boolean }[] = [
     ...(title.author && title.artist && title.author !== title.artist
@@ -86,9 +125,10 @@ function TitleView({ title, entry }: { title: CatalogTitleDetail; entry: TitleDe
       : creator
         ? [{ term: 'Creator', value: creator }]
         : []),
+    ...(title.popularity > 0 ? [{ term: 'Popularity', value: `On ${title.popularity.toLocaleString()} reading lists` }] : []),
+    // Last, since a list does not tell these: they come in under the rest and move nothing.
     ...(title.otherNames.length > 0 ? [{ term: 'Also called', value: title.otherNames.join(', ') }] : []),
     ...(title.tags.length > 0 ? [{ term: 'Themes', value: title.tags.join(', ') }] : []),
-    ...(title.popularity > 0 ? [{ term: 'Popularity', value: `On ${title.popularity.toLocaleString()} reading lists` }] : []),
   ];
   // A long name steps down a size, so it stays a headline.
   const long = title.name.length > 28;
@@ -106,12 +146,12 @@ function TitleView({ title, entry }: { title: CatalogTitleDetail; entry: TitleDe
             !title.bannerUrl && 'opacity-50',
           )}
         >
-          <Art src={title.bannerUrl ?? title.coverUrl} />
+          <Art src={partial ? null : (title.bannerUrl ?? title.coverUrl)} />
         </div>
 
         <header className="mx-auto grid w-full max-w-[88rem] gap-x-7 px-4 pt-20 pb-2 sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-start sm:px-6 sm:pt-28 md:pt-40 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-x-10 lg:px-10">
           {/* On a phone the cover stands alone in the middle, large: it is the picture people know a series by. */}
-          <Cover src={title.coverUrl} name={title.name} tint={title.coverColor} eager width={720} className="rise mx-auto w-[54%] max-w-[15rem] shadow-panel sm:w-full sm:max-w-none" />
+          <Cover src={title.coverUrl} name={title.name} tint={title.coverColor} eager className="rise mx-auto w-[54%] max-w-[15rem] shadow-panel sm:w-full sm:max-w-none" />
 
           <div className="mt-6 flex max-w-[46rem] min-w-0 flex-col sm:mt-0">
             <div className="rise">
@@ -119,8 +159,9 @@ function TitleView({ title, entry }: { title: CatalogTitleDetail; entry: TitleDe
               {title.originalName && <p className="over-art mt-2 text-md text-ink-2">{title.originalName}</p>}
             </div>
 
-            {/* What kind of thing it is, in one line, the rating first. */}
-            <div className="rise over-art mt-4 flex flex-wrap items-baseline gap-x-3 text-md" style={beat(1)}>
+            {/* What kind of thing it is, in one line, the rating first. Only a mature title's mark comes before it. */}
+            <div className="rise over-art mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-md" style={beat(1)}>
+              <MatureMark maturity={title.maturity} className="self-center" />
               <Rating score={title.score} className="text-lg" />
               <FactLine
                 className="tabular font-medium"
@@ -134,19 +175,19 @@ function TitleView({ title, entry }: { title: CatalogTitleDetail; entry: TitleDe
             </div>
 
             <div className="rise mt-6 flex flex-col gap-3" style={beat(2)}>
-              {entry && (
+              {copy && (
                 <p className="flex items-center gap-1.5 text-base font-medium">
                   <Check aria-hidden="true" className="size-4" />
-                  In your library, on {SHELF_LABEL[entry.shelf]}
+                  In your library, on {SHELF_LABEL[copy.shelf]}
                 </p>
               )}
               {/* Full width under the thumb on a phone, side by side from 640px. */}
               <div className="flex flex-col gap-3 sm:flex-row">
-                {entry ? (
+                {copy ? (
                   <>
-                    <LibraryAction title={title} entry={entry} adding={false} onAdd={add} />
-                    {(entry.position || entry.chapterCount > 0) && (
-                      <Link to={`/library?title=${entry.id}`} className={buttonClass({ size: 'lg' })}>
+                    <LibraryAction title={title} entry={copy} adding={false} onAdd={add} />
+                    {(copy.position || copy.chapterCount > 0) && (
+                      <Link to={`/library?title=${copy.id}`} className={buttonClass({ size: 'lg' })}>
                         Open in library
                       </Link>
                     )}
@@ -172,7 +213,7 @@ function TitleView({ title, entry }: { title: CatalogTitleDetail; entry: TitleDe
                 )}
               </div>
               {/* Said beside the button, so a greyed-out "Start reading" explains itself. */}
-              {!entry && source.data && !first && <p className="text-base text-ink-2">{nothingToRead(source.data)}</p>}
+              {!copy && source.data && !first && <p className="text-base text-ink-2">{nothingToRead(source.data)}</p>}
             </div>
 
             {/* Last in the column, so unfolding the summary moves nothing above it. */}
@@ -217,13 +258,15 @@ function TitleView({ title, entry }: { title: CatalogTitleDetail; entry: TitleDe
                 </div>
               ))}
             </dl>
-            <div className="border-t border-line-soft p-4 sm:p-5">
-              <a href={title.sourceUrl} target="_blank" rel="noreferrer" className={cn(textLink, 'inline-flex items-center gap-1.5 text-base')}>
-                This title on {title.sourceName}
-                <ExternalLink aria-hidden="true" className="size-3.5" />
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
-            </div>
+            {!partial && (
+              <div className="border-t border-line-soft p-4 sm:p-5">
+                <a href={title.sourceUrl} target="_blank" rel="noreferrer" className={cn(textLink, 'inline-flex items-center gap-1.5 text-base')}>
+                  This title on {title.sourceName}
+                  <ExternalLink aria-hidden="true" className="size-3.5" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </div>
+            )}
           </aside>
         </div>
 
@@ -250,7 +293,6 @@ function TitleView({ title, entry }: { title: CatalogTitleDetail; entry: TitleDe
     </>
   );
 }
-
 
 /** Longer than this and the summary opens folded to a few lines, so the billboard stays a billboard. */
 const LONG_SUMMARY = 280;

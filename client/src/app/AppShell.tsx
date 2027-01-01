@@ -1,15 +1,17 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
-import { Bookmark, Compass, House, Images, LibraryBig, LogIn, LogOut, Search, Trash2, UserRound } from 'lucide-react';
+import { Bookmark, Compass, Eye, EyeOff, House, Images, LibraryBig, LogIn, LogOut, Search, Trash2, UserRound } from 'lucide-react';
 import { MotionConfig, motion } from 'motion/react';
 import { toast } from 'sonner';
 import { signOut as endSession, useAccount } from '@/lib/auth.ts';
 import { cn } from '@/lib/cn.ts';
+import { useMature } from '@/lib/mature.ts';
 import { useCatalogHome } from '@/lib/queries.ts';
 import { useSampleTitles } from '@/lib/sample.ts';
 import { AccountPromptPopover } from '@/components/AccountPrompt.tsx';
 import { buttonClass } from '@/components/Button.tsx';
 import { SearchBox, Wall } from '@/components/Catalog.tsx';
+import { AgeDialog, MatureDialog, useAskMature } from '@/components/MatureDialog.tsx';
 import { ActionMenu, type MenuAction } from '@/components/Overlays.tsx';
 import { EmptyState, Wordmark } from '@/components/States.tsx';
 import { useSessionBoundary } from './session.ts';
@@ -25,6 +27,8 @@ const NAV = [
 function useAccountActions(): MenuAction[] {
   const navigate = useNavigate();
   const sample = useSampleTitles();
+  const { level } = useMature();
+  const askMature = useAskMature();
   const signOut = async () => {
     // Home is open to everyone. Going there in the same breath as signing out means no personal
     // screen is left on show, and none of them asks the server for anything on the way out.
@@ -35,6 +39,7 @@ function useAccountActions(): MenuAction[] {
 
   return [
     { label: 'Bookmarks', icon: <Bookmark className="size-4" />, onSelect: () => void navigate('/bookmarks') },
+    { label: 'Mature series', icon: level ? <Eye className="size-4" /> : <EyeOff className="size-4" />, onSelect: () => askMature() },
     sample.hasSample
       ? { label: 'Remove sample titles', icon: <Trash2 className="size-4" />, onSelect: sample.remove, disabled: sample.removing }
       : { label: 'Load sample titles', icon: <Images className="size-4" />, onSelect: sample.load, disabled: sample.loading },
@@ -73,7 +78,8 @@ function TopBar() {
   const actions = useAccountActions();
   const signIn = useSignInLink();
   // Browse has its own search field, wired to its filters.
-  const onBrowse = useLocation().pathname === '/browse';
+  const { pathname } = useLocation();
+  const onBrowse = pathname === '/browse';
 
   return (
     // The strip around the bar lets presses through to the page under it.
@@ -106,7 +112,8 @@ function TopBar() {
         </nav>
 
         <div className="flex min-w-0 items-center gap-2 justify-self-end">
-          {!onBrowse && <SearchBox className="hidden w-64 lg:block" />}
+          {/* A new one on every page, so a name that has led somewhere does not stay in the field. */}
+          {!onBrowse && <SearchBox key={pathname} className="hidden w-64 lg:block" />}
           {/* A narrow bar has no room for the field, so it offers the way to the page that has one. */}
           {!onBrowse && (
             <Link to="/browse" aria-label="Search the catalogue" title="Search the catalogue" className="pressable grid size-10 place-items-center rounded-full text-ink-2 hover:bg-white/10 hover:text-ink lg:hidden">
@@ -201,6 +208,8 @@ export function AppShell() {
         </main>
         <BottomNav />
         <AccountPromptPopover />
+        <MatureDialog />
+        <AgeDialog />
       </div>
     </MotionConfig>
   );

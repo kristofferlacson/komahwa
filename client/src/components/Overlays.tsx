@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
+import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import { AlertDialog } from '@base-ui/react/alert-dialog';
 import { Drawer } from '@base-ui/react/drawer';
 import { Menu } from '@base-ui/react/menu';
@@ -61,16 +61,18 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
   loading?: boolean;
   danger?: boolean;
+  /** Where the keyboard starts. Left out, it is the first control. */
+  initialFocus?: ComponentProps<typeof AlertDialog.Popup>['initialFocus'];
 }
 
-/** Asks before something that cannot be undone. The confirm button names the action. */
-export function ConfirmDialog({ open, onOpenChange, title, children, confirmLabel, onConfirm, loading = false, danger = false }: ConfirmDialogProps) {
+/** Asks before something that cannot be undone, or that takes the reader's word for something. The confirm button names the action. */
+export function ConfirmDialog({ open, onOpenChange, title, children, confirmLabel, onConfirm, loading = false, danger = false, initialFocus }: ConfirmDialogProps) {
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className="scrim fixed inset-0 z-50 bg-black/70" />
         <AlertDialog.Viewport className="fixed inset-0 z-50 grid place-items-center p-4">
-          <AlertDialog.Popup className="dialog-popup w-full max-w-md rounded-panel border border-line bg-layer p-6 shadow-panel outline-none">
+          <AlertDialog.Popup initialFocus={initialFocus} className="dialog-popup w-full max-w-md rounded-panel border border-line bg-layer p-6 shadow-panel outline-none">
             <AlertDialog.Title className="text-lg font-title">{title}</AlertDialog.Title>
             <AlertDialog.Description render={<div />} className="mt-2 space-y-2 text-md leading-relaxed text-ink-2">
               {children}

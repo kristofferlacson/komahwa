@@ -4,6 +4,7 @@ import type { CatalogChaptersResponse, CatalogHomeResponse, CatalogListResponse,
 import { art, ART_WIDTHS, isArtAddress } from '../catalog/art.ts';
 import { CATALOG_GENRES, getCatalogHome, getCatalogTitle, searchCatalog } from '../catalog/catalog.ts';
 import { notFound } from '../errors.ts';
+import { passOn } from '../lib/send.ts';
 import { toSourcePages } from '../library/serialize.ts';
 import { chapterPages, isSourceChapterId, pageImage, SOURCE_KEYS, sourceListing } from '../source/index.ts';
 import { parse } from '../validate.ts';
@@ -11,6 +12,7 @@ import { parse } from '../validate.ts';
 const FORMATS = ['MANGA', 'MANHWA'] as const;
 const STATUSES = ['ONGOING', 'COMPLETED', 'HIATUS'] as const;
 const SORTS = ['trending', 'popular', 'rating', 'newest', 'name'] as const;
+const MATURE_LEVELS = ['suggestive', 'explicit'] as const;
 /** AniList stops paging at 5,000 results; this stays well inside it. */
 const LAST_PAGE = 60;
 const LATEST_YEAR = new Date().getFullYear() + 1;
@@ -22,7 +24,11 @@ const yearSchema = z.coerce
   .max(LATEST_YEAR, `The year must be ${LATEST_YEAR} or earlier.`)
   .optional();
 
+/** How far past general titles the reader chose to go. Left out, mature titles are left out of the answer too, but for a search by name: that lists them locked. */
+export const matureSchema = z.object({ mature: z.enum(MATURE_LEVELS, { error: `mature must be ${MATURE_LEVELS.join(' or ')}.` }).optional() });
+
 const querySchema = z.object({
+  ...matureSchema.shape,
   q: z.string({ error: 'q must be text.' }).trim().max(100, 'The search text can be at most 100 characters.').optional(),
   format: z.enum(FORMATS, { error: 'format must be MANGA or MANHWA.' }).optional(),
   genres: z
@@ -63,16 +69,17 @@ export const sourceSchema = z.object({
 export const catalogRouter = Router();
 
 /**
- * Answers are the same for every visitor, so browsers may keep them for a few minutes.
- * The header is set only here, on success: an error must never be remembered.
+ * Answers are the same for everyone who asks the same thing, so browsers may keep them for a few minutes.
+ * The header is set only here, on success: an error must never be remembered. Neither is an answer
+ * that is being replaced (`refreshing`), so that asking again brings the new one.
  */
-function sendShared<Body>(res: Response, body: Body) {
-  res.set('Cache-Control', 'public, max-age=300');
+function sendShared<Body>(res: Response, body: Body, refreshing = false) {
+  res.set('Cache-Control', refreshing ? 'no-cache' : 'public, max-age=300');
   res.json(body);
 }
 
-catalogRouter.get('/home', async (_req, res) => {
-  sendShared<CatalogHomeResponse>(res, await getCatalogHome());
+catalogRouter.get('/home', async (req, res) => {
+  sendShared<CatalogHomeResponse>(res, await getCatalogHome(parse(matureSchema, req.query).mature));
 });
 
 catalogRouter.get('/titles', async (req, res) => {
@@ -81,20 +88,21 @@ catalogRouter.get('/titles', async (req, res) => {
 
 catalogRouter.get('/titles/:id', async (req, res) => {
   const { id } = parse(z.object({ id: catalogIdSchema }), req.params);
-  sendShared<CatalogTitleResponse>(res, { title: await getCatalogTitle(id) });
+  sendShared<CatalogTitleResponse>(res, { title: await getCatalogTitle(id, parse(matureSchema, req.query).mature) });
 });
 
 /** What can be read for a title, which chapter source it is read from, and the others it could be. */
 catalogRouter.get('/titles/:id/chapters', async (req, res) => {
   const { id } = parse(z.object({ id: catalogIdSchema }), req.params);
-  const listing = await sourceListing(id, parse(sourceSchema, req.query).source);
+  const listing = await sourceListing(id, parse(matureSchema, req.query).mature, parse(sourceSchema, req.query).source);
   sendShared<CatalogChaptersResponse>(res, {
     chapters: listing.chapters.map(({ number, name, pageCount, group, publishedAt }) => ({ number, name, pageCount, group, publishedAt })),
     externalCount: listing.externalCount,
     source: listing.source,
     sources: listing.options,
     sourceKey: listing.key,
-  });
+    refreshing: listing.refreshing,
+  }, listing.refreshing);
 });
 
 /**
@@ -104,8 +112,8 @@ catalogRouter.get('/titles/:id/chapters', async (req, res) => {
 catalogRouter.get('/titles/:id/chapters/:number', async (req, res) => {
   const numberSchema = z.coerce.number({ error: 'That is not a chapter number.' }).min(0, 'That is not a chapter number.').max(100_000, 'That is not a chapter number.');
   const { id, number } = parse(z.object({ id: catalogIdSchema, number: numberSchema }), req.params);
-  const title = await getCatalogTitle(id);
-  const { chapters } = await sourceListing(id, parse(sourceSchema, req.query).source);
+  const { mature } = parse(matureSchema, req.query);
+  const [title, { chapters, refreshing }] = await Promise.all([getCatalogTitle(id, mature), sourceListing(id, mature, parse(sourceSchema, req.query).source)]);
   const here = chapters.findIndex((chapter) => chapter.number === number);
   const chapter = chapters[here];
   if (!chapter) throw notFound('That chapter');
@@ -124,19 +132,20 @@ catalogRouter.get('/titles/:id/chapters/:number', async (req, res) => {
       nextChapterId: near(1),
       position: null,
     },
-  });
+  }, refreshing);
 });
 
 /** A cover or banner, no wider than asked. A picture's address changes when the picture does, so browsers keep it. */
 catalogRouter.get('/art', async (req, res) => {
-  const { src, w } = parse(
+  const { src, w, blur } = parse(
     z.object({
       src: z.string({ error: 'That is not a catalogue picture.' }).max(500, 'That is not a catalogue picture.').refine(isArtAddress, { error: 'That is not a catalogue picture.' }),
       w: z.coerce.number({ error: 'That is not a width pictures come in.' }).refine((width) => (ART_WIDTHS as readonly number[]).includes(width), { error: 'That is not a width pictures come in.' }),
+      blur: z.literal('1', { error: 'blur can only be 1.' }).optional(),
     }),
     req.query,
   );
-  const picture = await art(src, w);
+  const picture = await art(src, w, blur === '1');
   res.set('Cache-Control', 'public, max-age=31536000, immutable');
   res.type('image/webp').send(picture);
 });
@@ -152,5 +161,6 @@ catalogRouter.get('/pages/:chapterId/:index', async (req, res) => {
   );
   const image = await pageImage(chapterId, index);
   res.set('Cache-Control', 'public, max-age=604800, immutable');
-  res.type(image.type).send(image.bytes);
+  res.type(image.type);
+  await passOn(res, image.picture);
 });

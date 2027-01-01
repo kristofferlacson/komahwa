@@ -1,5 +1,5 @@
 import { ApiError } from '../errors.ts';
-import { cached, getJson, isoTime, MINUTE, nameKey, unreachable, type SourceChapter, type SourceListing, type SourcePage } from './shared.ts';
+import { allAtOnce, cached, getJson, isoTime, MINUTE, nameKey, unreachable, type SourceChapter, type SourceListing, type SourcePage } from './shared.ts';
 
 /**
  * The one place that talks to Asura Scans, the first choice for manhwa. Only its open data service
@@ -87,9 +87,8 @@ export function pickChapters(slug: string, uploads: AsuraChapter[], now = Date.n
 function findSeries(catalogId: number, names: string[]): Promise<AsuraSeries | null> {
   return cached(`asura:match:${catalogId}`, MATCH_FRESH_FOR, async () => {
     // Asura's search reads Latin letters only: a name in Hangul brings back every series.
-    for (const name of new Set(names.filter((name) => /[a-z]/i.test(name)))) {
-      const answer = await get<{ data?: AsuraSeries[] | null }>(`/series?search=${encodeURIComponent(name)}`);
-      const match = matchSeries(names, answer.data ?? []);
+    for (const answer of allAtOnce(new Set(names.filter((name) => /[a-z]/i.test(name))), (name) => get<{ data?: AsuraSeries[] | null }>(`/series?search=${encodeURIComponent(name)}`))) {
+      const match = matchSeries(names, (await answer).data ?? []);
       if (match) return match;
     }
     return null;

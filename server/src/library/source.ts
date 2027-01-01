@@ -21,7 +21,8 @@ export async function syncSourceChapters(
   if (title.catalogId === null) return false;
   let listing;
   try {
-    listing = await sourceListing(title.catalogId, pick ?? mostUsedSource(title.chapters.map((chapter) => chapter.sourceId)));
+    // A mature title in a library was put there by its reader, so it keeps up whatever they have set since.
+    listing = await sourceListing(title.catalogId, 'explicit', pick ?? mostUsedSource(title.chapters.map((chapter) => chapter.sourceId)));
   } catch {
     return false;
   }

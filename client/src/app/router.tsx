@@ -100,6 +100,8 @@ const catalogTitle = () => import('@/routes/CatalogTitle.tsx');
 const library = () => import('@/routes/Library.tsx');
 const titleForm = () => import('@/routes/TitleForm.tsx');
 const reader = () => import('@/routes/Read.tsx');
+// Once the first screen is up the others follow in the background, so going to one does not wait for its code.
+window.setTimeout(() => void Promise.allSettled([catalogTitle(), reader(), browse(), library(), bookmarks()]), 2_000);
 
 export const router = createBrowserRouter([
   {

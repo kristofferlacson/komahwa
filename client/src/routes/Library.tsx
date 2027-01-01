@@ -6,7 +6,7 @@ import { BRIEF_GENRES } from '@shared/contract.ts';
 import type { Format, Shelf, ShelfCounts, TitleQuery, TitleSort, TitleSummary } from '@shared/contract.ts';
 import { Page } from '@/app/AppShell.tsx';
 import { cn } from '@/lib/cn.ts';
-import { FORMAT_LABEL, plural, SHELF_LABEL, SHELVES } from '@/lib/format.ts';
+import { FORMAT_LABEL, MATURITY_LABEL, plural, SHELF_LABEL, SHELVES } from '@/lib/format.ts';
 import { useDebounced, useDocumentTitle, useMediaQuery } from '@/lib/hooks.ts';
 import { useTitles } from '@/lib/queries.ts';
 import { usePrefs } from '@/lib/store.ts';
@@ -330,11 +330,11 @@ function GridCard({ title, selected, onSelect }: CardProps) {
       onClick={onSelect}
       aria-pressed={selected}
       // One clear name instead of the cover, label, and strip read out one after another.
-      aria-label={[title.name, chaptersLine(title), title.favorite && 'Favorite', title.isSample && 'Sample title'].filter(Boolean).join('. ')}
+      aria-label={[title.name, MATURITY_LABEL[title.maturity], chaptersLine(title), title.favorite && 'Favorite', title.isSample && 'Sample title'].filter(Boolean).join('. ')}
       className="pressable group flex h-full w-full flex-col rounded-cover text-left"
     >
       <div className={cn('relative rounded-cover outline-2 outline-offset-2', selected ? 'outline-accent' : 'outline-transparent')}>
-        <Cover src={title.coverUrl} name={title.name} isSample={title.isSample} className="transition-[filter] duration-150 group-hover:brightness-110" />
+        <Cover src={title.coverUrl} name={title.name} maturity={title.maturity} isSample={title.isSample} className="transition-[filter] duration-150 group-hover:brightness-110" />
         {title.favorite && (
           <span className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-ground/85" title="Favorite">
             <Heart aria-label="Favorite" className="size-3.5 fill-ink text-ink" />
@@ -379,14 +379,14 @@ function TitleList({ titles, selectedId, onSelect }: ListProps) {
                 aria-pressed={selected}
                 className={cn(columns, 'pressable w-full rounded-control px-2 py-2 text-left', selected ? 'bg-raised' : 'hover:bg-layer')}
               >
-                <Cover src={title.coverUrl} name={title.name} width={160} className="rounded-sm" />
+                <Cover src={title.coverUrl} name={title.name} className="rounded-sm" />
                 <span className="min-w-0">
                   <span className="flex items-center gap-2">
                     <span className="truncate text-base font-semibold">{title.name}</span>
                     {title.favorite && <Heart aria-label="Favorite" className="size-3.5 shrink-0 fill-ink text-ink" />}
                   </span>
                   <span className="block truncate text-sm text-ink-2">
-                    {[FORMAT_LABEL[title.format], title.author, title.isSample ? 'Sample' : null].filter(Boolean).join(' · ')}
+                    {[MATURITY_LABEL[title.maturity], FORMAT_LABEL[title.format], title.author, title.isSample ? 'Sample' : null].filter(Boolean).join(' · ')}
                   </span>
                 </span>
                 <span className="hidden truncate text-sm text-ink-2 sm:block">{SHELF_LABEL[title.shelf]}</span>

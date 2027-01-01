@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import type { ChapterSummary, Shelf, TitleDetail } from '@shared/contract.ts';
 import { ApiError, errorMessage } from '@/lib/api.ts';
 import { cn } from '@/lib/cn.ts';
-import { chapterLabel, chapterNumber, FORMAT_LABEL, lastRead, plural, PUBLICATION_LABEL, SHELF_LABEL, SHELVES } from '@/lib/format.ts';
+import { chapterLabel, chapterNumber, FORMAT_LABEL, lastRead, MATURITY_LABEL, plural, PUBLICATION_LABEL, SHELF_LABEL, SHELVES } from '@/lib/format.ts';
 import { useDeleteChapter, useDeleteTitle, usePatchTitle, useTitle } from '@/lib/queries.ts';
 import { Button, buttonClass, IconButton } from '@/components/Button.tsx';
 import { Cover } from '@/components/Cover.tsx';
@@ -67,14 +67,14 @@ function Record({ title, onClose, showClose }: { title: TitleDetail; onClose: ()
   };
 
   const position = title.position;
-  const facts = [FORMAT_LABEL[title.format], PUBLICATION_LABEL[title.publicationStatus], title.releaseYear ? String(title.releaseYear) : null]
+  const facts = [MATURITY_LABEL[title.maturity], FORMAT_LABEL[title.format], PUBLICATION_LABEL[title.publicationStatus], title.releaseYear ? String(title.releaseYear) : null]
     .filter((fact) => fact && fact !== 'Unknown')
     .join(' · ');
 
   return (
     <div className="flex flex-col gap-7 p-5 pb-8">
       <header className="grid grid-cols-[6rem_minmax(0,1fr)] gap-4">
-        <Cover src={title.coverUrl} name={title.name} isSample={title.isSample} eager width={720} />
+        <Cover src={title.coverUrl} name={title.name} isSample={title.isSample} eager />
         <div className={cn('min-w-0 self-end', showClose ? 'pr-10' : 'pr-9')}>
           <h2 className="line-clamp-4 text-lg leading-snug font-title">{title.name}</h2>
           {title.author && <p className="mt-1 truncate text-base text-ink-2">{title.author}</p>}
@@ -335,7 +335,8 @@ function Notes({ titleId, saved }: { titleId: string; saved: string }) {
 function About({ title }: { title: TitleDetail }) {
   const rows = [
     { label: 'Artist', value: title.artist },
-    { label: 'Genres', value: title.genres.join(', ') },
+    // A mature title's mark is kept among its genres. It is already said under the name.
+    { label: 'Genres', value: title.genres.filter((genre) => genre !== MATURITY_LABEL[title.maturity]).join(', ') },
     { label: 'Tags', value: title.tags.join(', ') },
     { label: 'Added', value: lastRead(title.createdAt) },
   ].filter((row) => row.value);

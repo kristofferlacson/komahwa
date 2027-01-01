@@ -2,8 +2,10 @@ import fs from 'node:fs/promises';
 import { createApp } from './app.ts';
 import { prisma } from './db.ts';
 import { dirs, env } from './env.ts';
+import { tidyKept } from './lib/kept.ts';
 
 await fs.mkdir(dirs.storage, { recursive: true });
+await tidyKept();
 
 try {
   await prisma.$queryRaw`SELECT 1`;

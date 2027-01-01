@@ -13,6 +13,7 @@ import { useCatalogTitles } from '@/lib/queries.ts';
 import { Button } from '@/components/Button.tsx';
 import { CatalogNote, PillChoice, Poster, PosterSkeleton, searchClass } from '@/components/Catalog.tsx';
 import { ChipGroup, SelectControl, SelectField } from '@/components/Field.tsx';
+import { MatureNote } from '@/components/MatureDialog.tsx';
 import { InspectorDrawer } from '@/components/Overlays.tsx';
 import { EmptyState, ErrorState } from '@/components/States.tsx';
 
@@ -249,7 +250,8 @@ export function Browse() {
             ) : undefined
           }
         >
-          <p>{q ? 'Check the spelling, or try the original name. The search looks at names only.' : 'Try removing a filter. A title must match every one of them.'}</p>
+          <p>{q ? 'Check the spelling, or try the original name. The search looks at names only, and lists a mature series only when its cast is known to be adult.' : 'Try removing a filter. A title must match every one of them.'}</p>
+          {!q && <MatureNote />}
         </EmptyState>
       ) : (
         <>
@@ -277,6 +279,8 @@ export function Browse() {
             <p role="status" className="tabular text-sm text-ink-3">
               {plural(titles.length, 'title')} shown{results.hasNextPage ? '' : '. That is all of them.'}
             </p>
+            {/* A search by name leaves none of them out. */}
+            {!q && <MatureNote />}
           </div>
         </>
       )}
@@ -337,6 +341,10 @@ export function Browse() {
               {yearOptions}
             </SelectField>
           </div>
+
+          <Choice label="Mature series">
+            <MatureNote onAsk={() => setFiltersOpen(false)} />
+          </Choice>
 
           {/* Stays in reach at the foot of the panel however far the choices scroll. */}
           <div className="sticky bottom-0 -mx-5 flex gap-3 border-t border-line-soft bg-layer px-5 py-3 md:-mx-6 md:px-6">
