@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import EmbeddedPostgres from 'embedded-postgres';
+import { isLocalDatabase } from '../src/connection.ts';
 import { dataDir, loadDotEnv } from '../src/paths.ts';
 
 loadDotEnv();
@@ -28,6 +29,13 @@ const settings = {
 };
 
 const log = (message: string) => console.log(`[db] ${message}`);
+
+if (!isLocalDatabase(url.href)) {
+  log(`The database is at ${url.hostname}, so there is none to start on this computer.`);
+  // `npm run dev` stops everything as soon as one of its programs ends, so this one stays.
+  setInterval(() => {}, 2 ** 31 - 1);
+  await new Promise(() => {});
+}
 
 /** Path of pg_ctl inside the platform package that embedded-postgres installed. */
 async function findPgCtl(): Promise<string> {

@@ -18,6 +18,8 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     requireEmailVerification: false,
   },
+  // Who is signed in travels in a signed cookie for five minutes, so not every request has to ask the database.
+  session: { cookieCache: { enabled: true, maxAge: 300 } },
 });
 
 /** Better Auth's own routes: sign-up, sign-in, sign-out, session. Mounted at /api/auth/*. */
@@ -35,8 +37,10 @@ declare global {
 
 /** Resolves the session cookie. Without a valid session the request ends with 401. */
 export const requireUser: RequestHandler = async (req, res, next) => {
-  const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
+  const { headers, response: session } = await auth.api.getSession({ headers: fromNodeHeaders(req.headers), returnHeaders: true });
   if (!session) throw new ApiError('UNAUTHENTICATED', 'Sign in to continue.');
+  // After those five minutes the answer came from the database, and with it a fresh cookie.
+  for (const cookie of headers.getSetCookie()) res.append('Set-Cookie', cookie);
   res.locals.userId = session.user.id;
   next();
 };

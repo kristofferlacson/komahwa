@@ -7,20 +7,24 @@
  * that connects in the gap is refused with "the database system is starting up".
  */
 import pg from 'pg';
+import { connectionTo, isLocalDatabase } from '../src/connection.ts';
 import { loadDotEnv } from '../src/paths.ts';
 
 loadDotEnv();
 
 const connectionString = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:5433/panel';
-/** Generous, because the very first run also has to create the database cluster. */
-const GIVE_UP_AFTER_MS = 180_000;
+/**
+ * Generous here, because the very first run also has to create the database cluster. One elsewhere is
+ * already running and is asked once: Supabase locks a computer out after a few tries with a wrong password.
+ */
+const GIVE_UP_AFTER_MS = isLocalDatabase(connectionString) ? 180_000 : 0;
 const RETRY_EVERY_MS = 500;
 const SAY_SO_AFTER_MS = 3_000;
 
 let lastReason = 'no answer';
 
 async function answers(): Promise<boolean> {
-  const client = new pg.Client({ connectionString, connectionTimeoutMillis: 3_000 });
+  const client = new pg.Client({ ...connectionTo(connectionString), connectionTimeoutMillis: 10_000 });
   // A connection dropped mid-start raises an error event; without a listener that would end the script.
   client.on('error', () => {});
   try {
@@ -41,7 +45,7 @@ let saidSo = false;
 while (!(await answers())) {
   const waited = Date.now() - startedAt;
   if (waited > GIVE_UP_AFTER_MS) {
-    console.error(`The database did not become ready in ${GIVE_UP_AFTER_MS / 1000} seconds. Last answer: ${lastReason}`);
+    console.error(`The database is not answering. Check DATABASE_URL in server/.env. Its last answer: ${lastReason}`);
     process.exit(1);
   }
   if (!saidSo && waited > SAY_SO_AFTER_MS) {

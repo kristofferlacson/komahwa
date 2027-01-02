@@ -2,11 +2,12 @@
  * Self-check for how the chapter sources' answers become readable chapters, how a title is
  * matched to a series at Asura Scans, Lagoon Scans, Weeb Central and manga18fx, how the source a
  * title is read from is settled, and how the sources' lists become one. It also covers which mature
- * titles may be shown and to whom, how artwork is made smaller and how answers are kept, also
- * across a restart. Run with: npx tsx scripts/check-source.ts
+ * titles may be shown and to whom, how artwork is made smaller, how answers are kept, also across a
+ * restart, and how the database is reached. Run with: npx tsx scripts/check-source.ts
  * It uses fixed data, so it needs no network.
  */
 import assert from 'node:assert/strict';
+import { X509Certificate } from 'node:crypto';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -19,6 +20,7 @@ import { getCatalogNames, heldBack, searchCatalog } from '../src/catalog/catalog
 import { castIsAdult, maturityOf, setInSchool, shows, taggedYoung, type AgeSigns } from '../src/catalog/maturity.ts';
 import { pickByName, pickOtherNames, type Series } from '../src/catalog/names.ts';
 import { ask } from '../src/catalog/source.ts';
+import { connectionTo } from '../src/connection.ts';
 import { ApiError } from '../src/errors.ts';
 import { isStale, kept, tidyKept } from '../src/lib/kept.ts';
 import { passOn } from '../src/lib/send.ts';
@@ -417,5 +419,13 @@ assert.equal(sent, PIECES, 'the whole page is taken in while its reader is still
 slowReader.destroy();
 await slowly;
 await fs.rm(process.env.DATA_DIR, { recursive: true });
+
+/* -------------------------------------------------------------- database */
+
+const here = 'postgresql://postgres:postgres@127.0.0.1:5433/panel';
+assert.deepEqual(connectionTo(here), { connectionString: here }, 'the database on this computer is connected to as it always was');
+const { ssl } = connectionTo('postgresql://postgres.ref:secret@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres');
+assert.ok(typeof ssl === 'object' && ssl.rejectUnauthorized !== false && Array.isArray(ssl.ca), 'one elsewhere is only talked to encrypted, and only when its certificate is genuine');
+assert.match(new X509Certificate(ssl.ca.at(-1)!).subject, /Supabase Root/, 'the certificate Supabase signs its own with is known');
 
 console.log('source check passed');

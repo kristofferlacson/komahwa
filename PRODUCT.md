@@ -12,7 +12,7 @@ Specified by the owner in the project brief. This replaces the earlier delegated
 
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Zustand, Framer Motion, GSAP where appropriate, Lucide React icons, Recharts.
 - **Backend:** Node.js, Express, TypeScript.
-- **Database:** PostgreSQL with Prisma.
+- **Database:** PostgreSQL with Prisma. The owner wants it at Supabase (2027-01-01); the one on the computer stays for development.
 - **Authentication:** Better Auth, or another secure solution.
 - **File storage:** Supabase Storage, or compatible object storage.
 - **Real time:** Socket.IO for live comments and notifications.
@@ -376,6 +376,16 @@ How it was built (decisions made during the build):
 - **What is left is outside Komahwa:** a title opened by its address for the first time waits 2.5 to 3.3 seconds for AniList and the chapter sources, and the line here carries about 1.1 MB a second in all.
 - **Tested** on a separate copy in a real browser, as a visitor and signed in: reading, jumping to the end, a page that fails and "Try again", next and previous chapter, a bookmark's page, the saved place, adding by reading, a list that was out of date after a restart, and the age question. Not tested on a real phone.
 
+**The database can live at Supabase (2027-01-01).** The owner asked for accounts, saved places, and bookmarks to be kept there. What was decided and built:
+
+- **Supabase is the PostgreSQL server, nothing more.** `DATABASE_URL` in `server/.env` decides: an address on this computer starts the built-in database as before; any other address is used as it is, and the next start makes the tables there. Use the "Session pooler" address (port 5432): the direct one needs IPv6.
+- **Accounts stay with Better Auth.** They are in the `user` table, not under Supabase's own Authentication page, which stays empty. Supabase's Data API is not used and should be off.
+- **The line is encrypted and the certificate is checked** (`server/src/connection.ts`). Supabase signs its own certificates, so its public root is in `server/assets/supabase-ca.crt`, valid until April 2031.
+- **A wrong password is tried once, not over and over,** because Supabase locks a computer out for about half an hour after a few tries.
+- **Kept fast.** Every lookup now travels (33 ms there and back from here to Singapore, the nearest region). Who is signed in is therefore kept in a signed cookie for five minutes, and connections stay open for five minutes. Opening a chapter's record: 9 ms with the database here, 177 ms far away before this, 107 ms now; after a pause 781 ms, now 113.
+- **Tested** on a stand-in (an encrypted PostgreSQL behind a line of the same length, with a user that is not a superuser): first start on an empty database, sign-up, saved place, bookmark, a second device, a second account, forged cookies, a cut line, and a full copy of the rows. Supabase's real server accepted the connection up to the login. Not tested with a real project yet.
+- **Moving the owner's own rows over** is still to be done, once the project exists and before anyone signs up there.
+
 ### Open decisions
 
 - **A visitor's reading place.** Reading is open to everyone since 2026-12-31, but only an account keeps the place. Remembering a visitor's place on their own device is possible later if it is missed.
@@ -384,7 +394,7 @@ How it was built (decisions made during the build):
 - **MyAnimeList scores.** Asked of the owner on 2026-12-31, not answered yet.
 - **Catalogue at scale.** AniList's request limit is shared by all visitors. Decide on a long-term source before a public launch.
 - **AI provider** for the reading assistant.
-- **Production hosting** for the database and file storage.
+- **Production hosting** for the server itself and file storage. The database goes to Supabase (owner, 2027-01-01); the server still runs on the owner's computer. The owner plans to use Vercel (2027-01-02). That cannot include the five chapter sources: Vercel's acceptable use policy (April 2026) forbids scraping and proxying, Komahwa does both to show a chapter, and Vercel may suspend an account for it. Another host does not solve this: Netlify, Railway, Render, Fly.io and DigitalOcean all forbid content that infringes copyright, and Railway also forbids proxies, and scrapers that break a site's terms (checked 2027-01-02). Asked of the owner, not answered yet: keep Komahwa at home and open it privately from a phone, or put a version without those sources on Vercel to show others.
 
 ## Brand Commitments
 
