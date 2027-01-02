@@ -5,16 +5,17 @@ import { art, ART_WIDTHS, isArtAddress } from '../catalog/art.ts';
 import { CATALOG_GENRES, getCatalogHome, getCatalogTitle, searchCatalog } from '../catalog/catalog.ts';
 import { notFound } from '../errors.ts';
 import { passOn } from '../lib/send.ts';
+import { sourceSchema } from '../library/schemas.ts';
 import { toSourcePages } from '../library/serialize.ts';
-import { chapterPages, isSourceChapterId, pageImage, SOURCE_KEYS, sourceListing } from '../source/index.ts';
+import { chapterPages, isSourceChapterId, pageImage, sourceListing } from '../source/index.ts';
 import { parse } from '../validate.ts';
 
 const FORMATS = ['MANGA', 'MANHWA'] as const;
 const STATUSES = ['ONGOING', 'COMPLETED', 'HIATUS'] as const;
 const SORTS = ['trending', 'popular', 'rating', 'newest', 'name'] as const;
 const MATURE_LEVELS = ['suggestive', 'explicit'] as const;
-/** AniList stops paging at 5,000 results; this stays well inside it. */
-const LAST_PAGE = 60;
+/** AniList stops paging at 5,000 results, and a page holds 50. */
+const LAST_PAGE = 100;
 const LATEST_YEAR = new Date().getFullYear() + 1;
 
 const yearSchema = z.coerce
@@ -60,11 +61,6 @@ export const catalogIdSchema = z.coerce
   .min(1, 'That is not a catalogue id.')
   .max(2_000_000_000, 'That is not a catalogue id.');
 
-/** The chapter source a reader chose for a title, by its key. Left out, the source with the most chapters is used. */
-export const sourceSchema = z.object({
-  source: z.string({ error: 'That is not a chapter source.' }).refine((key) => SOURCE_KEYS.includes(key), { error: 'That is not a chapter source.' }).optional(),
-});
-
 /** Public: anyone can browse. These routes answer with information about titles only. */
 export const catalogRouter = Router();
 
@@ -94,7 +90,7 @@ catalogRouter.get('/titles/:id', async (req, res) => {
 /** What can be read for a title, which chapter source it is read from, and the others it could be. */
 catalogRouter.get('/titles/:id/chapters', async (req, res) => {
   const { id } = parse(z.object({ id: catalogIdSchema }), req.params);
-  const listing = await sourceListing(id, parse(matureSchema, req.query).mature, parse(sourceSchema, req.query).source);
+  const listing = await sourceListing(id, parse(matureSchema, req.query).mature, parse(sourceSchema, req.query).source, true);
   sendShared<CatalogChaptersResponse>(res, {
     chapters: listing.chapters.map(({ number, name, pageCount, group, publishedAt }) => ({ number, name, pageCount, group, publishedAt })),
     externalCount: listing.externalCount,

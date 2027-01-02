@@ -524,6 +524,15 @@
     }
   }
 
+  /* A check mark that is drawn as it arrives, for something that was just saved. Its path is 1 long. */
+  .drawn {
+    stroke-dasharray: 1;
+    transition: stroke-dashoffset 260ms var(--ease-out) 80ms;
+    @starting-style {
+      stroke-dashoffset: 1;
+    }
+  }
+
   /*
     The inspector overlay: a bottom sheet on phones, a side panel from 768px.
     It follows the finger while swiping (the --drawer-swipe-* values come from Base UI),
@@ -678,6 +687,9 @@
       scale: none;
       translate: none;
     }
+  }
+  .drawn {
+    transition: none;
   }
   /* The panel still tracks a swipe, but opens and closes with a fade instead of travelling. */
   .inspector-popup {

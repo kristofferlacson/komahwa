@@ -55,6 +55,7 @@ async function createSampleTitle(userId: string, title: SampleTitle): Promise<vo
         });
 
     const titleId = randomUUID();
+    const addedAt = new Date(now - title.addedDaysAgo * 24 * HOUR);
     await prisma.$transaction([
       prisma.title.create({
         data: {
@@ -72,9 +73,9 @@ async function createSampleTitle(userId: string, title: SampleTitle): Promise<vo
           tags: title.tags,
           releaseYear: title.releaseYear,
           coverKey,
-          createdAt: new Date(now - title.addedDaysAgo * 24 * HOUR),
+          createdAt: addedAt,
           libraryEntries: {
-            create: { userId, shelf: title.shelf, favorite: title.favorite, rating: title.rating, notes: title.notes },
+            create: { userId, shelf: title.shelf, favorite: title.favorite, rating: title.rating, notes: title.notes, createdAt: addedAt },
           },
           chapters: {
             create: chapters.map((chapter) => ({
@@ -82,7 +83,7 @@ async function createSampleTitle(userId: string, title: SampleTitle): Promise<vo
               number: chapter.number,
               name: chapter.name,
               pageCount: chapter.pages,
-              createdAt: new Date(now - title.addedDaysAgo * 24 * HOUR),
+              createdAt: addedAt,
               pages: { create: pagesOf(chapter.number) },
             })),
           },

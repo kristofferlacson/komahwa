@@ -104,7 +104,7 @@ function listChapters(mangaId: string, explicit: boolean): Promise<Pick<SourceLi
 }
 
 /** What MangaDex has for a catalogue title. `names` are tried in order until one finds the series. */
-export async function listing(catalogId: number, names: string[], explicit: boolean): Promise<SourceListing> {
+export async function listing(catalogId: number, names: string[], _otherNames: unknown, explicit: boolean): Promise<SourceListing> {
   const manga = await findManga(catalogId, names, explicit);
   if (!manga) return { source: null, chapters: [], externalCount: 0 };
   return { source: { name: NAME, url: `https://mangadex.org/title/${manga.id}` }, ...(await listChapters(manga.id, explicit)) };

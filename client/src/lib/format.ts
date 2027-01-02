@@ -1,4 +1,4 @@
-import type { Format, Maturity, PublicationStatus, Shelf } from '@shared/contract.ts';
+import type { Format, Maturity, PublicationStatus, ReadingPosition, Shelf } from '@shared/contract.ts';
 
 export const SHELF_LABEL: Record<Shelf, string> = {
   READING: 'Currently reading',
@@ -31,6 +31,9 @@ export function chapterLabel(number: number, name?: string | null): string {
   const base = `Chapter ${chapterNumber(number)}`;
   return name ? `${base}: ${name}` : base;
 }
+
+/** "Page 5 of 20", or nothing for a chapter whose length is not known before it is opened. */
+export const pageOf = ({ pageIndex, pageCount }: ReadingPosition) => (pageCount > 0 ? `Page ${pageIndex + 1} of ${pageCount}` : null);
 
 export function plural(count: number, one: string, many = `${one}s`): string {
   return `${count.toLocaleString()} ${count === 1 ? one : many}`;

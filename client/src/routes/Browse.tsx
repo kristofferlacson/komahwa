@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { Search, SlidersHorizontal, Star, X } from 'lucide-react';
 import { CATALOG_GENRES } from '@shared/contract.ts';
 import type { CatalogQuery, CatalogSort, CatalogStatus, CatalogTitle, Format } from '@shared/contract.ts';
 import { Page } from '@/app/AppShell.tsx';
+import { errorMessage } from '@/lib/api.ts';
 import { catalogMeta, useAddToLibrary, useLibraryIndex } from '@/lib/catalog.ts';
 import { cn } from '@/lib/cn.ts';
 import { plural } from '@/lib/format.ts';
@@ -46,6 +47,9 @@ const atLeast = (score: string) => (
   </span>
 );
 
+/** How many pages of titles come in by themselves on the way down. Then the list waits for a press, which keeps the foot of the page in reach and AniList from being asked too often. */
+const PAGES_IN_A_ROW = 6;
+
 const gridClass = 'grid grid-cols-[repeat(auto-fill,minmax(8.25rem,1fr))] gap-x-4 gap-y-7 sm:grid-cols-[repeat(auto-fill,minmax(9.25rem,1fr))] sm:gap-x-5';
 
 /** The whole catalogue, searchable and filterable. Every choice lives in the address, so a view can be shared or revisited. */
@@ -53,7 +57,7 @@ export function Browse() {
   useDocumentTitle('Browse');
   const [params, setParams] = useSearchParams();
   const library = useLibraryIndex();
-  const { add, addingId } = useAddToLibrary();
+  const add = useAddToLibrary();
 
   const q = params.get('q') ?? '';
   const format = params.get('format');
@@ -119,6 +123,18 @@ export function Browse() {
     }
     return list;
   }, [results.data]);
+
+  // The next titles are asked for well before the last ones are reached.
+  const foot = useRef<HTMLDivElement>(null);
+  const { hasNextPage, isFetching, isError, fetchNextPage } = results;
+  const pageCount = results.data?.pages.length ?? 0;
+  const goesOn = hasNextPage && !isError && pageCount % PAGES_IN_A_ROW !== 0;
+  useEffect(() => {
+    if (!goesOn || isFetching || !foot.current) return;
+    const observer = new IntersectionObserver(([entry]) => entry?.isIntersecting && void fetchNextPage(), { rootMargin: '0px 0px 1200px' });
+    observer.observe(foot.current);
+    return () => observer.disconnect();
+  }, [goesOn, isFetching, fetchNextPage]);
 
   const years = query.yearFrom && query.yearTo ? (query.yearFrom === query.yearTo ? query.yearFrom : `${query.yearFrom} to ${query.yearTo}`) : query.yearFrom ? `From ${query.yearFrom}` : query.yearTo ? `Up to ${query.yearTo}` : null;
   /** Every choice made in the filter panel, each with the way to undo it. They sit above the results as chips. */
@@ -232,7 +248,7 @@ export function Browse() {
             <PosterSkeleton key={index} />
           ))}
         </div>
-      ) : results.isError ? (
+      ) : results.isError && titles.length === 0 ? (
         <ErrorState error={results.error} onRetry={() => void results.refetch()} />
       ) : titles.length === 0 ? (
         <EmptyState
@@ -262,18 +278,23 @@ export function Browse() {
                   title={title}
                   meta={title.otherName ? `Also called ${title.otherName}` : catalogMeta(title, ['format', 'year'])}
                   inLibrary={library.has(title.id)}
-                  adding={addingId === title.id}
                   onAdd={add}
                   eager={index < 8}
                 />
               </li>
             ))}
+            {results.isFetchingNextPage && Array.from({ length: 8 }, (_, index) => <li key={`next-${index}`} aria-hidden="true"><PosterSkeleton /></li>)}
           </ul>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-2">
-            {results.hasNextPage && (
-              <Button size="lg" loading={results.isFetchingNextPage} onClick={() => void results.fetchNextPage()}>
-                Show more
+          <div ref={foot} className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-2">
+            {results.isError && (
+              <p role="alert" className="basis-full text-md text-ink-2">
+                {errorMessage(results.error)}
+              </p>
+            )}
+            {hasNextPage && !goesOn && (
+              <Button size="lg" loading={results.isFetchingNextPage} onClick={() => void fetchNextPage()}>
+                {isError ? 'Try again' : 'Show more'}
               </Button>
             )}
             <p role="status" className="tabular text-sm text-ink-3">

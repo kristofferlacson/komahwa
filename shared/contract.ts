@@ -72,20 +72,21 @@ export interface ReadingPosition {
   updatedAt: string;
 }
 
+/** A series in the reader's library: the series itself, which everyone shares, with the reader's own changes over it. */
 export interface TitleSummary {
+  /** The series' id. Every reader who has it knows it by the same one. */
   id: string;
   name: string;
   format: Format;
   author: string | null;
+  artist: string | null;
   genres: string[];
+  tags: string[];
   maturity: Maturity;
   publicationStatus: PublicationStatus;
-  /**
-   * The reader's own cover as a relative, cache-busted URL. A title added from the catalogue that
-   * has no cover of its own carries the catalogue's absolute image URL. Null when there is neither.
-   */
+  /** The catalogue's absolute image URL, or the relative one of a cover that is stored here. Null when there is neither. */
   coverUrl: string | null;
-  /** The catalogue entry this title was added from, or null for sample titles and titles from before the catalogue. */
+  /** The series' entry in the catalogue, or null for a title whose pages are stored here. */
   catalogId: number | null;
   /** True for the generated demo titles. The UI labels these as samples. */
   isSample: boolean;
@@ -95,11 +96,13 @@ export interface TitleSummary {
   rating: number | null;
   chapterCount: number;
   chaptersRead: number;
+  secondsRead: number;
   /** Where the reader stopped, or null if the title was never opened. */
   position: ReadingPosition | null;
+  /** The chapter to open next: the reader's place, or the first chapter of a title they never opened. Null when it has none. */
+  nextChapterId: string | null;
+  /** When the reader added it. */
   createdAt: string;
-  updatedAt: string;
-  lastReadAt: string | null;
 }
 
 export interface ChapterSummary {
@@ -107,29 +110,25 @@ export interface ChapterSummary {
   number: number;
   name: string | null;
   pageCount: number;
-  createdAt: string;
   /** True once the reader reached the last page. */
   read: boolean;
   /** 0-100 through this chapter. */
   percent: number;
-  thumbUrl: string | null;
   /** True when the pages come from the chapter source. False for chapters whose pages are stored here. */
   fromSource: boolean;
 }
 
 export interface TitleDetail extends TitleSummary {
-  artist: string | null;
   description: string | null;
-  tags: string[];
   releaseYear: number | null;
   notes: string | null;
   /** Ascending by chapter number. */
   chapters: ChapterSummary[];
-  /** The chapter source most of its chapters are read from, by its key. Null for a title whose pages are all stored here. */
+  /** The chapter source it is read from, by its key: the reader's choice, or the one most of its chapters were found at. Null for a title whose pages are all stored here. */
   source: string | null;
 }
 
-/** The details of a title that its owner may edit. */
+/** The details of a title that a reader may change. Only they see the change. */
 export interface TitleInput {
   name: string;
   format: Format;
@@ -148,64 +147,17 @@ export interface TitlePatch extends Partial<TitleInput> {
   favorite?: boolean;
   rating?: number | null;
   notes?: string | null;
-  /** Use this page (it must belong to the title) as the cover. */
-  coverPageId?: string;
+  /** The chapter source to read the title from, by its key. */
+  source?: string;
 }
 
-export type TitleSort = 'recent' | 'added' | 'name' | 'rating' | 'progress';
-
-/** Query of GET /api/titles. All optional. */
-export interface TitleQuery {
-  shelf?: Shelf;
-  favorite?: '1';
-  format?: Format;
-  genre?: string;
-  /** Matches name, author, artist, genres, and tags, case-insensitive. */
-  q?: string;
-  sort?: TitleSort;
-}
-
-export interface ShelfCounts {
-  all: number;
-  READING: number;
-  PLAN_TO_READ: number;
-  COMPLETED: number;
-  ON_HOLD: number;
-  DROPPED: number;
-  favorites: number;
-}
-
+/** The reader's whole library, in no particular order. It is small, so it is searched, filtered and sorted in the browser. */
 export interface TitleListResponse {
   titles: TitleSummary[];
-  /** Counts for the whole library, ignoring the current filters, for the shelf tabs. */
-  counts: ShelfCounts;
 }
 
 export interface TitleResponse {
   title: TitleDetail;
-}
-
-/* ------------------------------------------------------------------ home */
-
-export interface HomeResponse {
-  /**
-   * The title to lead with: the most recently read one, else the most recently added, else null.
-   * Sent in full (description and chapters included) so Home needs no second request.
-   */
-  featured: TitleDetail | null;
-  /** Titles with a reading position, most recently read first, at most 8. */
-  continueReading: TitleSummary[];
-  /** Most recently added titles, at most 12. */
-  recentlyAdded: TitleSummary[];
-  overview: {
-    totalTitles: number;
-    completed: number;
-    reading: number;
-    chaptersRead: number;
-    secondsRead: number;
-  };
-  /** The twelve brief genres in brief order, each with how many library titles carry it. */
-  genres: { name: string; count: number }[];
 }
 
 /* -------------------------------------------------------------- chapters */
@@ -240,42 +192,17 @@ export interface ChapterResponse {
   chapter: ChapterDetail;
 }
 
-/** A page the reader marked to come back to. */
-export interface Bookmark {
-  id: string;
-  chapterId: string;
-  chapterNumber: number;
-  chapterName: string | null;
-  titleId: string;
-  titleName: string;
-  maturity: Maturity;
-  /** Zero-based. */
-  pageIndex: number;
-  /** The marked page as a picture. Null when the chapter has no page there any more. */
-  imageUrl: string | null;
-  createdAt: string;
-}
-
-export interface BookmarkListResponse {
-  /** Newest first. */
-  bookmarks: Bookmark[];
-}
-
 /** Body of PUT /api/chapters/:id/progress. */
 export interface ProgressInput {
   pageIndex: number;
+  /** How many pages the chapter has for the reader. */
+  pageCount?: number;
   /** 0-1 scroll position inside the chapter, for vertical reading. */
   scrollRatio?: number;
   /** True when the reader reached the last page. */
   completed?: boolean;
   /** Seconds of reading time to add since the last call, 0-120. */
   secondsDelta?: number;
-}
-
-/** Body of PATCH /api/chapters/:id. */
-export interface ChapterPatch {
-  number?: number;
-  name?: string | null;
 }
 
 /* ---------------------------------------------------------------- sample */
@@ -291,9 +218,9 @@ export interface SampleResponse {
  * The public catalogue: information about published manga and manhwa (names, covers, summaries,
  * scores) from AniList. Chapters and their pages come from chapter sources: Asura Scans and Lagoon
  * Scans for manhwa (matched by the title's own names), Weeb Central and MangaDex for manga and
- * manhwa (matched by the title's AniList id), and manga18fx for explicit manhwa only (matched by
- * name). A title is read from the source with the most chapters of it unless the reader chooses
- * another. Komahwa stores no pages from any of them.
+ * manhwa (matched by the title's AniList id), MangaTown for both (matched by name), and manga18fx
+ * for explicit manhwa only (matched by name). A title is read from the source with the most chapters
+ * of it unless the reader chooses another. Komahwa stores no pages from any of them.
  *
  * Mature titles are left out of every answer unless the request asks for them. Only a search by
  * name lists them for everyone, and then `locked`. One whose cast is not known to be grown up is
@@ -429,7 +356,7 @@ export interface ChapterSourceOption {
   /** Names the source in requests. */
   key: string;
   name: string;
-  /** How many of the title's chapters it has to read. Null when it did not answer. */
+  /** How many of the title's chapters it has to read, without counting parts (12.1) and extras (12.5). Null when it did not answer. */
   chapterCount: number | null;
 }
 
@@ -444,7 +371,7 @@ export interface CatalogChaptersResponse {
   sources: ChapterSourceOption[];
   /** The source the list is built on: the reader's choice when it has the title, otherwise the one with the most. Chapters it lacks come from the others. Null when nothing can be read. */
   sourceKey: string | null;
-  /** True when this is the list from last time and a new one is being put together. Ask again in a few seconds for that one. */
+  /** True when this is the list from last time, or a first one that is not all in yet, and a new one is being put together. Ask again in a few seconds for that one. */
   refreshing: boolean;
 }
 
@@ -455,15 +382,10 @@ export interface CatalogAddInput {
   source?: string;
 }
 
-/** The reader's own library title for a catalogue entry, or null when they have not added it. */
-export interface CatalogLinkResponse {
-  title: TitleDetail | null;
-}
-
 /**
  * Route list
  *
- * GET /api/home and everything under /api/catalog except a page's image take ?mature=MatureLevel.
+ * Everything under /api/catalog except a page's image takes ?mature=MatureLevel.
  * Left out, mature titles are too, and opening one answers 403 MATURE_HIDDEN.
  *
  * GET    /api/catalog/home                -> CatalogHomeResponse (no session needed)
@@ -472,16 +394,13 @@ export interface CatalogLinkResponse {
  * GET    /api/catalog/titles/:id/chapters -> CatalogChaptersResponse (no session needed)
  * GET    /api/catalog/titles/:id/chapters/:number -> ChapterResponse (no session needed; ids are chapter numbers, titleId is the catalogue id, nothing is saved)
  * GET    /api/catalog/pages/:chapterId/:index -> image bytes (no session needed; one page of a chapter at the source)
- * GET    /api/home                        -> HomeResponse
- * GET    /api/titles        ?TitleQuery   -> TitleListResponse
- * POST   /api/titles/from-catalog CatalogAddInput -> 201 TitleResponse (200 when it was already there)
- * GET    /api/titles/by-catalog/:catalogId -> CatalogLinkResponse
+ * GET    /api/titles                      -> TitleListResponse
+ * POST   /api/titles/from-catalog CatalogAddInput -> TitleResponse (adding a title twice changes nothing; it can come without chapters, which GET /api/titles/:id then has)
  * GET    /api/titles/:id                  -> TitleResponse
  * PATCH  /api/titles/:id    TitlePatch    -> TitleResponse
- * DELETE /api/titles/:id                  -> 204 (also deletes its chapters, pages, and stored files)
+ * DELETE /api/titles/:id                  -> 204 (takes it out of the library, with the reader's place in it; a title whose pages are stored here is deleted)
  * GET    /api/chapters/:id                -> ChapterResponse (pages are fetched from the chapter source when they are not stored here)
- * PATCH  /api/chapters/:id  ChapterPatch  -> { chapter: ChapterSummary }
- * DELETE /api/chapters/:id                -> 204 (also deletes its pages and stored files)
+ * DELETE /api/chapters/:id                -> 204 (only a chapter whose pages are stored here; deletes them too)
  * PUT    /api/chapters/:id/progress ProgressInput -> { ok: true }
  * GET    /api/files/pages/:pageId ?variant=full|thumb -> image bytes
  * GET    /api/files/cover/:titleId        -> image bytes

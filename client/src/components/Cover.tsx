@@ -13,6 +13,25 @@ export function MatureMark({ maturity, className }: { maturity: Maturity; classN
   );
 }
 
+/**
+ * Covers on screen that wait for their sharp picture, the first one first. Only a few are fetched at
+ * a time: a browser asks for six things at once, and the small pictures of what comes next, a
+ * quarter of the weight, must not have to wait for these.
+ */
+const waiting = new Set<() => Promise<void>>();
+const AT_ONCE = 3;
+let underway = 0;
+
+async function fetchSharp() {
+  const [next] = waiting;
+  if (!next || underway === AT_ONCE) return;
+  waiting.delete(next);
+  underway += 1;
+  await next();
+  underway -= 1;
+  void fetchSharp();
+}
+
 interface CoverProps {
   src: string | null;
   /** Shown as lettering when there is no cover image yet. */
@@ -39,23 +58,33 @@ export function Cover({ src, name, maturity = 'general', isSample = false, eager
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [sharp, setSharp] = useState(false);
-  const picture = artUrl(src, sharp ? 460 : 230);
+  const best = artUrl(src, 460);
+  const picture = sharp ? best : artUrl(src, 230);
   const showImage = picture !== null && !failed;
   // A cover loaded straight from another site: that site is not told which Komahwa page asked for it.
   const external = picture !== null && /^https?:\/\//.test(picture);
 
-  // Where the screen shows clearly more than the small picture's 230 pixels, the sharp one takes its place once the cover is on screen.
+  // Where the screen shows clearly more than the small picture's 230 pixels, the sharp one takes its place while the cover is on screen.
   useEffect(() => {
     const cover = image.current;
-    if (!loaded || backdrop || !cover || cover.width * devicePixelRatio < 276) return;
-    const watch = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) return;
-      watch.disconnect();
-      setSharp(true);
+    if (!loaded || sharp || backdrop || !cover || !best || best === picture || cover.width * devicePixelRatio < 276) return;
+    const load = () => {
+      const ahead = new Image();
+      ahead.src = best;
+      // One that does not come leaves the small one standing.
+      return ahead.decode().then(() => setSharp(true), () => {});
+    };
+    const watch = new IntersectionObserver((entries) => {
+      if (entries.at(-1)?.isIntersecting) waiting.add(load);
+      else waiting.delete(load);
+      void fetchSharp();
     });
     watch.observe(cover);
-    return () => watch.disconnect();
-  }, [loaded, backdrop]);
+    return () => {
+      waiting.delete(load);
+      watch.disconnect();
+    };
+  }, [loaded, sharp, backdrop, best, picture]);
 
   return (
     <div
@@ -76,7 +105,6 @@ export function Cover({ src, name, maturity = 'general', isSample = false, eager
           loading={eager ? 'eager' : 'lazy'}
           draggable={false}
           onLoad={() => setLoaded(true)}
-          // A sharp picture that does not come leaves the small one standing.
           onError={() => (sharp ? setSharp(false) : setFailed(true))}
           // Under a mouse, the picture leans in a little inside its frame when the thing it belongs to is pointed at.
           className={cn('size-full object-cover transition-[opacity,scale] duration-300 ease-out pointer-fine:group-hover:scale-[1.04]', loaded ? 'opacity-100' : 'opacity-0')}

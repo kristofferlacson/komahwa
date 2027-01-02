@@ -2,7 +2,8 @@
 export interface ProgressMark {
   pageIndex: number;
   scrollRatio: number;
-  completedAt: Date | null;
+  /** True once the reader reached the last page. */
+  read: boolean;
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -13,7 +14,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
  */
 export function chapterFraction(mark: ProgressMark | undefined, pageCount: number): number {
   if (!mark) return 0;
-  if (mark.completedAt) return 1;
+  if (mark.read) return 1;
   const byPage = pageCount > 0 ? mark.pageIndex / pageCount : 0;
   return clamp(Math.max(byPage, mark.scrollRatio), 0, 0.99);
 }

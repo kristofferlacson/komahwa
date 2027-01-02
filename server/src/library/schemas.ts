@@ -1,16 +1,10 @@
 import { z } from 'zod';
-import type {
-  ChapterPatch,
-  ProgressInput,
-  TitleInput,
-  TitlePatch,
-  TitleQuery,
-} from '../../../shared/contract.ts';
+import type { ProgressInput, TitlePatch } from '../../../shared/contract.ts';
+import { SOURCE_KEYS } from '../source/index.ts';
 
 const FORMATS = ['MANGA', 'MANHWA'] as const;
 const SHELVES = ['READING', 'PLAN_TO_READ', 'COMPLETED', 'ON_HOLD', 'DROPPED'] as const;
 const STATUSES = ['ONGOING', 'COMPLETED', 'HIATUS', 'UNKNOWN'] as const;
-const SORTS = ['recent', 'added', 'name', 'rating', 'progress'] as const;
 
 const LATEST_YEAR = new Date().getFullYear() + 5;
 
@@ -46,6 +40,11 @@ const labelList = (label: string, maxItems: number) =>
       });
     })
     .optional();
+
+/** The chapter source a reader chose for a title, by its key. Left out, the source with the most chapters is used. */
+export const sourceSchema = z.object({
+  source: z.string({ error: 'That is not a chapter source.' }).refine((key) => SOURCE_KEYS.includes(key), { error: 'That is not a chapter source.' }).optional(),
+});
 
 const titleFields = {
   name: z
@@ -84,40 +83,24 @@ export const titlePatchSchema = z.object(
       .nullable()
       .optional(),
     notes: optionalText('Notes', 10000),
-    coverPageId: z.string({ error: 'Choose a page to use as the cover.' }).min(1, 'Choose a page to use as the cover.').optional(),
+    ...sourceSchema.shape,
   },
   { error: 'Send the changes as a JSON object.' },
 ) satisfies z.ZodType<TitlePatch>;
-
-export const titleQuerySchema = z.object({
-  shelf: z.enum(SHELVES, { error: `shelf must be one of ${SHELVES.join(', ')}.` }).optional(),
-  favorite: z.literal('1', { error: 'favorite must be 1, or left out.' }).optional(),
-  format: z.enum(FORMATS, { error: 'format must be MANGA or MANHWA.' }).optional(),
-  genre: z.string({ error: 'genre must be text.' }).trim().max(40, 'genre can be at most 40 characters.').optional(),
-  q: z.string({ error: 'q must be text.' }).trim().max(200, 'The search text can be at most 200 characters.').optional(),
-  sort: z.enum(SORTS, { error: `sort must be one of ${SORTS.join(', ')}.` }).optional(),
-}) satisfies z.ZodType<TitleQuery>;
-
-/** Chapter numbers allow decimals (12.5). They are kept to three decimal places. */
-export const chapterNumberSchema = z
-  .number({ error: 'Enter the chapter number, for example 12 or 12.5.' })
-  .min(0, 'The chapter number cannot be negative.')
-  .max(99999, 'The chapter number can be at most 99999.')
-  .transform((value) => Math.round(value * 1000) / 1000);
-
-export const chapterNameSchema = optionalText('Chapter name', 200);
-
-export const chapterPatchSchema = z.object(
-  { number: chapterNumberSchema.optional(), name: chapterNameSchema },
-  { error: 'Send the changes as a JSON object.' },
-) satisfies z.ZodType<ChapterPatch>;
 
 export const progressSchema = z.object(
   {
     pageIndex: z
       .number({ error: 'pageIndex must be a whole number, starting at 0.' })
       .int('pageIndex must be a whole number, starting at 0.')
-      .min(0, 'pageIndex cannot be negative.'),
+      .min(0, 'pageIndex cannot be negative.')
+      .max(100_000, 'pageIndex can be at most 100000.'),
+    pageCount: z
+      .number({ error: 'pageCount must be a whole number, 1 or more.' })
+      .int('pageCount must be a whole number, 1 or more.')
+      .min(1, 'pageCount must be a whole number, 1 or more.')
+      .max(100_000, 'pageCount can be at most 100000.')
+      .optional(),
     scrollRatio: z
       .number({ error: 'scrollRatio must be a number from 0 to 1.' })
       .min(0, 'scrollRatio must be a number from 0 to 1.')
@@ -134,6 +117,4 @@ export const progressSchema = z.object(
 ) satisfies z.ZodType<ProgressInput>;
 
 export type TitlePatchData = z.output<typeof titlePatchSchema>;
-export type TitleQueryData = z.output<typeof titleQuerySchema>;
-export type ChapterPatchData = z.output<typeof chapterPatchSchema>;
 export type ProgressData = z.output<typeof progressSchema>;

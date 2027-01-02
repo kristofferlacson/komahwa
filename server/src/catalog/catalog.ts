@@ -51,9 +51,8 @@ const TITLE_FRESH_FOR = 60 * MINUTE;
 const HOME_LIST_SIZE = 12;
 /** Asked for in one go. A few more than shown, because entries that do not belong are dropped. */
 const HOME_FETCH_SIZE = 18;
-const SEARCH_PAGE_SIZE = 36;
-/** A search by name goes through the mature titles too. Most of them are then left out, so it asks for more: as many as AniList gives at once. */
-const NAME_PAGE_SIZE = 50;
+/** As many as AniList gives at once. */
+const SEARCH_PAGE_SIZE = 50;
 const LIST_SUMMARY_LENGTH = 340;
 const MAX_TAGS = 14;
 const MAX_SIMILAR = 12;
@@ -306,11 +305,10 @@ export async function searchCatalog(search: CatalogSearch): Promise<CatalogListR
   // Looking for a name: best match first. Just browsing: best rated first. Unless the reader asked for an order.
   const sort = search.sort ? SORT_TO_SOURCE[search.sort] : text ? ['SEARCH_MATCH'] : SORT_TO_SOURCE.rating;
   const reach = text ? 'explicit' : search.mature;
-  const size = text ? NAME_PAGE_SIZE : SEARCH_PAGE_SIZE;
 
   const variables = {
     page: search.page,
-    size,
+    size: SEARCH_PAGE_SIZE,
     search: text,
     country: search.format ? COUNTRY_BY_FORMAT[search.format] : undefined,
     genres: search.genres?.length ? search.genres : undefined,
@@ -325,7 +323,7 @@ export async function searchCatalog(search: CatalogSearch): Promise<CatalogListR
   const answer = await ask<SearchAnswer>(query, variables, SEARCH_FRESH_FOR);
   // AniList filters on an index that can trail the score it reports by a point, so the floor is applied again here.
   const listed = async (media: SearchAnswer['Page']) =>
-    (await toList(media?.media, size, reach, text)).filter((title) => !search.minScore || (title.score ?? 0) >= search.minScore).map((title) => heldBack(title, search.mature));
+    (await toList(media?.media, SEARCH_PAGE_SIZE, reach, text)).filter((title) => !search.minScore || (title.score ?? 0) >= search.minScore).map((title) => heldBack(title, search.mature));
   const titles = await listed(answer.Page);
 
   // AniList knows few of the names a title goes by elsewhere. When a name finds little there, MangaBaka is asked which titles go by it.

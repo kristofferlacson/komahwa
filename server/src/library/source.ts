@@ -1,56 +1,54 @@
 import { prisma } from '../db.ts';
 import { mostUsedSource, sourceListing } from '../source/index.ts';
+import { inTime, type SourceChapter } from '../source/shared.ts';
+
+/** As long as a list takes that is kept here already. */
+const AT_HAND_MS = 250;
 
 /**
- * Brings a library title's chapters in line with the chapter sources. Chapters are rows here so
- * that reading progress, "continue reading", and the chapter counts work the same for every
- * title. The pages themselves stay at the source.
- *
- * Chapters the sources have and the title does not are added. A chapter already here keeps the
- * source it came from, so the reader's place in it stays put; new ones come from the source most
- * of the title is already read from. Only the reader's own choice of source (`pick`) moves the
- * chapters that are already here, and their progress and bookmarks move with them.
- *
- * Returns true when anything changed. Sources that cannot be reached change nothing: the library
- * keeps working with what it already has.
+ * Chapters are rows, one per series and number, so that places and counts work the same for every
+ * title. The pages themselves stay at the source. Two readers can get here at once with the same
+ * chapters; the second one's are there already.
  */
-export async function syncSourceChapters(
-  title: { id: string; catalogId: number | null; chapters: { id: string; number: number; sourceId: string | null }[] },
-  pick?: string | null,
-): Promise<boolean> {
-  if (title.catalogId === null) return false;
-  let listing;
-  try {
-    // A mature title in a library was put there by its reader, so it keeps up whatever they have set since.
-    listing = await sourceListing(title.catalogId, 'explicit', pick ?? mostUsedSource(title.chapters.map((chapter) => chapter.sourceId)));
-  } catch {
-    return false;
-  }
-  const have = new Map(title.chapters.map((chapter) => [chapter.number, chapter]));
-  const missing = listing.chapters.filter((chapter) => !have.has(chapter.number));
-  // The chosen source may be out of reach right now. Then the list is built on another one, and nothing is moved onto that.
-  const moving = pick && listing.key === pick ? listing.chapters : [];
-  // A chapter whose pages are stored here (no source id) is never moved.
-  const moved = moving.flatMap((chapter) => {
-    const row = have.get(chapter.number);
-    return row && row.sourceId !== null && row.sourceId !== chapter.id ? [{ row, chapter }] : [];
+export const addChapters = (titleId: string, chapters: SourceChapter[]) =>
+  prisma.chapter.createMany({
+    data: chapters.map(({ id, number, name, pageCount }) => ({ titleId, number, name, pageCount, sourceId: id })),
+    skipDuplicates: true,
   });
-  if (missing.length === 0 && moved.length === 0) return false;
 
-  await prisma.$transaction([
-    prisma.chapter.createMany({
-      data: missing.map((chapter) => ({
-        titleId: title.id,
-        number: chapter.number,
-        name: chapter.name,
-        pageCount: chapter.pageCount,
-        sourceId: chapter.id,
-      })),
-      // Two requests for the same title can get here together; the second one's rows already exist.
-      skipDuplicates: true,
-    }),
-    // A source that does not say how long a chapter is leaves the old count, which is put right when the chapter is opened.
-    ...moved.map(({ row, chapter }) => prisma.chapter.update({ where: { id: row.id }, data: { sourceId: chapter.id, ...(chapter.pageCount > 0 && { pageCount: chapter.pageCount }) } })),
-  ]);
+/**
+ * The chapters the sources have of a series. A mature title in a library was put there by its reader, so
+ * it keeps up whatever they have set since. Sources that cannot be reached count as having none, and so
+ * does, unless `wait` is on, a list that has yet to be fetched.
+ */
+export async function listChapters(catalogId: number, source?: string | null, wait = false): Promise<SourceChapter[]> {
+  const listing = sourceListing(catalogId, 'explicit', source).catch(() => null);
+  return (await (wait ? listing : inTime(listing, AT_HAND_MS)))?.chapters ?? [];
+}
+
+/**
+ * Adds the chapters the sources have by now and the series does not, for everyone who reads it. They
+ * come from the source most of it is already read from. A chapter that is here keeps the source it
+ * was found at. Returns true when there were any.
+ *
+ * A title that has chapters to show does not wait for a list that has yet to be fetched: the next
+ * look at it finds the new ones.
+ */
+export async function addNewChapters(title: { id: string; catalogId: number | null; chapters: { number: number; sourceId: string | null }[] }): Promise<boolean> {
+  if (title.catalogId === null) return false;
+  const listed = await listChapters(title.catalogId, mostUsedSource(title.chapters.map((chapter) => chapter.sourceId)), title.chapters.length === 0);
+  const have = new Set(title.chapters.map((chapter) => chapter.number));
+  const missing = listed.filter((chapter) => !have.has(chapter.number));
+  if (missing.length === 0) return false;
+  await addChapters(title.id, missing);
   return true;
+}
+
+/** Where this reader gets a chapter's pages: at the source they chose for the title, when it has the chapter, or else where the chapter was found. */
+export async function readFrom(chapter: { number: number; sourceId: string; catalogId: number | null; source: string | null }): Promise<string> {
+  const { number, sourceId, catalogId, source } = chapter;
+  if (!source || catalogId === null || mostUsedSource([sourceId]) === source) return sourceId;
+  const listing = await sourceListing(catalogId, 'explicit', source).catch(() => null);
+  // The chosen source may be out of reach right now. Then the list is built on another one, and nobody is moved onto that.
+  return (listing?.key === source && listing.chapters.find((one) => one.number === number)?.id) || sourceId;
 }

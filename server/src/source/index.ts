@@ -1,12 +1,14 @@
 import { Readable } from 'node:stream';
 import type { Format, MatureLevel } from '../../../shared/contract.ts';
 import { getCatalogNames, type CatalogNames } from '../catalog/catalog.ts';
+import { pickOtherNames, seriesOf } from '../catalog/names.ts';
 import { ApiError } from '../errors.ts';
 import { isStale, kept } from '../lib/kept.ts';
 import * as asura from './asura.ts';
 import * as lagoon from './lagoon.ts';
 import * as manga18fx from './manga18fx.ts';
 import * as mangadex from './mangadex.ts';
+import * as mangatown from './mangatown.ts';
 import * as weebcentral from './weebcentral.ts';
 import { cached, forget, inTime, MINUTE, mostCommon, unreachable, USER_AGENT, type SourceChapter, type SourceListing, type SourcePage } from './shared.ts';
 
@@ -17,21 +19,21 @@ import { cached, forget, inTime, MINUTE, mostCommon, unreachable, USER_AGENT, ty
  * chapter's id says which source it lives at, so one title can hold chapters from all.
  *
  * Looked at and left out (2026-12-31): comix.li (its data service only answers its own site,
- * "Missing token" behind a scrambled script), MangaPill (its picture host turns away anyone not
- * coming from its own pages), Natomanga and Mangakakalot (a browser check), Comick (lists
+ * "Missing token" behind a scrambled script), MangaPill and MangaHere (their picture hosts turn away
+ * anyone not coming from their own pages), Natomanga and Mangakakalot (a browser check), Comick (lists
  * chapters but no longer holds their pages). For explicit manhwa (2027-01-01): manga18.club (turns
  * this program away, and its robots file closes its data service), manga18.me (its terms forbid
  * passing its pages on). Getting past any of those is not something this program does.
  */
 
-const SOURCES = [asura, lagoon, weebcentral, mangadex, manga18fx];
+const SOURCES = [asura, lagoon, weebcentral, mangadex, mangatown, manga18fx];
 type Source = (typeof SOURCES)[number];
 
 /** The names sources go by in requests. */
 export const SOURCE_KEYS: readonly string[] = SOURCES.map((source) => source.KEY);
 
 /** The order sources are asked in, which also settles which comes first when two have as many chapters. */
-const ORDER: Record<Format, Source[]> = { MANHWA: [asura, lagoon, weebcentral, mangadex], MANGA: [mangadex, weebcentral] };
+const ORDER: Record<Format, Source[]> = { MANHWA: [asura, lagoon, weebcentral, mangadex, mangatown], MANGA: [mangadex, weebcentral, mangatown] };
 /** Explicit manhwa is also looked for where little else is kept. */
 const EXPLICIT_MANHWA: Source[] = [...ORDER.MANHWA, manga18fx];
 const IMAGE_TIMEOUT_MS = 20_000;
@@ -39,6 +41,8 @@ const IMAGE_TIMEOUT_MS = 20_000;
 const PAGE_ROOM_BYTES = 32 * 1024 * 1024;
 /** A chapter list is not waited on for longer than this. A source that takes longer is left out this time, and its answer is kept for the next. */
 const LISTING_BUDGET_MS = 5_000;
+/** After this long, a list with half of a title's chapters is enough to begin with. */
+const FIRST_LOOK_MS = 1_000;
 /** How long a title's chapter list is good for. */
 const LISTING_FRESH_FOR = 15 * MINUTE;
 const REST_MS = MINUTE;
@@ -50,7 +54,7 @@ const sourceNames = new Intl.ListFormat('en', { type: 'conjunction' });
 export interface SourceOption {
   key: string;
   name: string;
-  /** How many of the title's chapters it has to read. Null when it did not answer. */
+  /** How many of the title's chapters it has to read, without counting parts and extras. Null when it did not answer. */
   chapterCount: number | null;
 }
 
@@ -69,14 +73,28 @@ interface SourceAnswer {
   listing: SourceListing | null;
 }
 
+const isHalf = (number: number) => number % 1 === 0.5;
+
+/** How many chapters a source has. Parts and extras do not add to it, or a source that cuts its chapters up would seem to have more. */
+const count = (listing: SourceListing | null) => (listing?.source ? new Set(listing.chapters.map(({ number }) => Math.floor(number))).size : 0);
+
 /**
  * One chapter list out of several sources' answers. The first answer is the one the title is read
  * from; a chapter it lacks is taken from the next answer that has it. Null when there are no answers.
  */
 export function mergeListings(listings: SourceListing[]): SourceListing | null {
   const taken = new Map<number, { chapter: SourceChapter; from: SourceListing }>();
+  // A chapter comes from one source, whole or in all its parts, so that nothing is listed twice.
+  const sourceOfChapter = new Map<number, SourceListing>();
   for (const from of listings) {
-    for (const chapter of from.chapters) if (from.source && !taken.has(chapter.number)) taken.set(chapter.number, { chapter, from });
+    // 12.1 and 12.2 are parts of chapter 12. A half (12.5) is an extra, on its own, unless most chapters have one: then they are cut in two.
+    const extras = from.chapters.filter(({ number }) => isHalf(number)).length < count(from) / 2;
+    for (const chapter of from.source ? from.chapters : []) {
+      const one = isHalf(chapter.number) && extras ? chapter.number : Math.floor(chapter.number);
+      if (taken.has(chapter.number) || (sourceOfChapter.get(one) ?? from) !== from) continue;
+      sourceOfChapter.set(one, from);
+      taken.set(chapter.number, { chapter, from });
+    }
   }
   // With nothing to read anywhere, the answer of a source that at least lists the title is the one shown.
   if (taken.size === 0) return listings.find((listing) => listing.source) ?? listings[0] ?? null;
@@ -99,12 +117,12 @@ export function mergeListings(listings: SourceListing[]): SourceListing | null {
  * none of them answered.
  */
 export function chooseListing(answers: SourceAnswer[], pick?: string | null): TitleListing | null {
-  const count = (listing: SourceListing | null) => (listing?.source ? listing.chapters.length : 0);
   // The sort keeps the order they were asked in between sources with as many chapters.
   const ranked = [...answers].sort((first, second) => count(second.listing) - count(first.listing));
   const readable = ranked.filter(({ listing }) => count(listing) > 0);
   const base = readable.find(({ key }) => key === pick) ?? readable[0];
-  const merged = mergeListings((base ? [base, ...readable.filter((answer) => answer !== base)] : answers).flatMap(({ listing }) => listing ?? []));
+  const others = readable.filter((answer) => answer !== base && Boolean(answer.listing?.volumes) === Boolean(base?.listing?.volumes));
+  const merged = mergeListings((base ? [base, ...others] : answers).flatMap(({ listing }) => listing ?? []));
   if (!merged) return null;
   return {
     ...merged,
@@ -113,23 +131,55 @@ export function chooseListing(answers: SourceAnswer[], pick?: string | null): Ti
   };
 }
 
-/** Asks every source that may have a title, all at once. One that fails, is slow, or is resting is left out: the others still answer. Fails when none does. */
-async function askSources(catalogId: number, { format, names, explicit }: CatalogNames): Promise<SourceAnswer[]> {
+/**
+ * Asks every source that may have a title, all at once. One that fails, is slow, or is resting is
+ * left out: the others still answer. Fails when none does. `enough` is handed what is in as soon as
+ * one source has every chapter there is, or after a while half of them, for a reader who need not
+ * wait for the rest.
+ */
+async function askSources(catalogId: number, { format, names, explicit }: CatalogNames, enough: (answers: SourceAnswer[]) => void): Promise<SourceAnswer[]> {
   let failure: unknown = null;
+  const sources = explicit && format === 'MANHWA' ? EXPLICIT_MANHWA : ORDER[format];
+  const series = seriesOf(catalogId).catch(() => null);
+  const soFar = new Map<Source, SourceAnswer>();
+  const most = () => Math.max(0, ...[...soFar.values()].map(({ listing }) => count(listing)));
+  // How many chapters are out, or 0 while that is not known.
+  let total = 0;
+  const isWhole = () => total > 0 && most() >= total;
+  let wantsHalf = false;
+  const look = () => {
+    if (isWhole() || (wantsHalf && most() > 0 && most() >= total / 2)) enough(sources.flatMap((source) => soFar.get(source) ?? []));
+  };
+  setTimeout(() => {
+    wantsHalf = true;
+    look();
+  }, FIRST_LOOK_MS);
+  void series.then((known) => {
+    total = Number(known?.total_chapters) || 0;
+    look();
+  });
+  // The names translators gave it. A source is looked through for them when its own find nothing there, as long as chapters are missing.
+  const otherNames = async () => pickOtherNames(isWhole() ? null : await series, names);
   const answers = await Promise.all(
-    (explicit && format === 'MANHWA' ? EXPLICIT_MANHWA : ORDER[format]).map(async (source) => {
+    sources.map(async (source) => {
       if ((restingUntil.get(source) ?? 0) > Date.now()) {
         failure ??= unreachable();
         return { key: source.KEY, name: source.NAME, listing: null };
       }
-      const asked = source.listing(catalogId, names, explicit).catch((error: unknown) => {
+      const asked = source.listing(catalogId, names, otherNames, explicit).catch((error: unknown) => {
         if (error instanceof ApiError && error.code === 'CATALOG_UNAVAILABLE') restingUntil.set(source, Date.now() + REST_MS);
         failure ??= error;
         return null;
       });
       const listing = await inTime(asked, LISTING_BUDGET_MS);
-      if (!listing) failure ??= unreachable();
-      return { key: source.KEY, name: source.NAME, listing };
+      const answer = { key: source.KEY, name: source.NAME, listing };
+      if (!listing) {
+        failure ??= unreachable();
+        return answer;
+      }
+      soFar.set(source, answer);
+      look();
+      return answer;
     }),
   );
   if (answers.every(({ listing }) => !listing)) throw failure;
@@ -140,14 +190,19 @@ async function askSources(catalogId: number, { format, names, explicit }: Catalo
  * What can be read for a catalogue title, and from where. `mature` is how far past general titles
  * the reader chose to go, and `pick` the source they chose for this one, if any. A list that is
  * past its time is given back all the same, marked `refreshing`: a new one is being put together.
+ * So is, with `soon` on, a first list that is not all in yet.
  */
-export async function sourceListing(catalogId: number, mature: MatureLevel | undefined, pick?: string | null): Promise<TitleListing & { refreshing: boolean }> {
+export async function sourceListing(catalogId: number, mature: MatureLevel | undefined, pick?: string | null, soon = false): Promise<TitleListing & { refreshing: boolean }> {
   // First, whatever is kept: this is what turns away a reader who may not see the title.
   const about = await getCatalogNames(catalogId, mature);
   const key = `chapters:${catalogId}`;
   // A list that a source is missing from is only good until that source can be asked again.
   const freshFor = (answers: SourceAnswer[]) => (answers.every(({ listing }) => listing) ? LISTING_FRESH_FOR : REST_MS);
-  const chosen = chooseListing(await kept(key, freshFor, () => askSources(catalogId, about)), pick);
+  let enough: (answers: SourceAnswer[]) => void = () => {};
+  const first = new Promise<SourceAnswer[]>((resolve) => (enough = resolve));
+  const inFull = kept(key, freshFor, () => askSources(catalogId, about, enough));
+  // A reader who chose a source does wait for it.
+  const chosen = chooseListing(await (soon && !pick ? Promise.race([inFull, first]) : inFull), pick);
   if (!chosen) throw unreachable();
   return { ...chosen, refreshing: isStale(key) };
 }
@@ -179,7 +234,8 @@ export async function pageImage(sourceChapterId: string, index: number): Promise
   const ask = async () => {
     const page = (await chapterPages(sourceChapterId))[index];
     if (!page) throw new ApiError('NOT_FOUND', 'That page is not in the chapter.');
-    return fetch(page.url, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(IMAGE_TIMEOUT_MS) }).catch(() => null);
+    const url = typeof page.url === 'string' ? page.url : await page.url().catch(() => null);
+    return url ? fetch(url, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(IMAGE_TIMEOUT_MS) }).catch(() => null) : null;
   };
   let answer = await ask();
   if (!answer?.ok) {

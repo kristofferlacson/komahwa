@@ -50,17 +50,20 @@ const get = <T>(path: string) => getJson<T>(NAME, API + path);
 /**
  * The one series among `found` that is the title called `names`, or null. A series whose own
  * title is one of the names wins over one that only lists it as another name ("Solo Leveling"
- * over its sequel). Two candidates of equal standing are no match.
+ * over its sequel). Of several that list it, the one that goes by one of its `otherNames` is meant:
+ * a page there may list the names of another series. Two candidates of equal standing are no match.
  */
-export function matchSeries(names: string[], found: AsuraSeries[]): AsuraSeries | null {
-  const wanted = new Set(names.map(nameKey).filter((key) => key.length >= 3));
-  const carries = (candidates: (string | null | undefined)[]) => candidates.some((name) => typeof name === 'string' && wanted.has(nameKey(name)));
+export function matchSeries(names: string[], found: AsuraSeries[], otherNames: string[] = []): AsuraSeries | null {
+  const keysOf = (called: string[]) => new Set(called.map(nameKey).filter((key) => key.length >= 3));
+  const wanted = keysOf(names);
+  const carries = (candidates: (string | null | undefined)[], keys = wanted) => candidates.some((name) => typeof name === 'string' && keys.has(nameKey(name)));
   // Only titles from Korea are looked for here, so a series from anywhere else is a different one.
   const korean = found.filter((series) => series.type?.toLowerCase() === 'manhwa' && SLUG.test(series.slug));
   const byTitle = korean.filter((series) => carries([series.title]));
   if (byTitle.length > 0) return byTitle.length === 1 ? byTitle[0]! : null;
   const byOtherName = korean.filter((series) => carries(series.alt_titles ?? []));
-  return byOtherName.length === 1 ? byOtherName[0]! : null;
+  const meant = byOtherName.length > 1 ? byOtherName.filter((series) => carries([series.title], keysOf(otherNames))) : byOtherName;
+  return meant.length === 1 ? meant[0]! : null;
 }
 
 /** Asura's chapters as the ones that can be read here: open ones only, one per number, ascending. */
@@ -84,20 +87,27 @@ export function pickChapters(slug: string, uploads: AsuraChapter[], now = Date.n
 }
 
 /** The Asura series for a catalogue title, or null when Asura does not have it for sure. */
-function findSeries(catalogId: number, names: string[]): Promise<AsuraSeries | null> {
-  return cached(`asura:match:${catalogId}`, MATCH_FRESH_FOR, async () => {
+function findSeries(catalogId: number, names: string[], otherNames: () => Promise<string[]>): Promise<AsuraSeries | null> {
+  const search = async (called: string[], others?: string[]) => {
     // Asura's search reads Latin letters only: a name in Hangul brings back every series.
-    for (const answer of allAtOnce(new Set(names.filter((name) => /[a-z]/i.test(name))), (name) => get<{ data?: AsuraSeries[] | null }>(`/series?search=${encodeURIComponent(name)}`))) {
-      const match = matchSeries(names, (await answer).data ?? []);
+    for (const answer of allAtOnce(new Set(called.filter((name) => /[a-z]/i.test(name))), (name) => get<{ data?: AsuraSeries[] | null }>(`/series?search=${encodeURIComponent(name)}`))) {
+      const match = matchSeries(names, (await answer).data ?? [], others);
       if (match) return match;
     }
     return null;
+  };
+  // A series filed under another name lists the title's own ones, so it is matched just as strictly.
+  return cached(`asura:match:${catalogId}`, MATCH_FRESH_FOR, async () => {
+    const match = await search(names);
+    if (match) return match;
+    const others = await otherNames();
+    return search(others, others);
   });
 }
 
-/** What Asura Scans has for a catalogue title. `names` are every name the catalogue has for it. */
-export async function listing(catalogId: number, names: string[]): Promise<SourceListing> {
-  const series = await findSeries(catalogId, names);
+/** What Asura Scans has for a catalogue title. `names` are every name the catalogue has for it, `otherNames` the ones it goes by elsewhere. */
+export async function listing(catalogId: number, names: string[], otherNames: () => Promise<string[]>): Promise<SourceListing> {
+  const series = await findSeries(catalogId, names, otherNames);
   if (!series) return { source: null, chapters: [], externalCount: 0 };
   const chapters = await cached(`asura:chapters:${series.slug}`, CHAPTERS_FRESH_FOR, async () =>
     pickChapters(series.slug, (await get<{ data?: AsuraChapter[] | null }>(`/series/${series.slug}/chapters`)).data ?? []),

@@ -96,13 +96,15 @@ interface InspectorDrawerProps {
   /** Names the panel for screen readers. */
   title: string;
   children: ReactNode;
+  /** Where the keyboard goes once it is closed. Left out, it is back to where it was. */
+  finalFocus?: ComponentProps<typeof Drawer.Popup>['finalFocus'];
 }
 
 /**
  * The inspector when there is no room to keep it beside the work:
  * a swipe-down sheet on phones, a swipe-right side panel on tablets and small laptops.
  */
-export function InspectorDrawer({ open, onOpenChange, title, children }: InspectorDrawerProps) {
+export function InspectorDrawer({ open, onOpenChange, title, children, finalFocus }: InspectorDrawerProps) {
   const wide = useMediaQuery('(min-width: 48rem)');
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} swipeDirection={wide ? 'right' : 'down'}>
@@ -110,6 +112,7 @@ export function InspectorDrawer({ open, onOpenChange, title, children }: Inspect
         <Drawer.Backdrop className="scrim fixed inset-0 z-40 bg-black/70" />
         <Drawer.Viewport className="fixed inset-0 z-40 flex items-end justify-end md:items-stretch">
           <Drawer.Popup
+            finalFocus={finalFocus}
             className={cn(
               'inspector-popup relative flex w-full flex-col bg-layer shadow-panel outline-none',
               'max-h-[92dvh] rounded-t-sheet border-t border-line',

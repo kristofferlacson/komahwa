@@ -1,24 +1,18 @@
 import type {
   ApiErrorBody,
   ApiErrorCode,
-  BookmarkListResponse,
   CatalogAddInput,
   CatalogChaptersResponse,
   CatalogHomeResponse,
-  CatalogLinkResponse,
   CatalogListResponse,
   CatalogQuery,
   CatalogTitleResponse,
-  ChapterPatch,
   ChapterResponse,
-  ChapterSummary,
-  HomeResponse,
   MatureLevel,
   ProgressInput,
   SampleResponse,
   TitleListResponse,
   TitlePatch,
-  TitleQuery,
   TitleResponse,
 } from '@shared/contract.ts';
 
@@ -82,10 +76,8 @@ function queryString(query: object): string {
 }
 
 export const api = {
-  // `mature` is how far past general titles the reader chose to go, wherever one is taken.
-  home: (mature?: MatureLevel) => request<HomeResponse>(`/api/home${queryString({ mature })}`),
-
   // The public catalogue. These work without an account.
+  // `mature` is how far past general titles the reader chose to go, wherever one is taken.
   catalogHome: (mature?: MatureLevel) => request<CatalogHomeResponse>(`/api/catalog/home${queryString({ mature })}`),
   catalogTitles: (query: CatalogQuery = {}) => request<CatalogListResponse>(`/api/catalog/titles${queryString(query)}`),
   catalogTitle: (id: number, mature?: MatureLevel) => request<CatalogTitleResponse>(`/api/catalog/titles/${id}${queryString({ mature })}`),
@@ -95,27 +87,18 @@ export const api = {
   // One chapter read without an account. Both parts come straight from the page address; the server checks them.
   catalogChapter: (id: string, number: string, source?: string, mature?: MatureLevel) =>
     request<ChapterResponse>(`/api/catalog/titles/${encodeURIComponent(id)}/chapters/${encodeURIComponent(number)}${queryString({ source, mature })}`),
-  // The reader's own copy of a catalogue title.
-  catalogLink: (catalogId: number, source?: string) => request<CatalogLinkResponse>(`/api/titles/by-catalog/${catalogId}${queryString({ source })}`),
   addFromCatalog: (catalogId: number, source?: string) =>
     request<TitleResponse>('/api/titles/from-catalog', { method: 'POST', json: { catalogId, source } satisfies CatalogAddInput }),
 
-  titles: (query: TitleQuery = {}) => request<TitleListResponse>(`/api/titles${queryString(query)}`),
+  titles: () => request<TitleListResponse>('/api/titles'),
   title: (id: string) => request<TitleResponse>(`/api/titles/${id}`),
   patchTitle: (id: string, patch: TitlePatch) => request<TitleResponse>(`/api/titles/${id}`, { method: 'PATCH', json: patch }),
   deleteTitle: (id: string) => request<void>(`/api/titles/${id}`, { method: 'DELETE' }),
 
   chapter: (id: string) => request<ChapterResponse>(`/api/chapters/${id}`),
-  patchChapter: (id: string, patch: ChapterPatch) =>
-    request<{ chapter: ChapterSummary }>(`/api/chapters/${id}`, { method: 'PATCH', json: patch }),
   deleteChapter: (id: string) => request<void>(`/api/chapters/${id}`, { method: 'DELETE' }),
   saveProgress: (chapterId: string, input: ProgressInput, keepalive = false) =>
     request<{ ok: true }>(`/api/chapters/${chapterId}/progress`, { method: 'PUT', json: input, keepalive }),
-
-  bookmarks: () => request<BookmarkListResponse>('/api/bookmarks'),
-  // `pageIndex` counts from 0.
-  addBookmark: (chapterId: string, pageIndex: number) => request<void>(`/api/bookmarks/${chapterId}/${pageIndex}`, { method: 'PUT' }),
-  removeBookmark: (chapterId: string, pageIndex: number) => request<void>(`/api/bookmarks/${chapterId}/${pageIndex}`, { method: 'DELETE' }),
 
   loadSample: () => request<SampleResponse>('/api/sample', { method: 'POST' }),
   removeSample: () => request<SampleResponse>('/api/sample', { method: 'DELETE' }),

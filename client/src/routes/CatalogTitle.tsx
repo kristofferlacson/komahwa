@@ -1,21 +1,21 @@
 import { Fragment, useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { useQueryClient } from '@tanstack/react-query';
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, Check, ExternalLink, Play, Plus, Search } from 'lucide-react';
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, Check, ExternalLink, Play, Plus } from 'lucide-react';
 import { toast } from 'sonner';
-import type { CatalogChaptersResponse, CatalogTitleDetail, MatureLevel, TitleDetail } from '@shared/contract.ts';
+import type { CatalogChaptersResponse, CatalogTitleDetail, ChapterSummary, MatureLevel, SourceChapter, TitleDetail } from '@shared/contract.ts';
 import { Page, PageMessage } from '@/app/AppShell.tsx';
-import { ApiError, errorMessage } from '@/lib/api.ts';
+import { api, ApiError, errorMessage } from '@/lib/api.ts';
 import { useAccount } from '@/lib/auth.ts';
 import { catalogFacts, useAddToLibrary, useLibraryIndex } from '@/lib/catalog.ts';
 import { cn } from '@/lib/cn.ts';
 import { chapterNumber, lastRead, plural, SHELF_LABEL } from '@/lib/format.ts';
 import { useDocumentTitle } from '@/lib/hooks.ts';
-import { useAddFromCatalog, useCatalogChapters, useCatalogLink, useCatalogTitle, useReadyChapter, useSourcePick } from '@/lib/queries.ts';
+import { findChapters } from '@/lib/library.ts';
+import { useAddFromCatalog, useCatalogChapters, useCatalogTitle, usePatchTitle, useReadyChapter, useSourcePick, useTitle, useTitles } from '@/lib/queries.ts';
 import { usePrefs } from '@/lib/store.ts';
 import { Button, buttonClass } from '@/components/Button.tsx';
-import { Art, CatalogNote, FactLine, LibraryAction, Poster, PosterShelf, Rating, searchClass, ShelfArrows, useShelfScroll } from '@/components/Catalog.tsx';
+import { Art, CatalogNote, ChapterSearch, FactLine, LibraryAction, Poster, PosterShelf, Rating, ShelfArrows, useShelfScroll } from '@/components/Catalog.tsx';
 import { Cover, MatureMark } from '@/components/Cover.tsx';
 import { SelectControl } from '@/components/Field.tsx';
 import { askAge } from '@/components/MatureDialog.tsx';
@@ -31,11 +31,9 @@ const textLink = 'font-semibold text-ink underline decoration-ink-off decoration
 export function CatalogTitlePage() {
   const params = useParams();
   const id = /^\d{1,10}$/.test(params.catalogId ?? '') ? Number(params.catalogId) : null;
-  const { signedIn } = useAccount();
   const catalog = useCatalogTitle(id);
-  const link = useCatalogLink(id, signedIn);
   // Asked for along with the title and not after it: each takes about as long as the other.
-  useCatalogChapters(id ?? 0, id !== null);
+  useCatalogChapters(id ?? 0, useSourcePick(id ?? 0), id !== null);
   useDocumentTitle(catalog.data?.title.name ?? 'Title');
   // A mature title the reader has not said yes to: the question is asked over the page while it waits.
   const asking = catalog.error instanceof ApiError && catalog.error.code === 'MATURE_HIDDEN' ? (catalog.error.fields.mature as MatureLevel) : null;
@@ -74,47 +72,46 @@ export function CatalogTitlePage() {
   }
 
   // Keyed by id, so going from one title to a similar one starts the page fresh at the top.
-  return (
-    <TitleView
-      key={catalog.data.title.id}
-      title={catalog.data.title}
-      partial={catalog.isPlaceholderData}
-      entry={signedIn ? (link.data?.title ?? null) : null}
-      settled={!signedIn || !link.isPending}
-    />
-  );
+  return <TitleView key={catalog.data.title.id} title={catalog.data.title} partial={catalog.isPlaceholderData} />;
 }
 
 interface TitleViewProps {
   title: CatalogTitleDetail;
   /** The title is only what the list it was opened from said of it. The rest is on its way. */
   partial: boolean;
-  /** The reader's own copy of the title. */
-  entry: TitleDetail | null;
-  /** False while it is not known yet whether there is such a copy. */
-  settled: boolean;
 }
 
-function TitleView({ title, partial, entry, settled }: TitleViewProps) {
-  const { add, addingId } = useAddToLibrary();
+function TitleView({ title, partial }: TitleViewProps) {
+  const { signedIn, pending } = useAccount();
+  const add = useAddToLibrary();
   const library = useLibraryIndex();
   const similar = useShelfScroll();
-  // A title in the library is listed from the source its chapters are already read from, unless the reader chose another.
-  const source = useCatalogChapters(title.id, true, entry?.source);
+  // What the library's list has of the title is there at once, and is all the top of the page needs. Its chapters follow.
+  const copy = library.get(title.id);
+  const own = useTitle(copy?.id || null);
+  const entry = copy?.id ? own.data?.title : undefined;
+  // False while it is not known yet whether the reader has the title.
+  const titles = useTitles();
+  const settled = signedIn ? !titles.isPending : !pending;
+  // A title in the library keeps the source it is read from with the reader's account. Any other keeps the choice in this browser.
+  const chosen = useSourcePick(title.id);
+  const pick = entry?.source ?? chosen;
+  const patch = usePatchTitle(copy?.id ?? '');
+  const choose = (key: string) =>
+    copy?.id ? patch.mutate({ source: key }, { onError: (error) => toast.error(errorMessage(error)) }) : usePrefs.getState().setSource(title.id, key);
+  const source = useCatalogChapters(title.id, pick);
   const { open, opening } = useOpenChapter(title, entry);
   const first = source.data?.chapters[0];
-  // Until the reader's own copy is there, the library's list says what the top of the page needs of it.
-  const copy = entry ?? (settled ? null : (library.get(title.id) ?? null));
   // The chapter behind the main button is fetched ahead, so that the press is answered at once.
-  const own = copy?.position?.chapterId ?? entry?.chapters[0]?.id;
-  useReadyChapter(own ?? (settled && first ? String(first.number) : null), own ? undefined : String(title.id));
-  // When the sources turn out to have more chapters than the reader's own copy, reading the copy again adds them to it.
-  const client = useQueryClient();
+  const next = copy?.nextChapterId;
+  useReadyChapter(next ?? (settled && first ? String(first.number) : null), next ? undefined : String(title.id));
+  // When the sources turn out to have more chapters than the library, opening the title again adds them to it.
   const listed = source.data?.chapters.length ?? 0;
   const have = entry?.chapterCount;
+  const { refetch } = own;
   useEffect(() => {
-    if (have !== undefined && listed > have) void client.invalidateQueries({ queryKey: ['catalog-link', title.id] });
-  }, [client, title.id, have, listed]);
+    if (have !== undefined && listed > have) void refetch();
+  }, [refetch, have, listed]);
   const creator = title.author ?? title.artist;
   const about: { term: string; value: string; half?: boolean }[] = [
     ...(title.author && title.artist && title.author !== title.artist
@@ -183,33 +180,37 @@ function TitleView({ title, partial, entry, settled }: TitleViewProps) {
               )}
               {/* Full width under the thumb on a phone, side by side from 640px. */}
               <div className="flex flex-col gap-3 sm:flex-row">
-                {copy ? (
-                  <>
-                    <LibraryAction title={title} entry={copy} adding={false} onAdd={add} />
-                    {(copy.position || copy.chapterCount > 0) && (
-                      <Link to={`/library?title=${copy.id}`} className={buttonClass({ size: 'lg' })}>
-                        Open in library
-                      </Link>
-                    )}
-                  </>
+                {copy?.id ? (
+                  <LibraryAction title={title} entry={copy} onAdd={add} />
                 ) : (
-                  <>
-                    {/* Always here, so the row does not rearrange when the chapter list arrives. */}
-                    <Button
-                      variant="primary"
-                      size="lg"
-                      loading={source.isPending || (first !== undefined && opening === first.number)}
-                      disabled={!first}
-                      onClick={() => first && open(first.number)}
-                    >
-                      <Play aria-hidden="true" className="size-4 fill-current" />
-                      Start reading
-                    </Button>
-                    <Button size="lg" loading={addingId === title.id} onClick={(event) => add(title, event.currentTarget)}>
-                      <Plus aria-hidden="true" className="size-4.5" />
-                      Add to Library
-                    </Button>
-                  </>
+                  // Always here, so the row does not rearrange when the chapter list arrives.
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    loading={!settled || source.isPending || (first !== undefined && opening === first.number)}
+                    disabled={!first}
+                    onClick={() => first && void open(first.number)}
+                  >
+                    <Play aria-hidden="true" className="size-4 fill-current" />
+                    Start reading
+                  </Button>
+                )}
+                {!copy ? (
+                  <Button size="lg" onClick={(event) => add(title, event.currentTarget)}>
+                    <Plus aria-hidden="true" className="size-4.5" />
+                    Add to Library
+                  </Button>
+                ) : !copy.id ? (
+                  // It is on its way in, and looks the part already. There is nothing to open until it is there.
+                  <Button size="lg" disabled aria-busy>
+                    Open in library
+                  </Button>
+                ) : (
+                  copy.nextChapterId && (
+                    <Link to={`/library?title=${copy.id}`} className={buttonClass({ size: 'lg' })}>
+                      Open in library
+                    </Link>
+                  )
                 )}
               </div>
               {/* Said beside the button, so a greyed-out "Start reading" explains itself. */}
@@ -240,7 +241,7 @@ function TitleView({ title, partial, entry, settled }: TitleViewProps) {
 
       <Page className="flex flex-col gap-12 lg:gap-14">
         <div className="grid gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1fr)_19rem]">
-          <Chapters catalogId={title.id} entry={entry} source={source} open={open} opening={opening} />
+          <Chapters entry={entry} source={source} pick={pick} onPick={choose} open={(number) => void open(number)} opening={opening} />
 
           {/* The chapter list's partner: the same panel, a row per fact. It stays in view beside a long list. */}
           <aside aria-labelledby="about-heading" className="min-w-0 self-start overflow-hidden rounded-panel border border-line-soft bg-layer lg:sticky lg:top-24">
@@ -281,7 +282,7 @@ function TitleView({ title, partial, entry, settled }: TitleViewProps) {
             <PosterShelf shelf={similar} label="More like this">
               {title.similar.map((other) => (
                 <li key={other.id}>
-                  <Poster title={other} inLibrary={library.has(other.id)} adding={addingId === other.id} onAdd={add} />
+                  <Poster title={other} inLibrary={library.has(other.id)} onAdd={add} />
                 </li>
               ))}
             </PosterShelf>
@@ -336,32 +337,32 @@ function nothingToRead(data: CatalogChaptersResponse): string {
  * nothing is saved. With one, a title that is not in the library yet is added first, because the
  * library is where the reader's place in it is kept.
  */
-function useOpenChapter(title: CatalogTitleDetail, entry: TitleDetail | null) {
+function useOpenChapter(title: CatalogTitleDetail, entry: TitleDetail | undefined) {
   const { signedIn } = useAccount();
   const navigate = useNavigate();
   const adder = useAddFromCatalog();
   const [opening, setOpening] = useState<number | null>(null);
 
-  const open = (number: number) => {
+  const open = async (number: number) => {
     if (!signedIn) {
       void navigate(`/title/${title.id}/read/${number}`);
       return;
     }
-    const go = (detail: TitleDetail) => {
-      const chapter = detail.chapters.find((candidate) => candidate.number === number);
+    const chapterOf = (detail: TitleDetail) => detail.chapters.find((candidate) => candidate.number === number);
+    setOpening(number);
+    try {
+      let chapter = entry && chapterOf(entry);
+      if (!chapter) {
+        const { title: added } = await adder.mutateAsync(title);
+        // A title can be added before its chapters are looked up. Asking for it once more waits for them.
+        chapter = chapterOf(added) ?? chapterOf((await api.title(added.id)).title);
+      }
       if (chapter) void navigate(`/read/${chapter.id}`);
       else toast.error('That chapter could not be opened. Try again in a moment.');
-    };
-    if (entry) {
-      go(entry);
-      return;
+    } catch (error) {
+      toast.error(errorMessage(error));
     }
-    setOpening(number);
-    adder.mutate(title.id, {
-      onSuccess: (data) => go(data.title),
-      onError: (error) => toast.error(errorMessage(error)),
-      onSettled: () => setOpening(null),
-    });
+    setOpening(null);
   };
 
   return { open, opening };
@@ -371,9 +372,12 @@ function useOpenChapter(title: CatalogTitleDetail, entry: TitleDetail | null) {
 const CHAPTERS_SHOWN = 30;
 
 interface ChaptersProps {
-  catalogId: number;
-  entry: TitleDetail | null;
+  /** The title in the reader's library, when it is there. */
+  entry: TitleDetail | undefined;
   source: ReturnType<typeof useCatalogChapters>;
+  /** The chapter source that was chosen for the title, by its key. */
+  pick: string | undefined;
+  onPick: (key: string) => void;
   open: (number: number) => void;
   opening: number | null;
 }
@@ -383,9 +387,7 @@ interface ChaptersProps {
  * list is long, then a row each. The foot says which source they are read from, and changes it. The reader's own rows carry their progress; until the title is in
  * their library, the source's list stands in and opening a chapter adds the title.
  */
-function Chapters({ catalogId, entry, source, open, opening }: ChaptersProps) {
-  const pick = useSourcePick(catalogId);
-  const setSource = usePrefs((state) => state.setSource);
+function Chapters({ entry, source, pick, onPick, open, opening }: ChaptersProps) {
   const options = source.data?.sources ?? [];
   const current = options.find((option) => option.key === source.data?.sourceKey);
   // The choice shows in the control at once; the list follows when it has loaded. A choice with no chapters of the title is not shown.
@@ -394,14 +396,13 @@ function Chapters({ catalogId, entry, source, open, opening }: ChaptersProps) {
   const [newestFirst, setNewestFirst] = useState(true);
   const [wanted, setWanted] = useState('');
   const mine = entry?.chapters ?? [];
-  const listed = mine.length > 0 ? mine : (source.data?.chapters ?? []);
+  const listed: (ChapterSummary | SourceChapter)[] = mine.length > 0 ? mine : (source.data?.chapters ?? []);
   // The reader's own rows do not carry what only the source knows (the date, the group), so that is looked up by chapter number.
   const atSource = new Map(source.data?.chapters.map((chapter) => [chapter.number, chapter]));
-  const query = wanted.trim().toLowerCase();
-  const found = query === '' ? listed : listed.filter((chapter) => chapterNumber(chapter.number).startsWith(query) || chapter.name?.toLowerCase().includes(query));
+  const found = findChapters(listed, wanted);
   const rows = newestFirst ? found.toReversed() : found;
   // A search looks through every chapter, so its answers are never cut short.
-  const shown = all || query !== '' ? rows : rows.slice(0, CHAPTERS_SHOWN);
+  const shown = all || wanted.trim() ? rows : rows.slice(0, CHAPTERS_SHOWN);
   const SortIcon = newestFirst ? ArrowDownWideNarrow : ArrowUpNarrowWide;
   const rowClass = 'pressable grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3.5 text-left hover:bg-raised sm:px-5';
   const inset = 'border-t border-line-soft p-4 sm:p-5';
@@ -451,13 +452,7 @@ function Chapters({ catalogId, entry, source, open, opening }: ChaptersProps) {
             </Button>
           )}
         </div>
-        {listed.length > CHAPTERS_SHOWN && (
-          <label className="relative block">
-            <span className="sr-only">Search chapters by number or name</span>
-            <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-ink-2" />
-            <input type="search" value={wanted} onChange={(event) => setWanted(event.target.value)} enterKeyHint="search" placeholder="Search chapters" className={searchClass} />
-          </label>
-        )}
+        {listed.length > CHAPTERS_SHOWN && <ChapterSearch value={wanted} onChange={setWanted} />}
       </div>
 
       {listed.length === 0 ? (
@@ -515,7 +510,7 @@ function Chapters({ catalogId, entry, source, open, opening }: ChaptersProps) {
               <label className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-3">
                 Chapters are read from
                 <span className="min-w-0 flex-1 basis-60 sm:max-w-80">
-                  <SelectControl value={reading} onChange={(event) => setSource(catalogId, event.target.value)}>
+                  <SelectControl value={reading} onChange={(event) => onPick(event.target.value)}>
                     {/* Every source that was asked is named, the one with the most chapters first, so it is plain why one cannot be chosen. */}
                     {options.map((option) => (
                       <option key={option.key} value={option.key} disabled={!option.chapterCount}>

@@ -1,6 +1,6 @@
 import { createBrowserRouter, Link, Navigate, Outlet, useLocation } from 'react-router';
 import { isLeaving, useAccount } from '@/lib/auth.ts';
-import { useDocumentTitle } from '@/lib/hooks.ts';
+import { useDocumentTitle, usePlaceOnPage } from '@/lib/hooks.ts';
 import { buttonClass } from '@/components/Button.tsx';
 import { Skeleton, Wordmark } from '@/components/States.tsx';
 import { AppShell, Page, PageMessage } from './AppShell.tsx';
@@ -33,6 +33,7 @@ function RequireAuth() {
 
 /** Sign in and sign up are pointless with a session, so they go back to where the reader was. */
 function GuestOnly() {
+  usePlaceOnPage();
   const { session, isPending } = useSessionBoundary();
   const location = useLocation();
   if (isPending) return <Booting />;
@@ -44,12 +45,12 @@ function GuestOnly() {
 }
 
 /**
- * The personal screens (library, import). A visitor is not sent away: the screen says what it is
+ * The personal screens. A visitor is not sent away: the screen says what it is
  * for and offers the way in, with the rest of Komahwa still one tap away in the navigation.
  */
 function AccountGate() {
   const { signedIn, pending } = useAccount();
-  if (pending) {
+  if (pending && !signedIn) {
     return (
       <Page>
         <div aria-busy="true" aria-label="Loading" className="flex flex-col gap-5">
@@ -80,7 +81,7 @@ function AccountPrompt() {
         </>
       }
     >
-      <p>A library keeps the titles you follow, your place in every chapter and the pages you bookmark.</p>
+      <p>A library keeps the series you follow and your place in every chapter.</p>
       <p>
         An account is free. Browsing stays open without one:{' '}
         <Link to="/browse" className="font-semibold text-ink underline decoration-ink-off decoration-2 underline-offset-4 transition-colors duration-150 hover:decoration-ink">
@@ -94,14 +95,13 @@ function AccountPrompt() {
 
 // Home and sign-in ship in the first download. The rest load when first visited;
 // the screen you are on stays up until the next one is ready.
-const bookmarks = () => import('@/routes/Bookmarks.tsx');
 const browse = () => import('@/routes/Browse.tsx');
 const catalogTitle = () => import('@/routes/CatalogTitle.tsx');
 const library = () => import('@/routes/Library.tsx');
 const titleForm = () => import('@/routes/TitleForm.tsx');
 const reader = () => import('@/routes/Read.tsx');
 // Once the first screen is up the others follow in the background, so going to one does not wait for its code.
-window.setTimeout(() => void Promise.allSettled([catalogTitle(), reader(), browse(), library(), bookmarks()]), 2_000);
+window.setTimeout(() => void Promise.allSettled([catalogTitle(), reader(), browse(), library()]), 2_000);
 
 export const router = createBrowserRouter([
   {
@@ -137,11 +137,11 @@ export const router = createBrowserRouter([
         Component: AccountGate,
         children: [
           { path: 'library', lazy: async () => ({ Component: (await library()).Library }) },
-          { path: 'bookmarks', lazy: async () => ({ Component: (await bookmarks()).Bookmarks }) },
           { path: 'library/:titleId/edit', lazy: async () => ({ Component: (await titleForm()).TitleEdit }) },
-          { path: 'titles/:titleId/read', lazy: async () => ({ Component: (await reader()).ReadTitle }) },
         ],
       },
+      // Bookmarks had a page of their own until 2027. The library is what took its place.
+      { path: 'bookmarks', element: <Navigate to="/library" replace /> },
       { path: '*', Component: NotFound },
     ],
   },

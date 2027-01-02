@@ -1,55 +1,76 @@
 import { useMemo } from 'react';
-import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import type { CatalogTitle, TitleSummary } from '@shared/contract.ts';
 import { useAccountPrompt } from '@/components/AccountPrompt.tsx';
 import { errorMessage } from './api.ts';
 import { useAccount } from './auth.ts';
 import { compactCount, FORMAT_LABEL, MATURITY_LABEL, PUBLICATION_LABEL } from './format.ts';
-import { useAddFromCatalog, useTitles } from './queries.ts';
+import { useAddFromCatalog, useAdds, useTitles } from './queries.ts';
+import { openLibraryDrawer, useLibraryDrawer } from './store.ts';
 
-/** The reader's library titles that came from the catalogue, by catalogue id. Empty for visitors. */
+/** A title that is on its way into the library, as it will stand there. Until the server has answered, its `id` is empty. */
+const arriving = (title: CatalogTitle): TitleSummary => ({
+  ...title,
+  id: '',
+  catalogId: title.id,
+  tags: [],
+  isSample: false,
+  shelf: 'PLAN_TO_READ',
+  favorite: false,
+  rating: null,
+  chapterCount: 0,
+  chaptersRead: 0,
+  secondsRead: 0,
+  position: null,
+  nextChapterId: null,
+  createdAt: new Date().toISOString(),
+});
+
+/** The reader's library titles that came from the catalogue, by catalogue id, those being added right now included. Empty for visitors. */
 export function useLibraryIndex(): Map<number, TitleSummary> {
   const { signedIn } = useAccount();
-  const library = useTitles({}, signedIn);
+  const library = useTitles();
+  const adds = useAdds();
   return useMemo(() => {
     const index = new Map<number, TitleSummary>();
     if (!signedIn) return index;
+    for (const { title, status } of adds) if (status === 'pending') index.set(title.id, arriving(title));
     for (const title of library.data?.titles ?? []) {
       if (title.catalogId !== null) index.set(title.catalogId, title);
     }
     return index;
-  }, [library.data, signedIn]);
+  }, [library.data, adds, signedIn]);
 }
 
 /** What an Add button hands over: the title, and the button itself so a prompt can open beside it. */
-export type AddToLibrary = (title: Pick<CatalogTitle, 'id' | 'name'>, pressed: Element) => void;
+export type AddToLibrary = (title: CatalogTitle, pressed: Element) => void;
 
 /**
- * "Add to Library" for any catalogue title. A visitor is told why it needs an account, right where
- * they pressed, and offered both ways in; they are never moved off the page they are browsing.
+ * "Add to Library" for any catalogue title. It counts as added from the press on: the library drawer
+ * opens to confirm it, and saving goes on behind that. A visitor is told why it needs an account,
+ * right where they pressed, and offered both ways in; they are never moved off the page they are browsing.
  */
-export function useAddToLibrary() {
+export function useAddToLibrary(): AddToLibrary {
   const { signedIn } = useAccount();
-  const navigate = useNavigate();
   const askForAccount = useAccountPrompt((state) => state.ask);
-  const mutation = useAddFromCatalog();
+  const { mutate } = useAddFromCatalog((error, title) => {
+    // While the drawer is open on the title, it says so itself.
+    const { open, added } = useLibraryDrawer.getState();
+    if (open && added?.id === title.id) return;
+    toast.error(`${title.name} was not added. ${errorMessage(error)}`, { action: { label: 'Try again', onClick: () => mutate(title) } });
+  });
 
-  const add: AddToLibrary = (title, pressed) => {
+  return (title, pressed) => {
     if (!signedIn) {
       askForAccount(pressed);
       return;
     }
-    mutation.mutate(title.id, {
-      onSuccess: (data) =>
-        toast.success(`${title.name} is in your library.`, {
-          action: { label: 'Open', onClick: () => navigate(`/library?title=${data.title.id}`) },
-        }),
-      onError: (error) => toast.error(errorMessage(error)),
-    });
+    // Asked for now: the button is gone once it has answered.
+    const place = pressed.parentElement;
+    mutate(title);
+    // The button answers in a frame of its own, and the drawer opens after that one is drawn. Opening it is far more work, which on a slow phone the answer would have to wait for.
+    window.setTimeout(() => requestAnimationFrame(() => window.setTimeout(openLibraryDrawer, 0, title, place)));
   };
-
-  return { add, addingId: mutation.isPending ? (mutation.variables ?? null) : null };
 }
 
 type Fact = 'mature' | 'format' | 'year' | 'status' | 'readers';

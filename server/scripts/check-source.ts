@@ -1,9 +1,9 @@
 /**
  * Self-check for how the chapter sources' answers become readable chapters, how a title is
- * matched to a series at Asura Scans, Lagoon Scans, Weeb Central and manga18fx, how the source a
- * title is read from is settled, and how the sources' lists become one. It also covers which mature
+ * matched to a series at Asura Scans, Lagoon Scans, Weeb Central, MangaTown and manga18fx, how the
+ * source a title is read from is settled, and how the sources' lists become one. It also covers which mature
  * titles may be shown and to whom, how artwork is made smaller, how answers are kept, also across a
- * restart, and how the database is reached. Run with: npx tsx scripts/check-source.ts
+ * restart, and how the database is reached and locked. Run with: npx tsx scripts/check-source.ts
  * It uses fixed data, so it needs no network.
  */
 import assert from 'node:assert/strict';
@@ -26,9 +26,10 @@ import { isStale, kept, tidyKept } from '../src/lib/kept.ts';
 import { passOn } from '../src/lib/send.ts';
 import { maturityIn } from '../src/library/genres.ts';
 import * as asura from '../src/source/asura.ts';
-import { chooseListing, isSourceChapterId, mergeListings, mostUsedSource, pageImage } from '../src/source/index.ts';
+import { chooseListing, isSourceChapterId, mergeListings, mostUsedSource, pageImage, sourceListing } from '../src/source/index.ts';
 import * as lagoon from '../src/source/lagoon.ts';
 import * as manga18fx from '../src/source/manga18fx.ts';
+import * as mangatown from '../src/source/mangatown.ts';
 import { allAtOnce, type SourceChapter, type SourceListing } from '../src/source/shared.ts';
 import { pickChapters, type Feed } from '../src/source/mangadex.ts';
 import * as weebcentral from '../src/source/weebcentral.ts';
@@ -81,6 +82,10 @@ assert.equal(match(['Solo Leveling Side Story'], [sequel, solo]), null, 'a name 
 assert.equal(match(['Solo'], [solo]), null, 'part of a name is no match');
 assert.equal(match(['The Hero Returns'], [series(1, 'a', 'The Hero Returns'), series(2, 'b', 'The Hero Returns')]), null, 'two series with the name are no match');
 assert.equal(match(['Only I Level Up'], [solo, series(3, 'c', 'Leveling Alone', ['Only I Level Up'])]), null, 'two series listing the name are no match');
+const mixedUp = [series(7, 'sss-gacha', 'SSS-Class Gacha Hunter', ['SSS-Class Revival Hunter']), series(8, 'sss-suicide', 'SSS-Class Suicide Hunter', ['SSS-Class Revival Hunter'])];
+assert.equal(asura.matchSeries(['SSS-Class Revival Hunter'], mixedUp, ['SSS-Class Suicide Hunter'])?.slug, 'sss-suicide', 'unless one of them goes by a name its translators gave it');
+assert.equal(asura.matchSeries(['SSS-Class Revival Hunter'], mixedUp, ['Another Name']), null);
+assert.equal(asura.matchSeries(['Something Else'], mixedUp, ['SSS-Class Suicide Hunter']), null, 'and such a name alone is no match');
 assert.equal(match(['Solo Leveling'], [series(4, 'solo-leveling', 'Solo Leveling', [], 'manhua')]), null, 'a series from another country is a different one');
 assert.equal(match(['Solo Leveling'], [series(5, '../admin', 'Solo Leveling')]), null, 'an odd series address is never used');
 assert.equal(match(['Go'], [series(6, 'go', 'Go')]), null, 'a name too short to be sure of is no match');
@@ -146,6 +151,10 @@ assert.deepEqual(mergeListings([from('first', [1]), from('second', [2])])?.chapt
 assert.equal(mergeListings([from('first', [1, 2]), from(null, [])])?.source?.name, 'first');
 assert.equal(mergeListings([from(null, []), from('lists it', [])])?.source?.name, 'lists it', 'with nothing to read, the source that lists the title answers');
 assert.equal(mergeListings([from(null, [])])?.source, null);
+const numbers = (...listings: Parameters<typeof mergeListings>[0]) => mergeListings(listings)?.chapters.map((chapter) => chapter.number);
+assert.deepEqual(numbers(from('whole', [1, 2, 3]), from('in parts', [1.1, 1.2, 2, 2.5, 4.1, 4.2])), [1, 2, 2.5, 3, 4.1, 4.2], 'a chapter that is there is not listed again in parts, and an extra is no part');
+assert.deepEqual(numbers(from('in parts', [1.1, 1.2, 2.5, 3.1, 4]), from('whole', [1, 2, 3])), [1.1, 1.2, 2, 2.5, 3.1, 4], 'nor the other way around');
+assert.deepEqual(numbers(from('whole', [1, 2, 3]), from('in halves', [1, 1.5, 2, 2.5, 3, 4, 4.5])), [1, 2, 3, 4, 4.5], 'halves of most chapters are parts, not extras');
 assert.equal(mergeListings([]), null);
 
 /* -------------------------------------------- which source a title is on */
@@ -176,10 +185,14 @@ assert.equal(chosen?.source?.name, 'first and second');
 assert.deepEqual(chosen?.options, auto?.options, 'the choice does not change what is offered');
 for (const pick of ['d', 'e', 'f', 'nowhere', null]) assert.equal(chooseListing(answers, pick)?.key, 'b', `a choice that has no chapters of the title (${pick}) is not followed`);
 assert.equal(chooseListing([{ key: 'x', name: 'x', listing: from('x', [1, 2]) }, { key: 'y', name: 'y', listing: from('y', [3, 4]) }])?.key, 'x', 'between sources with as many chapters, the one that was asked first');
+const cutUp = chooseListing([{ key: 'x', name: 'x', listing: from('x', [1, 2]) }, { key: 'y', name: 'y', listing: from('y', [1.1, 1.2, 1.5, 2]) }]);
+assert.deepEqual([cutUp?.key, cutUp?.options.map(({ chapterCount }) => chapterCount)], ['x', [2, 2]], 'a chapter in parts is one chapter, so cutting them up does not put a source first');
 const nothing = chooseListing(answers.slice(3));
 assert.deepEqual([nothing?.key, nothing?.options.map((option) => option.chapterCount), nothing?.source?.name], [null, [0, 0, null], 'lists it only'], 'with nothing to read there is no source to choose');
 assert.equal(chooseListing([]), null);
 assert.equal(chooseListing(answers.slice(5)), null, 'when no source answered there is nothing to show');
+const volumes = { key: 'v', name: 'v', listing: { ...from('v', [1, 2, 3]), volumes: true } };
+assert.deepEqual([chooseListing([volumes, { key: 'x', name: 'x', listing: from('x', [9]) }]), chooseListing([volumes, { key: 'x', name: 'x', listing: from('x', [1, 2, 3, 4]) }])].map((one) => [one?.key, one?.chapters.length]), [['v', 3], ['x', 4]], 'whole volumes and chapters are never put in one list');
 
 assert.equal(mostUsedSource(['asura:solo:1', 'lagoon:solo-chapter-2', 'asura:solo:3', null, 'not-a-chapter']), 'asura');
 assert.equal(mostUsedSource([null]), null);
@@ -203,7 +216,6 @@ const wcChapters = weebcentral.readChapters(
     wcRow('01M96J12SYNW4DKRN9EBMCHH6X', 'Chapter 112.5', '2026-12-06T20:51:48.158Z'),
     wcRow('01M96J12SYNW4DKRN9EBMCHH6Y', 'Chapter 112', '2026-09-06T17:14:43.148Z'),
     wcRow('01M96J12SYNW4DKRN9EBMCHH6Z', 'Chapter 112', '2026-09-01T00:00:00.000Z'),
-    wcRow('01M96J12SYNW4DKRN9EBMCHH70', 'S2 - Chapter 3', '2026-08-01T00:00:00.000Z'),
     wcRow('01M96J12SYNW4DKRN9EBMCHH71', 'Episode 1', 'not a date'),
     wcRow('01M96J12SYNW4DKRN9EBMCHH72', '# 7', '2026-08-01T00:00:00.000Z'), // some series number their chapters without the word
     wcRow('not-an-id', 'Chapter 5', '2026-08-01T00:00:00.000Z'),
@@ -223,7 +235,12 @@ assert.ok(wcChapters.every((chapter) => isSourceChapterId(chapter.id)));
 const wcOwnWord = (...rows: string[]) => weebcentral.readChapters(rows.map((text, index) => wcRow(`01M96J12SYNW4DKRN9EBMCH0${10 + index}`, text, '2026-08-01T00:00:00.000Z')).join('\n')).map(({ id, number }) => [id.slice(-2), number]);
 assert.deepEqual(wcOwnWord('Extra 1', 'Mission 2', 'Mission 1'), [['12', 1], ['11', 2]], 'a series may count in a word of its own, and an extra is not one of its chapters');
 assert.deepEqual(wcOwnWord('Extra 2', 'Extra 1', 'Chapter 1'), [['12', 1]], 'nor where the extras are the most');
-assert.deepEqual(wcOwnWord('Volume 2', 'Volume 1'), [], 'volumes are not chapters');
+assert.deepEqual(wcOwnWord('No. 2', 'No. 1'), [['11', 1], ['10', 2]], 'with a full stop after it, too');
+assert.deepEqual(wcOwnWord('Volume 2', 'Volume 1', 'Chapter 1'), [['12', 1]], 'volumes are not chapters');
+assert.deepEqual(weebcentral.readChapters(wcRow('01M96J12SYNW4DKRN9EBMCHH70', 'Volume 21', '')).map(({ number, name }) => [number, name]), [[21, 'Volume 21']], 'but a series kept as volumes is read by them');
+assert.deepEqual(wcOwnWord('S3 - Chapter 2', 'S3 - Chapter 1', 'S2 - Chapter 1.5', 'S2 - Chapter 0', 'S1 - Chapter 2', 'S1 - Chapter 1'), [['15', 1], ['14', 2], ['13', 3], ['12', 4.5], ['11', 5], ['10', 6]], 'seasons that each count from 1, or from 0, are counted through');
+assert.deepEqual(wcOwnWord('S2 - Chapter 12', 'S2 - Chapter 11', 'Chapter 10'), [['12', 10], ['11', 11], ['10', 12]], 'and one that goes on counting is left as it is');
+assert.deepEqual(weebcentral.readChapters(wcRow('01M96J12SYNW4DKRN9EBMCHH70', 'S2 - Chapter 3', '')).map(({ name }) => name), ['Season 2, chapter 3'], 'the row still says which chapter of its season it is');
 assert.deepEqual(
   weebcentral.readPages('<img\n\t\tsrc="https://scans.example.us/manga/Grand-Blue/0112.5-001.png"\n\t\tclass="mx-auto"\n\t\talt="Page 1" />\n<img src="/static/images/broken_image.jpg" alt="" /><img src="https://scans.example.us/a?b=1&amp;c=2" alt="Page 2">'),
   ['https://scans.example.us/manga/Grand-Blue/0112.5-001.png', 'https://scans.example.us/a?b=1&c=2'],
@@ -259,6 +276,36 @@ assert.deepEqual(
   ['https://img02.manga18fx.com/chapters/2101/1/1.jpg', 'https://img02.manga18fx.com/chapters/2101/1/2.jpg'],
   'only the pages, in order',
 );
+
+/* -------------------------------------------------------------- MangaTown */
+
+const townPage = (title: string, others: string, rows: [string, string][]) => `<h1 class="title-top">${title}</h1><ul><li><b>Alternative Name:</b>${others}</li><li><a href="/manga/aching/c040/">Aching 40</a> will coming soon</li></ul>
+<ul class="chapter_list">${rows.map(([place, day]) => `<li> <a href="/manga/aching/${place}/" name="" > Aching ${place} </a> <span class="new">new</span> <span class="time">${day}</span> </li>`).join('\n')}</ul>`;
+const aching = mangatown.readSeries('aching', townPage('Aching', 'Heart&#39;s Aching;Lingering Pain;아리도록', [['c039', 'Today Jan 02,2027'], ['c038.5', 'Dec 14,2026'], ['c038.5', 'Dec 01,2026'], ['v01/c002', 'Dec 01,2026'], ['c001', 'someday'], ['extra', 'Dec 01,2026']]));
+assert.deepEqual(aching.names, ['Aching', 'Heart s Aching', 'Lingering Pain', '아리도록']);
+assert.deepEqual(
+  aching.chapters.map(({ id, number, publishedAt }) => [id, number, publishedAt]),
+  [['mangatown:aching:c001', 1, null], ['mangatown:aching:v01-c002', 2, '2026-12-01T12:00:00.000Z'], ['mangatown:aching:c038.5', 38.5, '2026-12-14T12:00:00.000Z'], ['mangatown:aching:c039', 39, '2027-01-02T12:00:00.000Z']],
+  'the chapters it lists, one per number, without the one it only announces',
+);
+assert.ok(aching.chapters.every((chapter) => isSourceChapterId(chapter.id)));
+assert.deepEqual(mangatown.readSeries('gone', '<p>Gone</p>'), { slug: 'gone', names: [], chapters: [] });
+const town = (...names: string[]): mangatown.Series => ({ slug: names[0]!, names, chapters: [] });
+const longer = (series: mangatown.Series): mangatown.Series => ({ ...series, chapters: aching.chapters });
+assert.equal(mangatown.matchSeries(['Aridorok', '아리도록'], [town('Teaching Practice'), aching]), aching, 'a series filed under another name is known by its Korean one');
+assert.equal(mangatown.matchSeries(['Aching', '아리도록'], [town('Aching', '아픔')]), null, 'one with a Korean name that is not its own is a different series');
+assert.equal(mangatown.matchSeries(['Tower of God', '신의 탑'], [town('Tower of God Season 2', '신의 탑')]), null, 'a later season is not the series from its start');
+assert.equal(mangatown.matchSeries(['Aridorok', '아리도록'], [{ ...aching, slug: 'short', chapters: [] }, aching]), aching, 'of two copies the one with the most chapters is taken');
+assert.equal(mangatown.matchSeries(['The Breaker', '더 브레이커'], [longer(town('The Breaker: New Waves', '더 브레이커')), town('The Breaker', '더 브레이커')])?.slug, 'The Breaker', 'a sequel that lists the name of the first one does not take its place');
+assert.equal(mangatown.matchSeries(['Golden Rule', '비밀'], [town('A', '비밀'), town('B', '비밀')]), null, 'two series share a short name: it settles nothing');
+assert.equal(mangatown.matchSeries(['Golden Rule', '비밀'], [town('Golden Rule'), town('Golden Ruler')])?.slug, 'Golden Rule', 'without any Korean name, the one that is called the same');
+assert.equal(mangatown.matchSeries(['MAD'], [town('MAD')]), null, 'unless that is a name of a few letters');
+assert.equal(mangatown.matchSeries(['Unrivaled Spear Ghost', '槍鬼無双'], [town('Unrivaled Spear Demon', '槍鬼無双', '창귀무쌍')])?.slug, 'Unrivaled Spear Demon', 'a Japanese one may list a Korean name as well');
+assert.deepEqual(mangatown.readSearch('<p class="manga-list-4-item-title"><a href="/manga/aching/" title="Aching">Aching</a></p><p class="manga-list-4-item-title"><a href="/manga/../x/" title="X">X</a></p>'), ['aching']);
+const townChapter = (total: number) => `<img src="//static.mangatown.com/logo.png"><script>var total_pages = ${total};</script><div id="viewer"><a href=""> <img src="//zjcdn.mangatown.com/store/manga/1/039.0/a001.jpg" class="image" alt="Page 1"> </a><a href=""> <img src="//zjcdn.mangatown.com/store/manga/1/039.0/a002.jpg" class="image" alt="Page 2"> </a></div>`;
+assert.deepEqual(mangatown.readPages(townChapter(2)), { images: ['https://zjcdn.mangatown.com/store/manga/1/039.0/a001.jpg', 'https://zjcdn.mangatown.com/store/manga/1/039.0/a002.jpg'], total: 2 }, 'only the pages, in order');
+assert.equal(mangatown.readPages(townChapter(20)).total, 20, 'a chapter that is handed out a page at a time says how many there are');
+assert.deepEqual(mangatown.readPages('<p>Gone</p>'), { images: [], total: 0 });
 
 /* ---------------------------------------------------------- mature titles */
 
@@ -310,8 +357,8 @@ assert.deepEqual(pickOtherNames(null, ['Anything']), []);
 
 /* ------------------------------------------------------------ chapter ids */
 
-for (const id of ['asura:solo-leveling:1', 'asura:solo-leveling:12.5', '0f3a2b1c-1111-2222-3333-444455556666', 'lagoon:ctrlaltresign-chapter-62', 'weebcentral:01M96J12SYNW4DKRN9EBMCHH6X', 'manga18fx:circles:215-5']) assert.ok(isSourceChapterId(id), id);
-for (const id of ['', 'not-a-chapter', 'asura:solo-leveling', 'asura:Solo:1', 'asura:../x:1', 'asura:solo:1/../../2', 'comix:abc:1', 'asura:solo:1e3', 'lagoon:', 'lagoon:../x', 'lagoon:a/b', 'lagoon:Chapter-1', 'weebcentral:', 'weebcentral:01M96J12SYNW4DKRN9EBMCHH6', 'weebcentral:01m96j12synw4dkrn9ebmchh6x', 'weebcentral:../../../../../../etc/passwd', 'manga18fx:', 'manga18fx:circles', 'manga18fx:circles:215.5', 'manga18fx:Circles:1', 'manga18fx:../x:1', 'manga18fx:circles:1/../../2']) assert.ok(!isSourceChapterId(id), id);
+for (const id of ['asura:solo-leveling:1', 'asura:solo-leveling:12.5', '0f3a2b1c-1111-2222-3333-444455556666', 'lagoon:ctrlaltresign-chapter-62', 'weebcentral:01M96J12SYNW4DKRN9EBMCHH6X', 'manga18fx:circles:215-5', 'mangatown:serim_s_golden_rule:c029', 'mangatown:vinland_saga:v21-c220.5']) assert.ok(isSourceChapterId(id), id);
+for (const id of ['', 'not-a-chapter', 'asura:solo-leveling', 'asura:Solo:1', 'asura:../x:1', 'asura:solo:1/../../2', 'comix:abc:1', 'asura:solo:1e3', 'lagoon:', 'lagoon:../x', 'lagoon:a/b', 'lagoon:Chapter-1', 'weebcentral:', 'weebcentral:01M96J12SYNW4DKRN9EBMCHH6', 'weebcentral:01m96j12synw4dkrn9ebmchh6x', 'weebcentral:../../../../../../etc/passwd', 'manga18fx:', 'manga18fx:circles', 'manga18fx:circles:215.5', 'manga18fx:Circles:1', 'manga18fx:../x:1', 'manga18fx:circles:1/../../2', 'mangatown:aching', 'mangatown:aching:39', 'mangatown:Aching:c039', 'mangatown:../x:c039', 'mangatown:aching:c039/../../x']) assert.ok(!isSourceChapterId(id), id);
 
 /* ---------------------------------------------------------------- artwork */
 
@@ -367,7 +414,7 @@ await assert.rejects(kept('gone', 0, () => Promise.reject(new ApiError('NOT_FOUN
 // A general title is known from the list it was in. A mature one is looked at first, every time.
 down = false;
 const listedAs = (id: number, genres: string[], tags: { name: string; rank: number }[] = []) => ({ id, type: 'MANGA', format: 'MANGA', countryOfOrigin: 'KR', isAdult: false, genres, tags, title: { romaji: null, english: `Title ${id}`, native: '제목' }, description: null });
-answer = { Page: { media: [listedAs(1, ['Action']), listedAs(2, ['Ecchi'])] } };
+answer = { Page: { media: [listedAs(1, ['Action']), listedAs(2, ['Ecchi']), listedAs(3, ['Action']), listedAs(4, ['Action'])] } };
 await searchCatalog({ page: 1, mature: 'suggestive' });
 const before = asked;
 assert.deepEqual(await getCatalogNames(1, undefined), { format: 'MANHWA', names: ['Title 1', '제목'], explicit: false });
@@ -375,6 +422,62 @@ assert.equal(asked, before, 'the names of a listed title are not asked for again
 answer = { Media: listedAs(2, ['Ecchi']) };
 await assert.rejects(getCatalogNames(2, 'suggestive'), { code: 'NOT_FOUND' }, 'and one whose cast is not known to be grown up is turned away');
 assert.equal(asked, before + 1);
+
+// A first list does not wait for the slowest source once one of them has every chapter there is, or after a second half of them.
+let letThrough = () => {};
+let held = new Promise<void>((resolve) => (letThrough = resolve));
+let out = 2;
+globalThis.fetch = (async (input: string) => {
+  const url = String(input);
+  const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  if (url.includes('mangabaka')) return json({ data: { series: [{ total_chapters: String(out) }] } });
+  if (url.includes('asurascans') && url.endsWith('/chapters')) return json({ data: [{ number: 1 }, { number: 2 }] });
+  if (url.includes('asurascans')) return json({ data: [1, 3, 4].map((id) => ({ id, slug: `title-${id}`, title: `Title ${id}`, type: 'manhwa' })) });
+  await held;
+  return url.includes('mangadex') ? json({ data: [], total: 0 }) : new Response('<p>Nothing</p>', { status: 200 });
+}) as typeof fetch;
+const first = await sourceListing(1, undefined, null, true);
+assert.deepEqual([first.key, first.chapters.length, first.options.map(({ key }) => key), first.refreshing], ['asura', 2, ['asura'], true], 'and says that the rest is on its way');
+letThrough();
+const then = await sourceListing(1, undefined);
+assert.deepEqual([then.options.length, then.options.every(({ chapterCount }) => chapterCount !== null), then.refreshing], [5, true, false], 'the next ask has them all');
+held = new Promise<void>((resolve) => (letThrough = resolve));
+out = 4;
+const started = Date.now();
+assert.equal((await sourceListing(3, undefined, null, true)).chapters.length, 2);
+assert.ok(Date.now() - started > 900, 'half of them only after a second');
+out = 30;
+const few = sourceListing(4, undefined, null, true);
+assert.equal(await Promise.race([few, pause(1200)]), undefined, 'a list of a few out of many is not shown as if it were all');
+letThrough();
+assert.equal((await few).refreshing, false);
+
+// MangaHere knows a series by an address that MangaTown writes without the "_1".
+const opened: string[] = [];
+globalThis.fetch = (async (input: string) => {
+  const url = String(input);
+  opened.push(new URL(url).pathname);
+  return new Response(url.includes('/search') ? '<p class="manga-list-4-item-title"><a href="/manga/filed_elsewhere_1/" title="x">x</a></p><p class="manga-list-4-item-title"><a href="/manga/filed_elsewhere/" title="x">x</a></p>' : url.endsWith('_1/') ? townPage('', '', []) : townPage('Aching', 'Own Name;아리도록', [['c001', 'someday']]), { status: 200 });
+}) as typeof fetch;
+assert.deepEqual((await mangatown.listing(901, ['Own Name'], async () => [])).chapters.map(({ id }) => id), ['mangatown:filed_elsewhere:c001'], 'an empty page is looked for under the plain address');
+assert.deepEqual(opened, ['/search', '/manga/filed_elsewhere_1/', '/manga/filed_elsewhere/'], 'and no page is asked for twice');
+
+// A chapter that is handed out a page at a time: a page's address is looked up when it is read, and the next few with it.
+const pageOf = (number: number) => `<script>var total_pages = 6;</script><div id="viewer"><img src="//zjcdn.mangatown.com/store/${number}.jpg" id="image"></div>`;
+const asks: string[] = [];
+globalThis.fetch = (async (input: string) => {
+  const place = new URL(String(input)).pathname.split('/').at(-1)!;
+  asks.push(place);
+  return new Response(place === '4.html' ? '<p>Gone</p>' : pageOf(Number.parseInt(place) || 1), { status: 200 });
+}) as typeof fetch;
+const single = await mangatown.pages('mangatown:mad:v01-c001');
+const addressOf = async (index: number) => { const { url } = single[index]!; return typeof url === 'string' ? url : url(); };
+assert.deepEqual([single.length, await addressOf(0), asks], [6, 'https://zjcdn.mangatown.com/store/1.jpg', ['']], 'the first page is known at once, and nothing else is asked for');
+assert.equal(await addressOf(1), 'https://zjcdn.mangatown.com/store/2.jpg');
+assert.deepEqual(asks.toSorted(), ['', '2.html', '3.html', '4.html', '5.html']);
+await addressOf(2);
+assert.deepEqual(asks.slice(5), ['6.html'], 'no page is looked up twice');
+await assert.rejects(addressOf(3), { code: 'CATALOG_UNAVAILABLE' }, 'and one that cannot be found says so when it is read');
 
 const turns = allAtOnce([1, 2, 3], async (n) => (n === 3 ? Promise.reject(new Error('nobody waits for this one')) : n));
 assert.deepEqual([await turns[0], await turns[1]], [1, 2], 'asked at once, looked at in order, and one that fails after that breaks nothing');
@@ -427,5 +530,7 @@ assert.deepEqual(connectionTo(here), { connectionString: here }, 'the database o
 const { ssl } = connectionTo('postgresql://postgres.ref:secret@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres');
 assert.ok(typeof ssl === 'object' && ssl.rejectUnauthorized !== false && Array.isArray(ssl.ca), 'one elsewhere is only talked to encrypted, and only when its certificate is genuine');
 assert.match(new X509Certificate(ssl.ca.at(-1)!).subject, /Supabase Root/, 'the certificate Supabase signs its own with is known');
+const { scripts } = JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8'));
+assert.match(scripts['db:push'], /^tsx scripts\/share-series\.ts && prisma db push && tsx scripts\/lock-tables\.ts/, 'rows are brought over before the tables change, and tables are locked as soon as they are made');
 
 console.log('source check passed');

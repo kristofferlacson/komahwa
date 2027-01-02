@@ -1,11 +1,9 @@
 import express from 'express';
 import { authHandler, requireUser } from './auth.ts';
 import { errorHandler, unknownRoute } from './errors.ts';
-import { bookmarksRouter } from './routes/bookmarks.ts';
 import { catalogRouter } from './routes/catalog.ts';
 import { chaptersRouter } from './routes/chapters.ts';
 import { filesRouter } from './routes/files.ts';
-import { homeRouter } from './routes/home.ts';
 import { sampleRouter } from './routes/sample.ts';
 import { titlesRouter } from './routes/titles.ts';
 
@@ -24,10 +22,8 @@ export function createApp(): express.Express {
   // Everything below needs a session.
   const api = express.Router();
   api.use(requireUser);
-  api.use('/home', homeRouter);
   api.use('/titles', titlesRouter);
   api.use('/chapters', chaptersRouter);
-  api.use('/bookmarks', bookmarksRouter);
   api.use('/files', filesRouter);
   api.use('/sample', sampleRouter);
   app.use('/api', api);

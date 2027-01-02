@@ -18,8 +18,3 @@ export async function storeCoverFromImage(userId: string, image: Buffer): Promis
   await storage.put(key, cover, 'image/webp');
   return key;
 }
-
-/** Same, starting from a stored page. */
-export async function storeCoverFromPage(userId: string, page: { storageKey: string }): Promise<string> {
-  return storeCoverFromImage(userId, await storage.read(page.storageKey));
-}

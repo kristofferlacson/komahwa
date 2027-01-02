@@ -1,11 +1,5 @@
-import type {
-  ChapterSummary,
-  PageRef,
-  ReadingPosition,
-  TitleDetail,
-  TitleSummary,
-} from '../../../shared/contract.ts';
-import type { Prisma } from '../generated/prisma/client.ts';
+import type { ChapterSummary, PageRef, PublicationStatus, Shelf, Format, TitleDetail, TitleSummary } from '../../../shared/contract.ts';
+import { Prisma } from '../generated/prisma/client.ts';
 import { mostUsedSource } from '../source/index.ts';
 import { maturityIn } from './genres.ts';
 import { chapterFraction, toPercent, type ProgressMark } from './progress.ts';
@@ -48,117 +42,159 @@ export function toPageRef(page: { id: string; index: number; width: number; heig
 
 /* --------------------------------------------------------------- queries */
 
-/** What a TitleSummary is built from. Always scoped to one account's shelf entry and progress. */
-export const summaryInclude = (userId: string) =>
-  ({
-    libraryEntries: { where: { userId } },
-    progress: { where: { userId } },
-    chapters: { orderBy: { number: 'asc' }, select: { id: true, number: true, name: true, pageCount: true } },
-  }) satisfies Prisma.TitleInclude;
+/** What a TitleSummary is built from. */
+interface TitleRow {
+  id: string;
+  name: string;
+  format: Format;
+  publicationStatus: PublicationStatus;
+  author: string | null;
+  artist: string | null;
+  genres: string[];
+  tags: string[];
+  coverKey: string | null;
+  externalCoverUrl: string | null;
+  catalogId: number | null;
+  isSample: boolean;
+  /** The details above and below that the reader changed. */
+  edits: object;
+  shelf: Shelf;
+  favorite: boolean;
+  rating: number | null;
+  createdAt: Date;
+  chapterCount: number;
+  chaptersRead: number;
+  secondsRead: number;
+  /** Null when the reader never opened the title. */
+  lastReadAt: Date | null;
+  /** The chapter to open next, and how far the reader is in it. */
+  nextId: string | null;
+  nextNumber: number;
+  nextName: string | null;
+  nextPages: number;
+  pageIndex: number | null;
+  scrollRatio: number;
+  read: boolean;
+}
 
-/** What a TitleDetail is built from: the same, plus each chapter's dates and first page. */
-export const detailInclude = (userId: string) =>
-  ({
-    libraryEntries: { where: { userId } },
-    progress: { where: { userId } },
-    chapters: {
-      orderBy: { number: 'asc' },
-      include: { pages: { orderBy: { index: 'asc' }, take: 1, select: { id: true } } },
-    },
-  }) satisfies Prisma.TitleInclude;
+/** What a TitleDetail is built from: the same and more. */
+export interface TitleDetailRow extends TitleRow {
+  description: string | null;
+  releaseYear: number | null;
+  notes: string | null;
+  source: string | null;
+  chapters: { id: string; number: number; name: string | null; pageCount: number; sourceId: string | null; pageIndex: number | null; scrollRatio: number; read: boolean }[];
+}
 
-export type TitleRecord = Prisma.TitleGetPayload<{ include: ReturnType<typeof summaryInclude> }>;
-export type TitleDetailRecord = Prisma.TitleGetPayload<{ include: ReturnType<typeof detailInclude> }>;
-type ChapterRecord = TitleDetailRecord['chapters'][number];
+/** For `titlesOf`: what only a title shown in full needs. */
+const IN_FULL = Prisma.sql`,
+  t.description, t."releaseYear", e.notes, e.source,
+  (
+    SELECT COALESCE(json_agg(json_build_object(
+      'id', c.id, 'number', c.number, 'name', c.name, 'pageCount', COALESCE(p."pageCount", c."pageCount"), 'sourceId', c."sourceId",
+      'pageIndex', p."pageIndex", 'scrollRatio', p."scrollRatio", 'read', p."completedAt" IS NOT NULL
+    ) ORDER BY c.number), '[]')
+    FROM "Chapter" c LEFT JOIN "ReadingProgress" p ON p."chapterId" = c.id AND p."userId" = e."userId"
+    WHERE c."titleId" = t.id
+  ) AS chapters`;
+
+/**
+ * Library titles with everything shown about them, in one statement: the database can be far away, and
+ * each question to it is a trip there and back. `entries` says which: a SELECT of library entries, or a
+ * change to one that hands it back (RETURNING), which shows the title as it is after the change.
+ *
+ * The reader's place is the chapter they touched last. Having finished that one, it is the next one
+ * they have not finished, or still the last one read when nothing is left. A title they never opened
+ * starts at its first chapter.
+ */
+export const titlesOf = (entries: Prisma.Sql, inFull = false) => Prisma.sql`
+  WITH e AS (${entries})
+  SELECT
+    t.id, t.name, t.format, t."publicationStatus", t.author, t.artist, t.genres, t.tags, t."coverKey", t."externalCoverUrl", t."catalogId", t."isSample",
+    e.edits, e.shelf, e.favorite, e.rating, e."createdAt",
+    (SELECT count(*)::int FROM "Chapter" c WHERE c."titleId" = t.id) AS "chapterCount", so_far."chaptersRead", so_far."secondsRead", last."updatedAt" AS "lastReadAt",
+    next.id AS "nextId", next.number AS "nextNumber", next.name AS "nextName", COALESCE(mark."pageCount", next."pageCount") AS "nextPages",
+    mark."pageIndex", mark."scrollRatio", mark."completedAt" IS NOT NULL AS read
+    ${inFull ? IN_FULL : Prisma.empty}
+  FROM e
+  JOIN "Title" t ON t.id = e."titleId"
+  CROSS JOIN LATERAL (
+    SELECT count("completedAt")::int AS "chaptersRead", COALESCE(sum("secondsRead"), 0)::int AS "secondsRead"
+    FROM "ReadingProgress" p WHERE p."userId" = e."userId" AND p."titleId" = t.id
+  ) so_far
+  LEFT JOIN LATERAL (
+    SELECT c.id, c.number, p."completedAt", p."updatedAt"
+    FROM "ReadingProgress" p JOIN "Chapter" c ON c.id = p."chapterId"
+    WHERE p."userId" = e."userId" AND p."titleId" = t.id
+    ORDER BY p."updatedAt" DESC LIMIT 1
+  ) last ON true
+  LEFT JOIN LATERAL (
+    SELECT c.id FROM "Chapter" c
+    WHERE c."titleId" = t.id AND (last.id IS NULL OR (last."completedAt" IS NOT NULL AND c.number > last.number))
+      AND NOT EXISTS (SELECT 1 FROM "ReadingProgress" p WHERE p."userId" = e."userId" AND p."chapterId" = c.id AND p."completedAt" IS NOT NULL)
+    ORDER BY c.number LIMIT 1
+  ) unread ON true
+  LEFT JOIN "Chapter" next ON next.id = COALESCE(unread.id, last.id)
+  LEFT JOIN "ReadingProgress" mark ON mark."chapterId" = next.id AND mark."userId" = e."userId"`;
 
 /* ----------------------------------------------------------- serializers */
 
-const latestOf = (a: Date, b: Date) => (a > b ? a : b);
-
-export function toTitleSummary(title: TitleRecord): TitleSummary {
-  const entry = title.libraryEntries[0];
-  const marks = new Map(title.progress.map((mark) => [mark.chapterId, mark]));
-  const chapterCount = title.chapters.length;
-  const chaptersRead = title.chapters.filter((chapter) => marks.get(chapter.id)?.completedAt).length;
-
-  // The reader's place is the chapter they touched last.
-  const latest = title.progress.reduce<TitleRecord['progress'][number] | null>(
-    (newest, mark) => (!newest || mark.updatedAt > newest.updatedAt ? mark : newest),
-    null,
-  );
-  const touched = latest ? title.chapters.findIndex((chapter) => chapter.id === latest.chapterId) : -1;
-
-  let position: ReadingPosition | null = null;
-  if (latest && touched >= 0) {
-    // Having finished that chapter, the place to pick up is the next one that is not finished.
-    // If nothing is left, the place stays at the end of the last chapter read.
-    const upNext = latest.completedAt
-      ? title.chapters.find((chapter, index) => index > touched && !marks.get(chapter.id)?.completedAt)
-      : undefined;
-    const current = upNext ?? title.chapters[touched]!;
-    const mark = marks.get(current.id);
-    // Finished chapters, plus how far into the current one if it is not finished yet.
-    const partial = mark?.completedAt ? 0 : chapterFraction(mark, current.pageCount);
-    position = {
-      chapterId: current.id,
-      chapterNumber: current.number,
-      chapterName: current.name,
-      pageIndex: mark ? Math.min(mark.pageIndex, Math.max(0, current.pageCount - 1)) : 0,
-      pageCount: current.pageCount,
-      percent: toPercent((chaptersRead + partial) / chapterCount),
-      updatedAt: latest.updatedAt.toISOString(),
-    };
-  }
-
+export function toTitleSummary(row: TitleRow): TitleSummary {
+  const title = { ...row, ...row.edits };
+  const mark = progressMark(row);
   return {
     id: title.id,
     name: title.name,
     format: title.format,
     author: title.author,
+    artist: title.artist,
     genres: title.genres,
-    maturity: maturityIn(title.genres),
+    tags: title.tags,
+    // The series' own mark counts, whatever genres the reader wrote down.
+    maturity: maturityIn(row.genres),
     publicationStatus: title.publicationStatus,
-    // The reader's own cover wins; a title added from the catalogue falls back to the catalogue's image.
     coverUrl: coverUrl(title.id, title.coverKey) ?? title.externalCoverUrl,
     catalogId: title.catalogId,
     isSample: title.isSample,
-    shelf: entry?.shelf ?? 'PLAN_TO_READ',
-    favorite: entry?.favorite ?? false,
-    rating: entry?.rating ?? null,
-    chapterCount,
-    chaptersRead,
-    position,
+    shelf: title.shelf,
+    favorite: title.favorite,
+    rating: title.rating,
+    chapterCount: title.chapterCount,
+    chaptersRead: title.chaptersRead,
+    secondsRead: title.secondsRead,
+    position:
+      title.nextId && title.lastReadAt
+        ? {
+            chapterId: title.nextId,
+            chapterNumber: title.nextNumber,
+            chapterName: title.nextName,
+            pageIndex: mark ? Math.min(mark.pageIndex, Math.max(0, title.nextPages - 1)) : 0,
+            pageCount: title.nextPages,
+            // Finished chapters, plus how far into the current one if it is not finished yet.
+            percent: toPercent((title.chaptersRead + (mark?.read ? 0 : chapterFraction(mark, title.nextPages))) / title.chapterCount),
+            updatedAt: title.lastReadAt.toISOString(),
+          }
+        : null,
+    nextChapterId: title.nextId,
     createdAt: title.createdAt.toISOString(),
-    updatedAt: (entry ? latestOf(title.updatedAt, entry.updatedAt) : title.updatedAt).toISOString(),
-    lastReadAt: latest ? latest.updatedAt.toISOString() : null,
   };
 }
 
-export function toChapterSummary(chapter: ChapterRecord, mark: ProgressMark | undefined): ChapterSummary {
-  const firstPage = chapter.pages[0];
-  return {
-    id: chapter.id,
-    number: chapter.number,
-    name: chapter.name,
-    pageCount: chapter.pageCount,
-    createdAt: chapter.createdAt.toISOString(),
-    read: Boolean(mark?.completedAt),
-    percent: toPercent(chapterFraction(mark, chapter.pageCount)),
-    thumbUrl: firstPage ? pageThumbUrl(firstPage.id) : null,
-    fromSource: chapter.sourceId !== null,
-  };
+const progressMark = ({ pageIndex, scrollRatio, read }: { pageIndex: number | null; scrollRatio: number; read: boolean }): ProgressMark | undefined =>
+  pageIndex === null ? undefined : { pageIndex, scrollRatio, read };
+
+function toChapterSummary({ id, number, name, pageCount, sourceId, ...chapter }: TitleDetailRow['chapters'][number]): ChapterSummary {
+  return { id, number, name, pageCount, read: chapter.read, percent: toPercent(chapterFraction(progressMark(chapter), pageCount)), fromSource: sourceId !== null };
 }
 
-export function toTitleDetail(title: TitleDetailRecord): TitleDetail {
-  const marks = new Map(title.progress.map((mark) => [mark.chapterId, mark]));
+export function toTitleDetail(row: TitleDetailRow): TitleDetail {
+  const title = { ...row, ...row.edits };
   return {
-    ...toTitleSummary(title),
-    artist: title.artist,
+    ...toTitleSummary(row),
     description: title.description,
-    tags: title.tags,
     releaseYear: title.releaseYear,
-    notes: title.libraryEntries[0]?.notes ?? null,
-    chapters: title.chapters.map((chapter) => toChapterSummary(chapter, marks.get(chapter.id))),
-    source: mostUsedSource(title.chapters.map((chapter) => chapter.sourceId)),
+    notes: title.notes,
+    chapters: title.chapters.map(toChapterSummary),
+    source: title.source ?? mostUsedSource(title.chapters.map((chapter) => chapter.sourceId)),
   };
 }

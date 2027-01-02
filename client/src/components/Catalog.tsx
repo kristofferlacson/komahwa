@@ -81,7 +81,6 @@ interface PosterProps {
   /** The facts beside the rating, under the name. Defaults to the format. */
   meta?: string;
   inLibrary: boolean;
-  adding: boolean;
   onAdd: AddToLibrary;
   eager?: boolean;
 }
@@ -91,7 +90,7 @@ interface PosterProps {
  * appears on the cover; on touch screens that action lives on the title's page instead, because a
  * hidden button on a cover would be pressed by accident.
  */
-export function Poster({ title, meta, inLibrary, adding, onAdd, eager }: PosterProps) {
+export function Poster({ title, meta, inLibrary, onAdd, eager }: PosterProps) {
   return (
     <div className="group relative">
       <Link
@@ -130,15 +129,10 @@ export function Poster({ title, meta, inLibrary, adding, onAdd, eager }: PosterP
           type="button"
           aria-label={`Add ${title.name} to your library`}
           title="Add to Library"
-          disabled={adding}
           onClick={(event) => onAdd(title, event.currentTarget)}
-          className={cn(
-            'pressable absolute top-1.5 right-1.5 hidden size-9 place-items-center rounded-full bg-ground/85 text-ink pointer-fine:grid',
-            'opacity-0 group-hover:opacity-100 hover:bg-ground focus-visible:opacity-100',
-            adding && 'opacity-100',
-          )}
+          className="pressable absolute top-1.5 right-1.5 hidden size-9 place-items-center rounded-full bg-ground/85 text-ink opacity-0 group-hover:opacity-100 hover:bg-ground focus-visible:opacity-100 pointer-fine:grid"
         >
-          {adding ? <Spinner /> : <Plus aria-hidden="true" className="size-4.5" />}
+          <Plus aria-hidden="true" className="size-4.5" />
         </button>
       )}
     </div>
@@ -235,6 +229,26 @@ export function PosterShelf({ children, label, shelf, className }: PosterShelfPr
 /** The search field's look, shared with Browse. A pill, like everything else that is pressed or typed into at the top of a screen. */
 export const searchClass =
   'h-11 w-full rounded-full border border-transparent bg-raised pr-4 pl-10 text-md text-ink transition-[border-color,background-color] duration-150 hover:bg-raised-hover focus:border-accent md:h-10 md:text-base';
+
+/** The search over a title's chapters, on its page and in its library panel. */
+export function ChapterSearch({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <label className="relative block">
+      <span className="sr-only">Search chapters by number or name</span>
+      <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-ink-2" />
+      <input
+        type="search"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        // The matches are there already. On a phone this puts the keyboard away, which covers them.
+        onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
+        enterKeyHint="search"
+        placeholder="Search chapters"
+        className={searchClass}
+      />
+    </label>
+  );
+}
 
 interface SearchBoxProps {
   className?: string;
@@ -384,7 +398,8 @@ export function CatalogNote({ className }: { className?: string }) {
   return (
     <p className={cn('max-w-[46rem] text-sm leading-relaxed text-ink-3', className)}>
       Names, covers, and summaries come from {credit('AniList', 'https://anilist.co')}, and the other names a title goes by from {credit('MangaBaka', 'https://mangabaka.org')}. Chapters
-      come from {credit('Asura Scans', 'https://asurascans.com')}, {credit('Lagoon Scans', 'https://lagoonscans.com')}, {credit('Weeb Central', 'https://weebcentral.com')}
+      come from {credit('Asura Scans', 'https://asurascans.com')}, {credit('Lagoon Scans', 'https://lagoonscans.com')}, {credit('Weeb Central', 'https://weebcentral.com')},{' '}
+      {credit('MangaTown', 'https://www.mangatown.com')}
       {level === 'explicit' && <>, {credit('manga18fx', 'https://manga18fx.com')}</>} and {credit('MangaDex', 'https://mangadex.org')}, and the groups that translate them. Komahwa stores
       none of them.
     </p>
@@ -428,41 +443,40 @@ export const pillClass = (on: boolean) =>
   );
 
 interface LibraryActionProps {
-  title: Pick<CatalogTitle, 'id' | 'name'>;
-  /** The reader's own copy of this title, when they have one. */
-  entry: Pick<TitleSummary, 'id' | 'chapterCount' | 'position'> | null | undefined;
-  adding: boolean;
+  title: CatalogTitle;
+  /** The title in the reader's library, when they have it. */
+  entry: TitleSummary | undefined;
   onAdd: AddToLibrary;
-  block?: boolean;
 }
 
 /**
  * The next real step for a catalogue title: add it, or carry on reading.
  * It is the primary button of whatever it sits on: paper-white on a title's stage.
  */
-export function LibraryAction({ title, entry, adding, onAdd, block }: LibraryActionProps) {
-  const look = buttonClass({ variant: 'primary', size: 'lg', block });
+export function LibraryAction({ title, entry, onAdd }: LibraryActionProps) {
+  const look = buttonClass({ variant: 'primary', size: 'lg' });
   if (!entry) {
     return (
-      <Button variant="primary" size="lg" block={block} loading={adding} onClick={(event) => onAdd(title, event.currentTarget)}>
+      <Button variant="primary" size="lg" onClick={(event) => onAdd(title, event.currentTarget)}>
         <Plus aria-hidden="true" className="size-4.5" />
         Add to Library
       </Button>
     );
   }
-  if (entry.position) {
+  // Still on its way in, so there is no chapter to go to yet.
+  if (!entry.id) {
     return (
-      <Link to={`/read/${entry.position.chapterId}`} className={look}>
-        <Play aria-hidden="true" className="size-4 fill-current" />
-        Continue reading
-      </Link>
-    );
-  }
-  if (entry.chapterCount > 0) {
-    return (
-      <Link to={`/titles/${entry.id}/read`} className={look}>
+      <Button variant="primary" size="lg" loading>
         <Play aria-hidden="true" className="size-4 fill-current" />
         Start reading
+      </Button>
+    );
+  }
+  if (entry.nextChapterId) {
+    return (
+      <Link to={`/read/${entry.nextChapterId}`} className={look}>
+        <Play aria-hidden="true" className="size-4 fill-current" />
+        {entry.position ? 'Continue reading' : 'Start reading'}
       </Link>
     );
   }

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { createAuthClient } from 'better-auth/react';
+import { lastVisit } from './lastVisit.ts';
 import { useGuestMature } from './store.ts';
 
 /** Talks to Better Auth at /api/auth on the current origin (the dev server proxies /api). */
@@ -53,11 +54,12 @@ export function authErrorMessage(error: { message?: string; status?: number; cod
 
 /**
  * Who is using Komahwa right now. Browsing needs no account, so most screens only ask
- * `signedIn` to decide whether to show the personal parts.
+ * `signedIn` to decide whether to show the personal parts. While their session is being looked up
+ * (`pending`), that is whoever was here last, if their session should still be good.
  */
 export function useAccount() {
   const { data: session, isPending, refetch } = useSession();
   const leavingNow = useSyncExternalStore(subscribeToLeaving, isLeaving, () => false);
-  const user = session && !leavingNow ? session.user : null;
+  const user = leavingNow ? null : (session?.user ?? (isPending ? lastVisit()?.user : null) ?? null);
   return { user, signedIn: user !== null, pending: isPending, refetch };
 }

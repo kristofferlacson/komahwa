@@ -41,21 +41,34 @@ export function readCatalogId(html: string): number | null {
   return id ? Number(id) : null;
 }
 
-/** The chapters on a series' chapter list: one per number, ascending. The list does not say how long each one is. */
+const isVolume = (word: string) => /^vol/i.test(word);
+
+/** The chapters on a series' chapter list: one per number, ascending. The list does not say how long each one is. A few series are kept there as whole volumes, and those are listed then. */
 export function readChapters(html: string): SourceChapter[] {
   const readable = new Map<number, SourceChapter>();
-  // Only plainly numbered rows. A series split into seasons repeats its numbers, and those rows say so in front.
+  // Only plainly numbered rows. In a series split into seasons they may say which one in front, as in "S2 - Chapter 3".
   const rows = [...html.matchAll(new RegExp(`<a href="(?:https://weebcentral\\.com)?/chapters/(${ID})"[^>]*>(.*?)</a>`, 'gs'))].flatMap(([, id, row]) => {
-    const [, word, number] = />\s*([a-z]+|#)\s+(\d{1,5}(?:\.\d{1,3})?)\s*</i.exec(row!) ?? [];
-    return word ? [{ id, word, number: Number(number), publishedAt: isoTime(/datetime="([^"]*)"/.exec(row!)?.[1]) }] : [];
+    const [, season, word, number] = />\s*(?:S(\d{1,2})\s*-\s*)?([a-z]+\.?|#)\s+(\d{1,5}(?:\.\d{1,3})?)\s*</i.exec(row!) ?? [];
+    return word ? [{ id, season: Number(season ?? 0), word, number: Number(number), publishedAt: isoTime(/datetime="([^"]*)"/.exec(row!)?.[1]) }] : [];
   });
   // Some series count in a word of their own, like "Mission 12". It is the one most rows use, so an "Extra 1" among them is not taken for chapter 1.
   const plain = rows.filter(({ word }) => /^(chapter|episode|#)$/i.test(word));
   const own = mostCommon(rows.map(({ word }) => word));
-  for (const { id, number, publishedAt } of plain.length > 0 ? plain : rows.filter(({ word }) => word === own && !/^vol/i.test(word))) {
-    // The list is newest first, so of two uploads of one chapter the newer is kept.
-    if (readable.has(number)) continue;
-    readable.set(number, { id: `${KEY}:${id}`, number, name: null, pageCount: 0, group: null, publishedAt });
+  const numbered = plain.length > 0 ? plain : rows.filter(({ word }) => word === own);
+  const nameOf = ({ season, word, number }: (typeof rows)[number]) => (isVolume(word) ? `Volume ${number}` : season > 0 ? `Season ${season}, chapter ${number}` : null);
+  // A season that counts from 1 again goes on from where the last one ended, so that every chapter has a number of its own.
+  let reached = 0;
+  for (const season of [...new Set(numbered.map((row) => row.season))].sort((first, second) => first - second)) {
+    const chapters = numbered.filter((row) => row.season === season);
+    const first = Math.min(...chapters.map(({ number }) => number));
+    const shift = reached > 0 && first <= reached ? Math.floor(reached) + (first < 1 ? 1 : 0) : 0;
+    for (const row of chapters) {
+      const number = row.number + shift;
+      reached = Math.max(reached, number);
+      // The list is newest first, so of two uploads of one chapter the newer is kept.
+      if (readable.has(number)) continue;
+      readable.set(number, { id: `${KEY}:${row.id}`, number, name: nameOf(row), pageCount: 0, group: null, publishedAt: row.publishedAt });
+    }
   }
   return [...readable.values()].sort((first, second) => first.number - second.number);
 }
@@ -95,7 +108,8 @@ function findSeries(catalogId: number, names: string[]): Promise<string | null> 
 export async function listing(catalogId: number, names: string[]): Promise<SourceListing> {
   const id = await findSeries(catalogId, names);
   if (!id) return { source: null, chapters: [], externalCount: 0 };
-  return { source: { name: NAME, url: `${SITE}/series/${id}` }, chapters: await chaptersOf(id), externalCount: 0 };
+  const chapters = await chaptersOf(id);
+  return { source: { name: NAME, url: `${SITE}/series/${id}` }, chapters, externalCount: 0, volumes: chapters.some(({ name }) => isVolume(name ?? '')) };
 }
 
 export const owns = (sourceChapterId: string) => CHAPTER_ID.test(sourceChapterId);

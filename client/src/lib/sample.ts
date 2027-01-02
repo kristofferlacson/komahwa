@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { errorMessage } from './api.ts';
-import { useAccount } from './auth.ts';
 import { useSample, useTitles } from './queries.ts';
 
 /**
@@ -9,10 +8,9 @@ import { useSample, useTitles } from './queries.ts';
  * about it. The account menu and Home both offer them, so the wording lives here once.
  */
 export function useSampleTitles() {
-  const { signedIn } = useAccount();
   const navigate = useNavigate();
   const sample = useSample();
-  const all = useTitles({}, signedIn);
+  const all = useTitles();
   const hasSample = all.data?.titles.some((title) => title.isSample) ?? false;
 
   const load = () => {

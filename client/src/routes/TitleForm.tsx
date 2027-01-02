@@ -3,14 +3,14 @@ import type { FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { BRIEF_GENRES } from '@shared/contract.ts';
 import type { Format, PublicationStatus, Shelf, TitleDetail, TitleInput } from '@shared/contract.ts';
 import { Page } from '@/app/AppShell.tsx';
 import { api, ApiError, errorMessage } from '@/lib/api.ts';
 import { PUBLICATION_LABEL, SHELF_LABEL, SHELVES } from '@/lib/format.ts';
 import { useDocumentTitle } from '@/lib/hooks.ts';
-import { keys, useInvalidateLibrary, useTitle } from '@/lib/queries.ts';
+import { keepTitle, useTitle } from '@/lib/queries.ts';
 import { Button, buttonClass } from '@/components/Button.tsx';
 import { ChipGroup, Segmented, SelectField, TextArea, TextField } from '@/components/Field.tsx';
 import { ErrorState, InlineError, Skeleton } from '@/components/States.tsx';
@@ -113,8 +113,6 @@ interface FormPageProps {
 
 function TitleFormPage({ heading, lead, initial, submitLabel, backTo, submit, doneMessage }: FormPageProps) {
   const navigate = useNavigate();
-  const client = useQueryClient();
-  const invalidate = useInvalidateLibrary();
   const [draft, setDraft] = useState(initial);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -123,8 +121,7 @@ function TitleFormPage({ heading, lead, initial, submitLabel, backTo, submit, do
   const mutation = useMutation({
     mutationFn: submit,
     onSuccess: async ({ title }) => {
-      client.setQueryData(keys.title(title.id), { title });
-      await invalidate();
+      await keepTitle(title);
       toast.success(doneMessage(title));
       navigate(`/library?title=${title.id}`);
     },

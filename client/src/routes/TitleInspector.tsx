@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Check, Ellipsis, Heart, Pencil, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
-import type { ChapterSummary, Shelf, TitleDetail } from '@shared/contract.ts';
+import type { ChapterSummary, Shelf, TitleDetail, TitleSummary } from '@shared/contract.ts';
 import { ApiError, errorMessage } from '@/lib/api.ts';
 import { cn } from '@/lib/cn.ts';
-import { chapterLabel, chapterNumber, FORMAT_LABEL, lastRead, MATURITY_LABEL, plural, PUBLICATION_LABEL, SHELF_LABEL, SHELVES } from '@/lib/format.ts';
-import { useDeleteChapter, useDeleteTitle, usePatchTitle, useTitle } from '@/lib/queries.ts';
+import { findChapters } from '@/lib/library.ts';
+import { chapterLabel, chapterNumber, FORMAT_LABEL, lastRead, MATURITY_LABEL, pageOf, plural, PUBLICATION_LABEL, SHELF_LABEL, SHELVES } from '@/lib/format.ts';
+import { useDeleteChapter, useDeleteTitle, usePatchTitle, useTitle, useTitles } from '@/lib/queries.ts';
 import { Button, buttonClass, IconButton } from '@/components/Button.tsx';
+import { ChapterSearch } from '@/components/Catalog.tsx';
 import { Cover } from '@/components/Cover.tsx';
 import { SelectField, TextArea } from '@/components/Field.tsx';
 import { ActionMenu, ConfirmDialog } from '@/components/Overlays.tsx';
@@ -24,9 +26,10 @@ interface InspectorProps {
 /** One title's record: read it, shelve it, rate it, manage its chapters. */
 export function TitleInspector({ id, onClose, showClose }: InspectorProps) {
   const query = useTitle(id);
+  // What the library's list has of the title is shown at once. Its chapters and notes follow.
+  const listed = useTitles().data?.titles.find((title) => title.id === id);
 
-  if (query.isPending) return <InspectorSkeleton />;
-  if (query.isError) {
+  if (query.isError && !query.data) {
     const gone = query.error instanceof ApiError && query.error.status === 404;
     return (
       <div className="p-5">
@@ -44,10 +47,13 @@ export function TitleInspector({ id, onClose, showClose }: InspectorProps) {
       </div>
     );
   }
-  return <Record title={query.data.title} onClose={onClose} showClose={showClose} />;
+  const title = query.data?.title ?? listed;
+  if (!title) return <InspectorSkeleton />;
+  return <Record title={title} detail={query.data?.title} onClose={onClose} showClose={showClose} />;
 }
 
-function Record({ title, onClose, showClose }: { title: TitleDetail; onClose: () => void; showClose: boolean }) {
+/** `detail` is the title in full, once it is there. */
+function Record({ title, detail, onClose, showClose }: { title: TitleSummary; detail: TitleDetail | undefined; onClose: () => void; showClose: boolean }) {
   const patch = usePatchTitle(title.id);
   const remove = useDeleteTitle();
   const [confirmingRemove, setConfirmingRemove] = useState(false);
@@ -67,7 +73,7 @@ function Record({ title, onClose, showClose }: { title: TitleDetail; onClose: ()
   };
 
   const position = title.position;
-  const facts = [MATURITY_LABEL[title.maturity], FORMAT_LABEL[title.format], PUBLICATION_LABEL[title.publicationStatus], title.releaseYear ? String(title.releaseYear) : null]
+  const facts = [MATURITY_LABEL[title.maturity], FORMAT_LABEL[title.format], PUBLICATION_LABEL[title.publicationStatus], detail?.releaseYear ? String(detail.releaseYear) : null]
     .filter((fact) => fact && fact !== 'Unknown')
     .join(' · ');
 
@@ -79,14 +85,6 @@ function Record({ title, onClose, showClose }: { title: TitleDetail; onClose: ()
           <h2 className="line-clamp-4 text-lg leading-snug font-title">{title.name}</h2>
           {title.author && <p className="mt-1 truncate text-base text-ink-2">{title.author}</p>}
           <p className="mt-1 text-sm text-ink-3">{facts}</p>
-          {title.catalogId !== null && (
-            <Link
-              to={`/title/${title.catalogId}`}
-              className="mt-1.5 inline-block text-sm font-semibold text-ink-2 underline decoration-ink-off underline-offset-4 transition-colors duration-150 hover:text-ink"
-            >
-              Catalogue page
-            </Link>
-          )}
         </div>
         {showClose && (
           <IconButton label="Close details" onClick={onClose} className="absolute top-3 right-3">
@@ -96,22 +94,24 @@ function Record({ title, onClose, showClose }: { title: TitleDetail; onClose: ()
       </header>
 
       <div className="flex flex-col gap-3">
-        {position ? (
-          <>
-            <Link to={`/read/${position.chapterId}`} className={buttonClass({ variant: 'primary', size: 'lg', block: true })}>
-              Continue reading
+        {!title.nextChapterId && <p className="text-base text-ink-2">There is nothing to read for this title yet.</p>}
+        {/* Side by side, and one under the other where they do not fit. */}
+        <div className="flex flex-wrap gap-3 empty:hidden">
+          {title.nextChapterId && (
+            <Link to={`/read/${title.nextChapterId}`} className={buttonClass({ variant: 'primary', size: 'lg', className: 'grow-3' })}>
+              {position ? 'Continue reading' : 'Start reading'}
             </Link>
-            <p className="tabular text-sm text-ink-2">
-              {chapterLabel(position.chapterNumber, position.chapterName)}, page {position.pageIndex + 1} of {position.pageCount}. Last read{' '}
-              {lastRead(position.updatedAt)}.
-            </p>
-          </>
-        ) : title.chapters.length > 0 ? (
-          <Link to={`/titles/${title.id}/read`} className={buttonClass({ variant: 'primary', size: 'lg', block: true })}>
-            Start reading
-          </Link>
-        ) : (
-          <p className="text-base text-ink-2">There is nothing to read for this title yet.</p>
+          )}
+          {title.catalogId !== null && (
+            <Link to={`/title/${title.catalogId}`} className={buttonClass({ size: 'lg', className: 'grow' })}>
+              Details
+            </Link>
+          )}
+        </div>
+        {position && (
+          <p className="tabular text-sm text-ink-2">
+            {[chapterLabel(position.chapterNumber, position.chapterName), pageOf(position)?.toLowerCase()].filter(Boolean).join(', ')}. Last read {lastRead(position.updatedAt)}.
+          </p>
         )}
       </div>
 
@@ -136,11 +136,15 @@ function Record({ title, onClose, showClose }: { title: TitleDetail; onClose: ()
 
       <Rating value={title.rating} onChange={(rating) => save({ rating })} />
 
-      <Chapters title={title} />
-
-      <Notes key={title.id} titleId={title.id} saved={title.notes ?? ''} />
-
-      <About title={title} />
+      {detail ? (
+        <>
+          <Chapters title={detail} />
+          <Notes titleId={detail.id} saved={detail.notes ?? ''} />
+          <About title={detail} />
+        </>
+      ) : (
+        <ChaptersSkeleton />
+      )}
 
       <div className="flex flex-wrap gap-3 border-t border-line-soft pt-6">
         <Link to={`/library/${title.id}/edit`} className={buttonClass()}>
@@ -163,7 +167,7 @@ function Record({ title, onClose, showClose }: { title: TitleDetail; onClose: ()
         onConfirm={removeTitle}
       >
         <p>
-          This removes the title, its {plural(title.chapters.length, 'chapter')}, and your reading position from your library. It cannot be
+          This takes the title off your library, with your reading place, rating and notes{title.catalogId === null && ', and deletes its pages'}. It cannot be
           undone.
         </p>
       </ConfirmDialog>
@@ -211,9 +215,22 @@ function Rating({ value, onChange }: { value: number | null; onChange: (value: n
   );
 }
 
+/** The panel holds more than chapters, so a long list starts short and grows when asked. */
+const CHAPTERS_SHOWN = 10;
+const CHAPTERS_MORE = 50;
+
 function Chapters({ title }: { title: TitleDetail }) {
-  const remove = useDeleteChapter(title.id);
+  const remove = useDeleteChapter();
   const [pending, setPending] = useState<ChapterSummary | null>(null);
+  const [wanted, setWanted] = useState('');
+  // A long list starts at the chapter the button above opens, or with the last few when that one is near the end.
+  const [start, setStart] = useState(() =>
+    Math.max(0, Math.min(title.chapters.findIndex(({ id }) => id === title.nextChapterId), title.chapters.length - CHAPTERS_SHOWN)),
+  );
+  const [count, setCount] = useState(CHAPTERS_SHOWN);
+  const found = findChapters(title.chapters, wanted);
+  const from = wanted.trim() ? 0 : start;
+  const earlier = Math.min(from, CHAPTERS_MORE);
 
   const removeChapter = () => {
     if (!pending) return;
@@ -234,17 +251,34 @@ function Chapters({ title }: { title: TitleDetail }) {
         </h3>
       </div>
 
+      {title.chapters.length > CHAPTERS_SHOWN && <ChapterSearch value={wanted} onChange={setWanted} />}
+      {earlier > 0 && (
+        <Button
+          variant="ghost"
+          onClick={() => {
+            setStart(from - earlier);
+            setCount(count + earlier);
+          }}
+        >
+          Show earlier chapters
+        </Button>
+      )}
+
       {title.chapters.length === 0 ? (
         <p className="text-base text-ink-2">No chapters yet. They appear here when a chapter source has them.</p>
+      ) : found.length === 0 ? (
+        <p role="status" className="py-2 text-base text-ink-2">
+          No chapter matches “{wanted.trim()}”. Try its number.
+        </p>
       ) : (
         <ul className="-mx-2 flex flex-col">
-          {title.chapters.map((chapter) => {
+          {found.slice(from, from + count).map((chapter) => {
             // The chapter the reader is in has an exact page; older ones only keep how far they got.
             const here = title.position?.chapterId === chapter.id ? title.position : null;
             const pagesDone = here ? here.pageIndex + 1 : Math.max(1, Math.round((chapter.percent / 100) * chapter.pageCount));
             return (
               <li key={chapter.id} className="flex items-center gap-1 rounded-control hover:bg-raised/60">
-                <Link to={`/read/${chapter.id}`} className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-2 py-2.5">
+                <Link to={`/read/${chapter.id}`} className="grid min-h-11 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-2 py-2.5">
                   <span className="truncate text-base font-semibold">{chapterLabel(chapter.number, chapter.name)}</span>
                   {chapter.read ? (
                     <span className="flex items-center gap-1 text-sm text-ink-2">
@@ -279,6 +313,7 @@ function Chapters({ title }: { title: TitleDetail }) {
           })}
         </ul>
       )}
+      {found.length > from + count && <Button onClick={() => setCount(count + CHAPTERS_MORE)}>Show more chapters</Button>}
 
       <ConfirmDialog
         open={pending !== null}
@@ -376,11 +411,15 @@ function InspectorSkeleton() {
       <Skeleton className="h-12" />
       <Skeleton className="h-10" />
       <Skeleton className="h-9" />
-      <div className="flex flex-col gap-2">
-        {Array.from({ length: 4 }, (_, index) => (
-          <Skeleton key={index} className="h-10" />
-        ))}
-      </div>
+      <ChaptersSkeleton />
     </div>
   );
 }
+
+const ChaptersSkeleton = () => (
+  <div aria-busy="true" aria-label="Loading chapters" className="flex flex-col gap-2">
+    {Array.from({ length: 4 }, (_, index) => (
+      <Skeleton key={index} className="h-10" />
+    ))}
+  </div>
+);

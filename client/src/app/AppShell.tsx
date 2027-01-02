@@ -1,16 +1,20 @@
+import { Fragment } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
-import { Bookmark, Compass, Eye, EyeOff, House, Images, LibraryBig, LogIn, LogOut, Search, Trash2, UserRound } from 'lucide-react';
+import { BookMarked, Compass, Eye, EyeOff, House, Images, LibraryBig, LogIn, LogOut, Search, Trash2, UserRound } from 'lucide-react';
 import { MotionConfig, motion } from 'motion/react';
 import { toast } from 'sonner';
 import { signOut as endSession, useAccount } from '@/lib/auth.ts';
 import { cn } from '@/lib/cn.ts';
+import { usePlaceOnPage } from '@/lib/hooks.ts';
 import { useMature } from '@/lib/mature.ts';
 import { useCatalogHome } from '@/lib/queries.ts';
 import { useSampleTitles } from '@/lib/sample.ts';
+import { openLibraryDrawer } from '@/lib/store.ts';
 import { AccountPromptPopover } from '@/components/AccountPrompt.tsx';
 import { buttonClass } from '@/components/Button.tsx';
 import { SearchBox, Wall } from '@/components/Catalog.tsx';
+import { LibraryDrawer } from '@/components/LibraryDrawer.tsx';
 import { AgeDialog, MatureDialog, useAskMature } from '@/components/MatureDialog.tsx';
 import { ActionMenu, type MenuAction } from '@/components/Overlays.tsx';
 import { EmptyState, Wordmark } from '@/components/States.tsx';
@@ -38,7 +42,6 @@ function useAccountActions(): MenuAction[] {
   };
 
   return [
-    { label: 'Bookmarks', icon: <Bookmark className="size-4" />, onSelect: () => void navigate('/bookmarks') },
     { label: 'Mature series', icon: level ? <Eye className="size-4" /> : <EyeOff className="size-4" />, onSelect: () => askMature() },
     sample.hasSample
       ? { label: 'Remove sample titles', icon: <Trash2 className="size-4" />, onSelect: sample.remove, disabled: sample.removing }
@@ -71,7 +74,7 @@ function ActivePill({ id }: { id: string }) {
 
 /**
  * Navigation from 768px up: one bar floating at the top with the name, the sections, the
- * catalogue search, and the account. Phones get the bar at the bottom instead.
+ * catalogue search, the library drawer, and the account. Phones get the bar at the bottom instead.
  */
 function TopBar() {
   const { user, pending } = useAccount();
@@ -120,6 +123,16 @@ function TopBar() {
               <Search aria-hidden="true" className="size-5" />
             </Link>
           )}
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            title="Continue reading"
+            onClick={() => openLibraryDrawer()}
+            className="pressable flex h-10 items-center gap-2 rounded-full px-2.5 text-base font-semibold whitespace-nowrap text-ink-2 hover:bg-white/10 hover:text-ink xl:pr-4 xl:pl-3"
+          >
+            <BookMarked aria-hidden="true" className="size-5" />
+            <span className="sr-only xl:not-sr-only">Continue</span>
+          </button>
           {user ? (
             <ActionMenu
               actions={actions}
@@ -149,19 +162,30 @@ function BottomNav() {
   return (
     // Floats above the page's foot, clear of the home indicator on phones that have one.
     <nav aria-label="Main" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom,0px))] z-30 md:hidden">
-      <ul className="navbar mx-auto grid h-16 max-w-md grid-cols-4 rounded-full p-1.5">
+      <ul className="navbar mx-auto grid h-16 max-w-md grid-cols-5 rounded-full p-1.5">
         {NAV.map(({ to, label, icon: Icon, end }) => (
-          <li key={to}>
-            <NavLink to={to} end={end} className={({ isActive }) => cn(item, isActive ? 'text-ink' : 'text-ink-2')}>
-              {({ isActive }) => (
-                <>
-                  {isActive && <ActivePill id="bottom-nav" />}
-                  <Icon aria-hidden="true" className={cn('size-5', isActive && 'text-accent')} />
-                  {label}
-                </>
-              )}
-            </NavLink>
-          </li>
+          <Fragment key={to}>
+            {/* In the middle, where the thumb is: the way back into what they were reading. */}
+            {to === '/library' && (
+              <li>
+                <button type="button" aria-haspopup="dialog" onClick={() => openLibraryDrawer()} className={cn(item, 'text-ink-2')}>
+                  <BookMarked aria-hidden="true" className="size-5" />
+                  Continue
+                </button>
+              </li>
+            )}
+            <li>
+              <NavLink to={to} end={end} className={({ isActive }) => cn(item, isActive ? 'text-ink' : 'text-ink-2')}>
+                {({ isActive }) => (
+                  <>
+                    {isActive && <ActivePill id="bottom-nav" />}
+                    <Icon aria-hidden="true" className={cn('size-5', isActive && 'text-accent')} />
+                    {label}
+                  </>
+                )}
+              </NavLink>
+            </li>
+          </Fragment>
         ))}
         <li>
           {signedIn ? (
@@ -191,6 +215,7 @@ function BottomNav() {
 
 export function AppShell() {
   useSessionBoundary();
+  usePlaceOnPage();
   return (
     // Someone who asked their device for less motion gets the bar's mark without the slide.
     <MotionConfig reducedMotion="user">
@@ -207,6 +232,7 @@ export function AppShell() {
           <Outlet />
         </main>
         <BottomNav />
+        <LibraryDrawer />
         <AccountPromptPopover />
         <MatureDialog />
         <AgeDialog />

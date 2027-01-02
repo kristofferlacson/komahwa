@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Bookmark, Heart, LayoutGrid, List, Plus, Search, SlidersHorizontal } from 'lucide-react';
+import { Heart, LayoutGrid, List, Plus, Search, SlidersHorizontal } from 'lucide-react';
 import { BRIEF_GENRES } from '@shared/contract.ts';
-import type { Format, Shelf, ShelfCounts, TitleQuery, TitleSort, TitleSummary } from '@shared/contract.ts';
+import type { Format, Shelf, TitleSummary } from '@shared/contract.ts';
 import { Page } from '@/app/AppShell.tsx';
 import { cn } from '@/lib/cn.ts';
 import { FORMAT_LABEL, MATURITY_LABEL, plural, SHELF_LABEL, SHELVES } from '@/lib/format.ts';
 import { useDebounced, useDocumentTitle, useMediaQuery } from '@/lib/hooks.ts';
+import { findTitles } from '@/lib/library.ts';
+import type { TitleQuery, TitleSort } from '@/lib/library.ts';
 import { useTitles } from '@/lib/queries.ts';
 import { usePrefs } from '@/lib/store.ts';
 import { Button, buttonClass, IconButton } from '@/components/Button.tsx';
@@ -64,7 +66,7 @@ export function Library() {
     );
   };
 
-  // Typing filters the grid without adding a history entry per keystroke.
+  // The grid follows every letter. The address follows once the typing pauses, without a history entry per keystroke.
   useEffect(() => {
     if (settledSearch !== q) update({ q: settledSearch || null }, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -77,13 +79,15 @@ export function Library() {
 
   const query: TitleQuery = {};
   if (isShelf(shelfParam)) query.shelf = shelfParam;
-  if (shelfParam === 'favorites') query.favorite = '1';
+  if (shelfParam === 'favorites') query.favorite = true;
   if (isFormat(format)) query.format = format;
   if (genre) query.genre = genre;
-  if (q) query.q = q;
+  if (search.trim()) query.q = search.trim();
   if (isSort(sort) && sort !== 'recent') query.sort = sort;
 
-  const titles = useTitles(query);
+  const library = useTitles();
+  const all = library.data?.titles;
+  const titles = findTitles(all ?? [], query);
   const filtered = Boolean(query.format || query.genre || query.q);
   // Phones keep format, genre, and sort behind one button, so the covers start higher up.
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -100,21 +104,14 @@ export function Library() {
       <Page className="flex flex-col gap-5">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="display text-3xl sm:text-4xl">Library</h1>
-          <div className="flex flex-wrap gap-3">
-            {/* On a phone the two do not fit side by side, so this one keeps only its icon. */}
-            <Link to="/bookmarks" className={buttonClass({ className: 'max-sm:px-3.5' })}>
-              <Bookmark aria-hidden="true" className="size-4" />
-              <span className="max-sm:sr-only">Bookmarks</span>
-            </Link>
-            {/* Neutral here: with a title open, "Continue reading" is the one amber button on screen. */}
-            <Link to="/browse" className={buttonClass()}>
-              <Plus aria-hidden="true" className="size-4" />
-              Add from the catalogue
-            </Link>
-          </div>
+          {/* Neutral here: with a title open, "Continue reading" is the one amber button on screen. */}
+          <Link to="/browse" className={buttonClass()}>
+            <Plus aria-hidden="true" className="size-4" />
+            Add from the catalogue
+          </Link>
         </header>
 
-        <ShelfTabs counts={titles.data?.counts} active={shelfParam} params={params} />
+        <ShelfTabs titles={all} active={shelfParam} params={params} />
 
         <div className="flex flex-wrap items-center gap-3">
           <label className="relative min-w-0 flex-1 basis-full sm:basis-56">
@@ -178,13 +175,15 @@ export function Library() {
           </div>
         </div>
 
-        {titles.isPending ? (
-          <GridSkeleton />
-        ) : titles.isError ? (
-          <ErrorState error={titles.error} onRetry={() => void titles.refetch()} />
-        ) : titles.data.titles.length === 0 ? (
+        {!all ? (
+          library.error ? (
+            <ErrorState error={library.error} onRetry={() => void library.refetch()} />
+          ) : (
+            <GridSkeleton />
+          )
+        ) : titles.length === 0 ? (
           <NoTitles
-            libraryEmpty={titles.data.counts.all === 0}
+            libraryEmpty={all.length === 0}
             filtered={filtered}
             shelf={shelfParam}
             onClear={() => {
@@ -194,14 +193,14 @@ export function Library() {
           />
         ) : view === 'grid' ? (
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.25rem,1fr))] gap-x-4 gap-y-7 sm:grid-cols-[repeat(auto-fill,minmax(9.25rem,1fr))] sm:gap-x-5">
-            {titles.data.titles.map((title) => (
+            {titles.map((title) => (
               <li key={title.id}>
                 <GridCard title={title} selected={title.id === selectedId} onSelect={() => select(title.id === selectedId ? null : title.id)} />
               </li>
             ))}
           </ul>
         ) : (
-          <TitleList titles={titles.data.titles} selectedId={selectedId} onSelect={(id) => select(id === selectedId ? null : id)} />
+          <TitleList titles={titles} selectedId={selectedId} onSelect={(id) => select(id === selectedId ? null : id)} />
         )}
       </Page>
 
@@ -221,16 +220,17 @@ export function Library() {
 }
 
 interface ShelfTabsProps {
-  counts: ShelfCounts | undefined;
+  /** The whole library, or nothing while it loads. */
+  titles: TitleSummary[] | undefined;
   active: string | null;
   params: URLSearchParams;
 }
 
-function ShelfTabs({ counts, active, params }: ShelfTabsProps) {
+function ShelfTabs({ titles, active, params }: ShelfTabsProps) {
   const tabs: { key: string | null; label: string; count: number | undefined }[] = [
-    { key: null, label: 'All', count: counts?.all },
-    ...SHELVES.map((shelf) => ({ key: shelf as string, label: SHELF_LABEL[shelf], count: counts?.[shelf] })),
-    { key: 'favorites', label: 'Favorites', count: counts?.favorites },
+    { key: null, label: 'All', count: titles?.length },
+    ...SHELVES.map((shelf) => ({ key: shelf as string, label: SHELF_LABEL[shelf], count: titles?.filter((title) => title.shelf === shelf).length })),
+    { key: 'favorites', label: 'Favorites', count: titles?.filter((title) => title.favorite).length },
   ];
   const hrefFor = (key: string | null) => {
     const next = new URLSearchParams(params);

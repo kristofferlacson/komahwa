@@ -1,52 +1,24 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
-import { Bookmark, BookOpen, Check, ChevronLeft, ChevronRight, House, List, Maximize, Minimize, Pause, Play } from 'lucide-react';
+import { Link, Navigate, useParams } from 'react-router';
+import { BookOpen, Check, ChevronLeft, ChevronRight, House, List, Maximize, Minimize, Pause, Play } from 'lucide-react';
 import { toast } from 'sonner';
-import { useQueryClient } from '@tanstack/react-query';
 import type { ChapterDetail } from '@shared/contract.ts';
 import type { ReactNode } from 'react';
-import { Page } from '@/app/AppShell.tsx';
-import { api, ApiError, errorMessage } from '@/lib/api.ts';
+import { api, ApiError } from '@/lib/api.ts';
 import { cn } from '@/lib/cn.ts';
 import { chapterLabel, chapterNumber } from '@/lib/format.ts';
 import { useDocumentTitle } from '@/lib/hooks.ts';
 import { useAccount } from '@/lib/auth.ts';
-import { keys, useBookmarks, useCatalogChapter, useCatalogChapters, useChapter, useReadyChapter, useSetBookmark, useTitle } from '@/lib/queries.ts';
+import { refreshLibrary, showPlace, useCatalogChapter, useCatalogChapters, useChapter, useReadyChapter, useSourcePick, useTitle } from '@/lib/queries.ts';
 import { Button, buttonClass } from '@/components/Button.tsx';
 import { TextField } from '@/components/Field.tsx';
 import { InspectorDrawer } from '@/components/Overlays.tsx';
 import { PageStrip } from '@/components/PageStrip.tsx';
 import { ErrorState, Skeleton } from '@/components/States.tsx';
 
-/** "Read this title": resumes where the reader stopped, or opens the first chapter. */
-export function ReadTitle() {
-  const { titleId = '' } = useParams();
-  const query = useTitle(titleId);
-
-  if (query.isPending) {
-    return (
-      <Page>
-        <Skeleton className="h-64 max-w-2xl" />
-      </Page>
-    );
-  }
-  if (query.isError) {
-    return (
-      <Page>
-        <ErrorState error={query.error} onRetry={() => void query.refetch()} />
-      </Page>
-    );
-  }
-  const title = query.data.title;
-  const chapterId = title.position?.chapterId ?? title.chapters[0]?.id;
-  return <Navigate to={chapterId ? `/read/${chapterId}` : `/library?title=${title.id}`} replace />;
-}
-
 export function Read() {
   const { chapterId = '' } = useParams();
-  // A bookmark opens its chapter on its page: "?page=5" is the fifth page.
-  const page = Number(useSearchParams()[0].get('page'));
-  return <Opened query={useChapter(chapterId)} startAt={Number.isInteger(page) && page > 0 ? page - 1 : undefined} />;
+  return <Opened query={useChapter(chapterId)} />;
 }
 
 /** A chapter opened straight from the catalogue, without an account. Nothing about it is saved. */
@@ -56,14 +28,14 @@ export function ReadCatalog() {
   const titlePath = `/title/${catalogId}`;
   const query = useCatalogChapter(catalogId, number, !pending && !signedIn);
   // A signed-in reader's place is kept in their library, so they open chapters from the title's page.
-  if (signedIn) return <Navigate to={titlePath} replace />;
+  if (signedIn && !pending) return <Navigate to={titlePath} replace />;
   // That page also asks the reader's age before a mature title opens.
   if (query.error instanceof ApiError && query.error.code === 'MATURE_HIDDEN') return <Navigate to={titlePath} replace />;
   return <Opened query={query} guest={titlePath} />;
 }
 
-/** The chapter once it has arrived, or what stands in for it. `guest` is the title's page, for a chapter read without an account. `startAt` is the page to open on instead of the saved one. */
-function Opened({ query, guest, startAt }: { query: ReturnType<typeof useChapter>; guest?: string; startAt?: number }) {
+/** The chapter once it has arrived, or what stands in for it. `guest` is the title's page, for a chapter read without an account. */
+function Opened({ query, guest }: { query: ReturnType<typeof useChapter>; guest?: string }) {
   // Full screen belongs to reading. This stays mounted from chapter to chapter, so it is only given back on the way out.
   useEffect(() => () => void (document.fullscreenElement && document.exitFullscreen().catch(() => undefined)), []);
   if (query.isPending) {
@@ -88,7 +60,7 @@ function Opened({ query, guest, startAt }: { query: ReturnType<typeof useChapter
       </div>
     );
   }
-  return <Reader key={query.data.chapter.id} chapter={query.data.chapter} guest={guest !== undefined} startAt={startAt} onReload={() => void query.refetch()} />;
+  return <Reader key={query.data.chapter.id} chapter={query.data.chapter} guest={guest !== undefined} onReload={() => void query.refetch()} />;
 }
 
 /** A chapter that can be moved to: the reader's own, or one straight from the chapter source. */
@@ -103,7 +75,8 @@ interface ChapterChoice {
 function useTitleNav(chapter: ChapterDetail, guest: boolean) {
   // A guest's chapter is named by its number and its title by its catalogue id (see the contract).
   const mine = useTitle(guest ? null : chapter.titleId);
-  const source = useCatalogChapters(guest ? Number(chapter.titleId) : 0, guest);
+  const catalog = guest ? Number(chapter.titleId) : 0;
+  const source = useCatalogChapters(catalog, useSourcePick(catalog), guest);
   const catalogId = guest ? chapter.titleId : mine.data?.title.catalogId;
   const chapters: ChapterChoice[] = guest
     ? (source.data?.chapters ?? []).map(({ number, name }) => ({ id: String(number), number, name, read: false }))
@@ -124,35 +97,16 @@ function useTitleNav(chapter: ChapterDetail, guest: boolean) {
  * of icons (home, the title's details, chapters, full screen, auto-scroll). They step aside on the
  * way down the page and come back on the way up, or on a tap.
  */
-function Reader({ chapter, guest, startAt, onReload }: { chapter: ChapterDetail; guest: boolean; startAt?: number; onReload: () => void }) {
+function Reader({ chapter, guest, onReload }: { chapter: ChapterDetail; guest: boolean; onReload: () => void }) {
   useDocumentTitle(`${chapter.titleName}, ${chapterLabel(chapter.number)}`);
   const { chapters, list, detailsPath, chapterPath } = useTitleNav(chapter, guest);
-  const client = useQueryClient();
   const pages = chapter.pages;
   const lastIndex = Math.max(0, pages.length - 1);
-  const startIndex = Math.min(startAt ?? chapter.position?.pageIndex ?? 0, lastIndex);
+  const startIndex = Math.min(chapter.position?.pageIndex ?? 0, lastIndex);
 
   const [current, setCurrent] = useState(startIndex);
   const [barsHidden, setBarsHidden] = useState(false);
   const [picking, setPicking] = useState(false);
-  const navigate = useNavigate();
-  const marks = useBookmarks(!guest);
-  const setMark = useSetBookmark();
-  const saved = marks.data?.bookmarks.some((mark) => mark.chapterId === chapter.id && mark.pageIndex === current) ?? false;
-  // While a press is on its way to the server, the button already shows what was asked for.
-  const marked = setMark.isPending && setMark.variables.pageIndex === current ? setMark.variables.on : saved;
-  const toggleMark = () => {
-    // Bookmarks are kept with the account, and a guest's chapter is not in anyone's library.
-    if (guest) return void toast('Bookmarks need an account.', { action: { label: 'Sign in', onClick: () => void navigate('/sign-in', { state: { from: detailsPath } }) } });
-    const page = current + 1;
-    setMark.mutate(
-      { chapterId: chapter.id, pageIndex: current, on: !marked },
-      {
-        onSuccess: (_done, { on }) => on && toast(`Page ${page} bookmarked.`, { action: { label: 'See bookmarks', onClick: () => void navigate('/bookmarks') } }),
-        onError: (error) => toast.error(errorMessage(error)),
-      },
-    );
-  };
   const [failed, setFailed] = useState<ReadonlySet<number>>(new Set());
   const pageNodes = useRef<(HTMLElement | null)[]>([]);
   const endNode = useRef<HTMLDivElement>(null);
@@ -254,10 +208,11 @@ function Reader({ chapter, guest, startAt, onReload }: { chapter: ChapterDetail;
       const state = latest.current;
       const seconds = Math.min(120, state.seconds);
       state.seconds -= seconds;
+      showPlace(chapter, state.pageIndex, state.completed);
       return api
         .saveProgress(
           chapter.id,
-          { pageIndex: state.pageIndex, scrollRatio: state.scrollRatio, completed: state.completed, secondsDelta: seconds },
+          { pageIndex: state.pageIndex, pageCount: chapter.pages.length, scrollRatio: state.scrollRatio, completed: state.completed, secondsDelta: seconds },
           keepalive,
         )
         .catch(() => {
@@ -265,7 +220,7 @@ function Reader({ chapter, guest, startAt, onReload }: { chapter: ChapterDetail;
           state.seconds += seconds;
         });
     },
-    [chapter.id, guest],
+    [chapter, guest],
   );
 
   // Save shortly after the page changes, so quick scrolling does not flood the server.
@@ -289,17 +244,10 @@ function Reader({ chapter, guest, startAt, onReload }: { chapter: ChapterDetail;
       window.clearInterval(tick);
       window.clearInterval(heartbeat);
       document.removeEventListener('visibilitychange', onHide);
-      // Leaving the reader: store the position, then let Home, Library and the title's page pick it up.
-      void save(true).then(() =>
-        Promise.all([
-          client.invalidateQueries({ queryKey: keys.home }),
-          client.invalidateQueries({ queryKey: keys.allTitles }),
-          client.invalidateQueries({ queryKey: keys.title(chapter.titleId) }),
-          client.invalidateQueries({ queryKey: ['catalog-link'] }),
-        ]),
-      );
+      // Leaving the reader: store the position, then let Home, Library and the title's page read what it comes to.
+      if (!guest) void save(true).then(refreshLibrary);
     };
-  }, [save, client, chapter.titleId]);
+  }, [save, guest]);
 
   const screen = useFullscreen();
   // Auto-scroll: the page moves on by itself at a reading pace until it is tapped or the chapter ends.
@@ -496,9 +444,6 @@ function Reader({ chapter, guest, startAt, onReload }: { chapter: ChapterDetail;
           </RailItem>
           <RailItem label="Chapters" onClick={openPicker}>
             <List aria-hidden="true" className="size-5" />
-          </RailItem>
-          <RailItem label="Bookmark this page" on={marked} onClick={toggleMark}>
-            <Bookmark aria-hidden="true" className={cn('size-5', marked && 'fill-current')} />
           </RailItem>
           {screen.can && (
             <RailItem label="Full screen" on={screen.on} onClick={screen.toggle}>

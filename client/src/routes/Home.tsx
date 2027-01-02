@@ -2,17 +2,20 @@ import { useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { CATALOG_GENRES } from '@shared/contract.ts';
-import type { CatalogHomeResponse, CatalogTitle, Format, HomeResponse, TitleSummary } from '@shared/contract.ts';
+import type { CatalogHomeResponse, CatalogTitle, Format, Shelf, TitleSummary } from '@shared/contract.ts';
 import { Page } from '@/app/AppShell.tsx';
 import { useAccount } from '@/lib/auth.ts';
 import { catalogFacts, catalogMeta, useAddToLibrary, useLibraryIndex } from '@/lib/catalog.ts';
 import type { AddToLibrary } from '@/lib/catalog.ts';
 import { cn } from '@/lib/cn.ts';
-import { chapterNumber, firstName, FORMAT_LABEL, greeting, lastRead, MATURITY_LABEL, readingTime, SHELF_LABEL } from '@/lib/format.ts';
+import { chapterNumber, firstName, FORMAT_LABEL, greeting, lastRead, pageOf, readingTime, SHELF_LABEL } from '@/lib/format.ts';
 import { useDocumentTitle } from '@/lib/hooks.ts';
-import { useCatalogHome, useHome, useReadyChapter } from '@/lib/queries.ts';
+import { unfinished } from '@/lib/library.ts';
+import { shows, useMature } from '@/lib/mature.ts';
+import { useCatalogHome, useReadyChapter, useTitles } from '@/lib/queries.ts';
 import { buttonClass } from '@/components/Button.tsx';
 import { Art, CatalogNote, FactLine, LibraryAction, PillChoice, pillClass, Poster, PosterShelf, Rating, SearchBox, ShelfArrows, titlePath, useShelfScroll, Wall } from '@/components/Catalog.tsx';
+import { ContinueRow } from '@/components/ContinueRow.tsx';
 import { Cover, MatureMark } from '@/components/Cover.tsx';
 import { PageStrip } from '@/components/PageStrip.tsx';
 import { ErrorState, Skeleton, Wordmark } from '@/components/States.tsx';
@@ -32,19 +35,20 @@ export function Home() {
   useDocumentTitle('Home');
   const { user, signedIn, pending } = useAccount();
   const catalog = useCatalogHome();
-  const personal = useHome(signedIn);
+  const titles = useTitles();
+  const { level } = useMature();
   const library = useLibraryIndex();
-  const { add, addingId } = useAddToLibrary();
+  const add = useAddToLibrary();
 
   const name = firstName(user?.name ?? '');
   const hello = `${greeting()}${name ? `, ${name}` : ''}`;
-  const reading = signedIn ? (personal.data?.continueReading ?? []).filter((title) => title.position) : [];
-  const [lead, ...rest] = reading.slice(0, 3);
-  useReadyChapter(lead?.position?.chapterId);
-  const overview = signedIn ? personal.data?.overview : undefined;
+  const mine = (signedIn && titles.data?.titles) || [];
+  // Home leaves out titles more mature than the reader chose to see. Those stay in the library.
+  const [lead, ...rest] = unfinished(mine.filter((title) => shows(level, title.maturity))).slice(0, 3);
+  useReadyChapter(lead?.nextChapterId);
   // What leads the page depends on whether the reader has something to go back to. The hero and
   // the catalogue wait for that answer, so the page never opens one way and then rearranges itself.
-  const settling = pending || (signedIn && personal.isPending);
+  const settling = signedIn ? titles.isPending : pending;
 
   return (
     <>
@@ -87,16 +91,16 @@ export function Home() {
           <ErrorState error={catalog.error} onRetry={() => void catalog.refetch()} />
         ) : (
           <>
-            <Trending titles={catalog.data.trending} library={library} onAdd={add} addingId={addingId} startOpen={!lead} />
-            <Popular data={catalog.data} library={library} onAdd={add} addingId={addingId} />
+            <Trending titles={catalog.data.trending} library={library} onAdd={add} startOpen={!lead} />
+            <Popular data={catalog.data} library={library} onAdd={add} />
             <Lists data={catalog.data} />
             <Genres />
           </>
         )}
 
-        {overview && overview.totalTitles > 0 && (
+        {mine.length > 0 && (
           <Section title="Your reading">
-            <Overview overview={overview} />
+            <Overview titles={mine} />
           </Section>
         )}
 
@@ -175,7 +179,7 @@ function ResumeLead({ title }: { title: TitleSummary }) {
   if (!position) return null;
   const to = `/read/${position.chapterId}`;
   const chapter = chapterNumber(position.chapterNumber);
-  const page = `Page ${position.pageIndex + 1} of ${position.pageCount}`;
+  const page = pageOf(position);
   return (
     <article
       aria-labelledby="resume-name"
@@ -190,9 +194,9 @@ function ResumeLead({ title }: { title: TitleSummary }) {
           {title.name}
         </h2>
         <p className="tabular mt-2 text-md text-ink-2">
-          Chapter {chapter} · {page} · Last read {lastRead(position.updatedAt)}
+          {[`Chapter ${chapter}`, page, `Last read ${lastRead(position.updatedAt)}`].filter(Boolean).join(' · ')}
         </p>
-        <PageStrip className="mt-4 max-w-md" total={position.pageCount} done={position.pageIndex + 1} label={page} />
+        <PageStrip className="mt-4 max-w-md" total={position.pageCount} done={position.pageIndex + 1} label={page ?? 'Just started'} />
       </div>
       <div className="col-span-2 flex flex-col gap-3 xs:flex-row sm:col-span-1 sm:col-start-2">
         <Link to={to} className={buttonClass({ variant: 'primary', size: 'lg' })}>
@@ -206,33 +210,9 @@ function ResumeLead({ title }: { title: TitleSummary }) {
   );
 }
 
-function ContinueRow({ title }: { title: TitleSummary }) {
-  const position = title.position;
-  if (!position) return null;
-  return (
-    <Link to={`/read/${position.chapterId}`} className="pressable grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-4 rounded-control p-2 hover:bg-layer">
-      <Cover src={title.coverUrl} name={title.name} isSample={false} />
-      <div className="min-w-0">
-        <p className="truncate text-md font-semibold">{title.name}</p>
-        <p className="tabular truncate text-base text-ink-2">
-          {[MATURITY_LABEL[title.maturity], `Chapter ${chapterNumber(position.chapterNumber)}`, `Page ${position.pageIndex + 1} of ${position.pageCount}`, lastRead(position.updatedAt)].filter(Boolean).join(' · ')}
-        </p>
-        <PageStrip
-          className="mt-2.5"
-          max={24}
-          total={position.pageCount}
-          done={position.pageIndex + 1}
-          label={`Page ${position.pageIndex + 1} of ${position.pageCount}`}
-        />
-      </div>
-    </Link>
-  );
-}
-
 interface CatalogActions {
   library: Map<number, TitleSummary>;
   onAdd: AddToLibrary;
-  addingId: number | null;
 }
 
 /**
@@ -243,7 +223,7 @@ interface CatalogActions {
  * The stage keeps one height whatever title it shows (the name and the summary are clamped), so
  * the page under it holds still while the reader goes through the ranking.
  */
-function Trending({ titles, library, onAdd, addingId, startOpen }: { titles: CatalogTitle[]; startOpen: boolean } & CatalogActions) {
+function Trending({ titles, library, onAdd, startOpen }: { titles: CatalogTitle[]; startOpen: boolean } & CatalogActions) {
   const shelf = useShelfScroll();
   // Undefined until the reader chooses. Until then the first title is open, unless their own
   // reading already leads the page.
@@ -364,7 +344,7 @@ function Trending({ titles, library, onAdd, addingId, startOpen }: { titles: Cat
 
               <div className="mt-1 flex flex-col gap-3">
                 <div className="flex flex-wrap gap-3">
-                  <LibraryAction title={title} entry={entry} adding={addingId === title.id} onAdd={onAdd} />
+                  <LibraryAction title={title} entry={entry} onAdd={onAdd} />
                   <Link to={titlePath(title.id)} className={buttonClass({ size: 'lg' })}>
                     Details
                   </Link>
@@ -411,7 +391,7 @@ function Join() {
 }
 
 /** One shelf, two formats: the switch changes what the shelf holds instead of stacking a second row. */
-function Popular({ data, library, onAdd, addingId }: { data: CatalogHomeResponse } & CatalogActions) {
+function Popular({ data, library, onAdd }: { data: CatalogHomeResponse } & CatalogActions) {
   const [format, setFormat] = useState<Format>('MANGA');
   const titles = format === 'MANGA' ? data.popularManga : data.popularManhwa;
   const shelf = useShelfScroll();
@@ -444,7 +424,7 @@ function Popular({ data, library, onAdd, addingId }: { data: CatalogHomeResponse
       <PosterShelf key={format} shelf={shelf} label={`Most popular ${FORMAT_LABEL[format].toLowerCase()}`}>
         {titles.map((title) => (
           <li key={title.id}>
-            <Poster title={title} meta={catalogMeta(title, ['year'])} inLibrary={library.has(title.id)} adding={addingId === title.id} onAdd={onAdd} />
+            <Poster title={title} meta={catalogMeta(title, ['year'])} inLibrary={library.has(title.id)} onAdd={onAdd} />
           </li>
         ))}
       </PosterShelf>
@@ -534,21 +514,23 @@ function Genres() {
   );
 }
 
-function Overview({ overview }: { overview: HomeResponse['overview'] }) {
+function Overview({ titles }: { titles: TitleSummary[] }) {
+  const on = (shelf: Shelf) => titles.filter((title) => title.shelf === shelf).length;
+  const sum = (key: 'chaptersRead' | 'secondsRead') => titles.reduce((total, title) => total + title[key], 0);
   // A figure that is still zero says nothing, so a new reader is not shown a row of noughts.
   const items = [
-    { label: 'Titles in library', count: overview.totalTitles, value: overview.totalTitles.toLocaleString() },
-    { label: 'Currently reading', count: overview.reading, value: overview.reading.toLocaleString() },
-    { label: 'Completed titles', count: overview.completed, value: overview.completed.toLocaleString() },
-    { label: 'Chapters read', count: overview.chaptersRead, value: overview.chaptersRead.toLocaleString() },
-    { label: 'Time spent reading', count: overview.secondsRead, value: readingTime(overview.secondsRead) },
+    { label: 'Titles in library', count: titles.length },
+    { label: 'Currently reading', count: on('READING') },
+    { label: 'Completed titles', count: on('COMPLETED') },
+    { label: 'Chapters read', count: sum('chaptersRead') },
+    { label: 'Time spent reading', count: sum('secondsRead'), show: readingTime },
   ].filter((item) => item.count > 0);
   return (
     <dl className="flex flex-wrap gap-x-12 gap-y-5">
       {items.map((item) => (
         <div key={item.label} className="flex flex-col-reverse gap-0.5">
           <dt className="text-base text-ink-2">{item.label}</dt>
-          <dd className="tabular text-2xl font-title">{item.value}</dd>
+          <dd className="tabular text-2xl font-title">{item.show ? item.show(item.count) : item.count.toLocaleString()}</dd>
         </div>
       ))}
     </dl>

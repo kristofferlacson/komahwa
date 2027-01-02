@@ -1,6 +1,9 @@
-import type { MatureLevel } from '@shared/contract.ts';
+import type { MatureLevel, Maturity } from '@shared/contract.ts';
 import { useAccount } from './auth.ts';
 import { useGuestMature, usePrefs } from './store.ts';
+
+/** Whether a title this mature is shown to someone who chose to go this far. */
+export const shows = (level: MatureLevel | undefined, maturity: Maturity) => maturity === 'general' || level === 'explicit' || level === maturity;
 
 /**
  * How far past general titles whoever is using Komahwa chose to go, and the way to change it.

@@ -9,7 +9,7 @@ const TIMEOUT_MS = 10_000;
 const MAX_CACHED = 300;
 
 export interface SourceChapter {
-  /** Names the chapter at its source: a bare id at MangaDex, `asura:<series>:<number>` at Asura Scans, `lagoon:<page>` at Lagoon Scans, `weebcentral:<id>` at Weeb Central, `manga18fx:<series>:<chapter>` at manga18fx. */
+  /** Names the chapter at its source: a bare id at MangaDex, `asura:<series>:<number>` at Asura Scans, `lagoon:<page>` at Lagoon Scans, `weebcentral:<id>` at Weeb Central, `mangatown:<series>:<chapter>` at MangaTown, `manga18fx:<series>:<chapter>` at manga18fx. */
   id: string;
   number: number;
   name: string | null;
@@ -42,11 +42,13 @@ export interface SourceListing {
   chapters: SourceChapter[];
   /** Chapters the source only links to on a publisher's own site. */
   externalCount: number;
+  /** True when what it has are whole volumes. Their numbers are not those of chapters, so the two are never put together. */
+  volumes?: boolean;
 }
 
 export interface SourcePage {
-  /** The image at the source. Never given to browsers: they get the page through `pageImage`. */
-  url: string;
+  /** The image at the source, or what finds it there. Never given to browsers: they get the page through `pageImage`. */
+  url: string | (() => Promise<string>);
   /** Pixels, or 0 when the source does not say. */
   width: number;
   height: number;

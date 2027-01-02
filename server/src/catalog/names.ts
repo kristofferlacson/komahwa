@@ -23,6 +23,8 @@ export interface Series {
   titles?: { language?: string | null; title?: string | null }[] | null;
   source?: { anilist?: { id?: number | null } | null } | null;
   tags?: string[] | null;
+  /** How many chapters are out, as far as it knows. */
+  total_chapters?: string | null;
 }
 
 /** One answer, or null when MangaBaka has nothing there. Anything else that goes wrong is thrown, so it is not remembered. */

@@ -31,7 +31,6 @@ model User {
   libraryEntries LibraryEntry[]
   imports        ImportedFile[]
   pages          Page[]
-  progress       ReadingProgress[]
   bookmarks      Bookmark[]
 
   @@unique([email])
@@ -123,11 +122,12 @@ enum ImportKind {
   PDF
 }
 
-/// A series in one account's library. Titles are private to their owner.
+/// A series, kept once and shared by every account that has it in its library.
 model Title {
   id                String            @id @default(uuid())
-  ownerId           String
-  owner             User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  /// Null for a shared series. An owner makes it private to that account: its pages are stored here, from before 2027.
+  ownerId           String?
+  owner             User?             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   name              String
   format            Format
   publicationStatus PublicationStatus @default(UNKNOWN)
@@ -143,23 +143,20 @@ model Title {
   isSample          Boolean           @default(false)
   /// Which demo title this is, so creating the samples twice never duplicates one.
   sampleKey         String?
-  /// The catalogue entry (AniList id) this title was added from. Null for titles made by hand or by import.
-  catalogId         Int?
-  /// The catalogue's cover image address, shown until the reader sets a cover of their own.
+  /// The series' entry in the catalogue (AniList id). Null for a private title.
+  catalogId         Int?              @unique
+  /// The catalogue's cover image address.
   externalCoverUrl  String?
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 
   libraryEntries LibraryEntry[]
   chapters       Chapter[]
-  progress       ReadingProgress[]
 
   @@unique([ownerId, sampleKey])
-  @@index([ownerId, catalogId])
-  @@index([ownerId, createdAt])
 }
 
-/// How one account files a title: shelf, favorite, rating, notes. (The brief's "UserLibrary".)
+/// Everything one account keeps about a series: shelf, favorite, rating, notes, and its own changes. (The brief's "UserLibrary".)
 model LibraryEntry {
   id        String   @id @default(uuid())
   userId    String
@@ -171,11 +168,16 @@ model LibraryEntry {
   /// Personal rating, 1-10.
   rating    Int?
   notes     String?
+  /// The chapter source the reader chose for the series, by its key. Null reads each chapter where it was found.
+  source    String?
+  /// The details the reader changed, by field name. They are shown over the series' own.
+  edits     Json     @default("{}")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  progress ReadingProgress[]
+
   @@unique([userId, titleId])
-  @@index([userId, shelf])
   @@index([titleId])
 }
 
@@ -257,7 +259,8 @@ model ImportedFile {
   @@index([status])
 }
 
-/// A page one account marked to come back to. A page can be marked once per account.
+/// A page one account marked to come back to. Bookmarks were removed on 2027-01-02; the table stays
+/// until its owner says the rows may go.
 model Bookmark {
   id        String   @id @default(uuid())
   userId    String
@@ -272,28 +275,28 @@ model Bookmark {
   @@index([userId, createdAt])
 }
 
+/// How far one account is in a chapter. It belongs to the library entry, and goes with it.
 model ReadingProgress {
-  id          String    @id @default(uuid())
+  id          String       @id @default(uuid())
   userId      String
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  chapterId   String
-  chapter     Chapter   @relation(fields: [chapterId], references: [id], onDelete: Cascade)
   /// Copied from the chapter so a title's progress can be read without a join.
   titleId     String
-  title       Title     @relation(fields: [titleId], references: [id], onDelete: Cascade)
+  entry       LibraryEntry @relation(fields: [userId, titleId], references: [userId, titleId], onDelete: Cascade)
+  chapterId   String
+  chapter     Chapter      @relation(fields: [chapterId], references: [id], onDelete: Cascade)
   /// Zero-based page the reader was on.
-  pageIndex   Int       @default(0)
+  pageIndex   Int          @default(0)
+  /// How many pages the chapter had for them: that can differ from one source to the next.
+  pageCount   Int?
   /// 0-1 scroll position inside the chapter, for vertical reading.
-  scrollRatio Float     @default(0)
+  scrollRatio Float        @default(0)
   /// Set the first time the reader reaches the last page.
   completedAt DateTime?
-  secondsRead Int       @default(0)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  secondsRead Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 
   @@unique([userId, chapterId])
   @@index([userId, titleId])
-  @@index([userId, updatedAt])
   @@index([chapterId])
-  @@index([titleId])
 }

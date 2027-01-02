@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
-import { QueryClient, queryOptions, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { BookmarkListResponse, CatalogLinkResponse, CatalogQuery, CatalogTitle, CatalogTitleResponse, MatureLevel, TitlePatch, TitleQuery, TitleResponse } from '@shared/contract.ts';
+import { QueryClient, queryOptions, useInfiniteQuery, useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { CatalogQuery, CatalogTitle, CatalogTitleResponse, ChapterDetail, MatureLevel, TitleDetail, TitleListResponse, TitlePatch, TitleResponse } from '@shared/contract.ts';
 import { api, ApiError } from './api.ts';
+import { useAccount } from './auth.ts';
+import { forgetVisit, lastVisit } from './lastVisit.ts';
 import { useMature } from './mature.ts';
 import { usePrefs } from './store.ts';
 
@@ -13,16 +15,15 @@ export const queryClient = new QueryClient({
       // A missing record or an expired session will not fix itself on retry.
       retry: (failures, error) => !(error instanceof ApiError && error.status >= 400 && error.status < 500) && failures < 2,
     },
+    // A change that cannot be saved says so at once. It does not wait, unseen, for the connection to come back.
+    mutations: { networkMode: 'always' },
   },
 });
 
 export const keys = {
-  home: ['home'] as const,
-  titles: (query: TitleQuery) => ['titles', query] as const,
-  allTitles: ['titles'] as const,
+  titles: ['titles'] as const,
   title: (id: string) => ['title', id] as const,
   chapter: (id: string) => ['chapter', id] as const,
-  bookmarks: ['bookmarks'] as const,
   // Everything under 'catalog' is public, and the same for everyone who chose to see as much of it ('mature').
   catalogHome: (mature?: MatureLevel) => ['catalog', 'home', mature ?? null] as const,
   catalogSuggestions: (q: string, mature?: MatureLevel) => ['catalog', 'suggest', q, mature ?? null] as const,
@@ -30,8 +31,6 @@ export const keys = {
   catalogTitle: (id: number, mature?: MatureLevel) => ['catalog', 'title', id, mature ?? null] as const,
   catalogChapters: (id: number, source?: string, mature?: MatureLevel) => ['catalog', 'chapters', id, source ?? null, mature ?? null] as const,
   catalogChapter: (id: string, number: string, source?: string, mature?: MatureLevel) => ['catalog', 'chapter', id, number, source ?? null, mature ?? null] as const,
-  /** The reader's own library title for a catalogue entry. Personal, so not under 'catalog'. */
-  catalogLink: (catalogId: number, source?: string) => ['catalog-link', catalogId, source ?? null] as const,
 };
 
 const SHARED_KEYS = new Set<unknown>(['catalog']);
@@ -44,31 +43,40 @@ const SHARED_KEYS = new Set<unknown>(['catalog']);
 export function forgetAccountData() {
   queryClient.removeQueries({ predicate: (query) => !SHARED_KEYS.has(query.queryKey[0]) });
   queryClient.getMutationCache().clear();
+  forgetVisit();
 }
 
-/** The reader's own Home data. Off for visitors, who have none. */
-export function useHome(enabled = true) {
-  const { level } = useMature();
-  return useQuery({ queryKey: [...keys.home, level ?? null], queryFn: () => api.home(level), enabled });
-}
-
-export function useTitles(query: TitleQuery, enabled = true) {
+/**
+ * The reader's whole library, in one list. Home, Library, the drawer and the marks on covers all show
+ * this one, so it is asked for once, and until the answer is there it is as the last visit left it.
+ * Off for visitors, who have none.
+ */
+export function useTitles() {
+  const { signedIn, pending } = useAccount();
   return useQuery({
-    queryKey: keys.titles(query),
-    queryFn: () => api.titles(query),
-    enabled,
-    // Keep the previous shelf on screen while the next one loads, so the grid does not blank.
-    placeholderData: (previous) => previous,
+    queryKey: keys.titles,
+    queryFn: api.titles,
+    enabled: signedIn && !pending,
+    initialData: () => {
+      const visit = lastVisit();
+      return visit ? { titles: visit.titles } : undefined;
+    },
+    initialDataUpdatedAt: 0,
   });
 }
 
-export function useTitle(id: string | null) {
-  return useQuery({
-    queryKey: keys.title(id ?? ''),
-    queryFn: () => api.title(id as string),
-    enabled: id !== null,
+const titleQuery = (id: string) =>
+  queryOptions({
+    queryKey: keys.title(id),
+    queryFn: async () => {
+      const answer = await api.title(id);
+      // Opening a title can turn up new chapters. The library's list gets to know of them too.
+      showTitle(id, answer.title);
+      return answer;
+    },
   });
-}
+/** A library title in full, with its chapters. */
+export const useTitle = (id: string | null) => useQuery({ ...titleQuery(id ?? ''), enabled: id !== null });
 
 // Nothing about a chapter changes while it is open, so it is only fetched again when the reader asks.
 const chapterQuery = (id: string) => queryOptions({ queryKey: keys.chapter(id), queryFn: () => api.chapter(id), staleTime: 0, refetchOnWindowFocus: false });
@@ -83,29 +91,7 @@ const catalogChapterQuery = (catalogId: string, number: string, source?: string,
 
 export const useChapter = (id: string) => useQuery(chapterQuery(id));
 
-/** The pages the reader marked, newest first. */
-export function useBookmarks(enabled = true) {
-  return useQuery({ queryKey: keys.bookmarks, queryFn: api.bookmarks, enabled });
-}
-
-/** Marks a page (`on`) or unmarks it. It stays pending until the list is fresh, so a caller can show `on` meanwhile. */
-export function useSetBookmark() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: ({ chapterId, pageIndex, on }: { chapterId: string; pageIndex: number; on: boolean }) =>
-      on ? api.addBookmark(chapterId, pageIndex) : api.removeBookmark(chapterId, pageIndex),
-    // A page that is unmarked leaves the list at once; if that fails, the fresh list puts it back.
-    onMutate: ({ chapterId, pageIndex, on }) => {
-      if (on) return;
-      client.setQueryData<BookmarkListResponse>(keys.bookmarks, (old) =>
-        old && { bookmarks: old.bookmarks.filter((mark) => mark.chapterId !== chapterId || mark.pageIndex !== pageIndex) },
-      );
-    },
-    onSettled: () => client.invalidateQueries({ queryKey: keys.bookmarks }),
-  });
-}
-
-/** The chapter source the reader chose for a catalogue title in this browser, if they chose one. */
+/** The chapter source chosen in this browser for a catalogue title that is not in the library, if one was. */
 export const useSourcePick = (catalogId: number): string | undefined => usePrefs((state) => state.sources[catalogId]);
 
 export function useCatalogChapter(catalogId: string, number: string, enabled: boolean) {
@@ -143,73 +129,121 @@ export function useReadyChapter(id: string | null | undefined, catalogId?: strin
   }, [client, id, catalogId, source, level, ready]);
 }
 
-/** Refreshes every list a library change can touch. */
-export function useInvalidateLibrary() {
-  const client = useQueryClient();
-  return () =>
-    Promise.all([
-      client.invalidateQueries({ queryKey: keys.home }),
-      client.invalidateQueries({ queryKey: keys.allTitles }),
-      client.invalidateQueries({ queryKey: ['catalog-link'] }),
-    ]);
+/* ------------------------------------------------------ changing the library */
+
+/*
+  A change shows at once, and the server's answer to it says how the title is now. So nothing is
+  asked for again afterwards: the database is far away, and every question to it is a trip.
+*/
+
+/** What the library's list has of a title: everything but what only its own record shows. */
+const listed = <T extends Partial<TitleDetail>>({ chapters: _chapters, description: _description, notes: _notes, releaseYear: _releaseYear, source: _source, ...summary }: T) => summary;
+
+/** Changes what is shown of a library title, wherever it is shown. */
+function showTitle(id: string, change: Partial<TitleDetail>) {
+  queryClient.setQueryData<TitleListResponse>(keys.titles, (old) => old && { titles: old.titles.map((title) => (title.id === id ? { ...title, ...listed(change) } : title)) });
+  queryClient.setQueryData<TitleResponse>(keys.title(id), (old) => old && { title: { ...old.title, ...change } });
+}
+
+const isLibrary = (queryKey: readonly unknown[]) => queryKey[0] === 'titles' || queryKey[0] === 'title';
+
+/** Gives up on what was asked for before a change, since the answer would undo it. What nothing is shown of yet may finish. */
+const dropOldReads = () => queryClient.cancelQueries({ predicate: ({ queryKey, state }) => isLibrary(queryKey) && state.data !== undefined });
+
+/** Puts a title, as the server just described it, into the library that is shown. */
+export async function keepTitle(title: TitleDetail) {
+  await dropOldReads();
+  queryClient.setQueryData<TitleResponse>(keys.title(title.id), { title });
+  const list = queryClient.setQueryData<TitleListResponse>(keys.titles, (old) => old && { titles: [listed(title), ...old.titles.filter(({ id }) => id !== title.id)] });
+  if (!list) void queryClient.invalidateQueries({ queryKey: keys.titles });
+}
+
+/** Reads the library again, after something that only the server can work out. */
+export const refreshLibrary = () => queryClient.invalidateQueries({ predicate: ({ queryKey }) => isLibrary(queryKey) });
+
+/**
+ * Moves the reader's place in what is shown of a title, by the server's own rule: a finished chapter
+ * hands over to the next one that is not. So whatever they go to from the reader already has it.
+ */
+export function showPlace({ id, number, name, titleId, pages }: ChapterDetail, pageIndex: number, completed: boolean) {
+  const title = queryClient.getQueryData<TitleResponse>(keys.title(titleId))?.title;
+  const chapters = title?.chapters ?? [];
+  const done = completed || chapters.some((chapter) => chapter.id === id && chapter.read);
+  const next = done ? chapters.find((chapter) => chapter.number > number && !chapter.read) : undefined;
+  const at = next ? { ...next, pageIndex: 0 } : { id, number, name, pageIndex, pageCount: pages.length };
+  showTitle(titleId, {
+    nextChapterId: at.id,
+    position: { chapterId: at.id, chapterNumber: at.number, chapterName: at.name, pageIndex: at.pageIndex, pageCount: at.pageCount, percent: title?.position?.percent ?? 0, updatedAt: new Date().toISOString() },
+  });
 }
 
 /** Patches a title and shows the change at once; a failed save puts the old value back. */
 export function usePatchTitle(id: string) {
-  const client = useQueryClient();
-  const invalidate = useInvalidateLibrary();
-  // Several changes can be in flight at once (favorite, then rating). Only the last one to finish
-  // may write server data back, or an earlier reply would briefly undo a later change on screen.
-  const mutationKey = ['patch-title', id] as const;
-  const isLast = () => client.isMutating({ mutationKey }) === 1;
+  const mutationKey = ['patch-title', id];
   return useMutation({
     mutationKey,
+    // Several changes can be made in a row (favorite, then rating). They are sent one after the other, so no reply undoes a later change.
+    scope: { id: mutationKey.join(' ') },
     mutationFn: (patch: TitlePatch) => api.patchTitle(id, patch),
     onMutate: async (patch) => {
-      await client.cancelQueries({ queryKey: keys.title(id) });
-      const previous = client.getQueryData<TitleResponse>(keys.title(id));
-      if (previous) {
-        const { coverPageId: _cover, ...visible } = patch;
-        client.setQueryData<TitleResponse>(keys.title(id), { title: { ...previous.title, ...visible } as TitleResponse['title'] });
-      }
-      return { previous };
+      await dropOldReads();
+      const before =
+        queryClient.getQueryData<TitleResponse>(keys.title(id))?.title ?? queryClient.getQueryData<TitleListResponse>(keys.titles)?.titles.find((title) => title.id === id);
+      showTitle(id, patch);
+      return before;
     },
-    onError: (_error, _patch, context) => {
-      if (context?.previous) client.setQueryData(keys.title(id), context.previous);
-    },
-    onSuccess: (data) => {
-      if (isLast()) client.setQueryData(keys.title(id), data);
-    },
-    onSettled: () => {
-      if (!isLast()) return;
-      // Replies can land out of order, so the record is read once more after the last change.
-      void client.invalidateQueries({ queryKey: keys.title(id) });
-      return invalidate();
+    onError: (_error, _patch, before) => before && showTitle(id, before),
+    onSuccess: ({ title }, patch) => {
+      // A chapter that was fetched ahead still has the pages of the source from before.
+      if (patch.source !== undefined) queryClient.removeQueries({ queryKey: ['chapter'] });
+      // Only the last reply knows of every change.
+      return queryClient.isMutating({ mutationKey }) === 1 ? keepTitle(title) : undefined;
     },
   });
 }
 
 export function useDeleteTitle() {
-  const client = useQueryClient();
-  const invalidate = useInvalidateLibrary();
   return useMutation({
     mutationFn: (id: string) => api.deleteTitle(id),
-    onSuccess: (_data, id) => {
+    onSuccess: async (_data, id) => {
+      await dropOldReads();
+      queryClient.setQueryData<TitleListResponse>(keys.titles, (old) => old && { titles: old.titles.filter((title) => title.id !== id) });
       // Mark the record stale without refetching it: the panel showing it is about to close,
       // and a refetch now would only ask for something that no longer exists.
-      void client.invalidateQueries({ queryKey: keys.title(id), refetchType: 'none' });
-      return invalidate();
+      void queryClient.invalidateQueries({ queryKey: keys.title(id), refetchType: 'none' });
     },
   });
 }
 
-export function useDeleteChapter(titleId: string) {
-  const client = useQueryClient();
-  const invalidate = useInvalidateLibrary();
+export const useDeleteChapter = () => useMutation({ mutationFn: api.deleteChapter, onSuccess: refreshLibrary });
+
+const ADDING = ['add-title'];
+
+/** Adds a catalogue title to the library. `useAdds` tells how that is going, to whoever wants to know. */
+export function useAddFromCatalog(onError?: (error: Error, title: CatalogTitle) => void) {
   return useMutation({
-    mutationFn: (chapterId: string) => api.deleteChapter(chapterId),
-    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: keys.title(titleId) }), invalidate()]),
+    mutationKey: ADDING,
+    mutationFn: ({ id }: CatalogTitle) => api.addFromCatalog(id, usePrefs.getState().sources[id]),
+    onSuccess: async ({ title }) => {
+      await keepTitle(title);
+      // The server did not wait for chapters it had yet to look up. Opening the title does wait, so that is done right away, behind what is shown.
+      if (title.chapterCount === 0) void queryClient.prefetchQuery({ ...titleQuery(title.id), staleTime: 0 });
+    },
+    onError,
   });
+}
+
+/** Every title that was added since the page was opened, and how that went, the last one last. */
+export const useAdds = () =>
+  useMutationState({ filters: { mutationKey: ADDING }, select: ({ state }) => ({ title: state.variables as CatalogTitle, status: state.status, error: state.error }) });
+
+export function useSample() {
+  const client = useQueryClient();
+  // Samples touch every personal list. The public catalogue is unaffected, so it is left alone.
+  const refreshAll = () => client.invalidateQueries({ predicate: (query) => query.queryKey[0] !== 'catalog' });
+  const load = useMutation({ mutationFn: api.loadSample, onSuccess: refreshAll });
+  const remove = useMutation({ mutationFn: api.removeSample, onSuccess: refreshAll });
+  return { load, remove };
 }
 
 /* --------------------------------------------------------------- catalog */
@@ -263,7 +297,7 @@ export function useCatalogSuggestions(q: string) {
   });
 }
 
-/** One page at a time; "Show more" asks for the next. */
+/** One page at a time; the next one is asked for on the way down the list. */
 export function useCatalogTitles(query: CatalogQuery) {
   const { level, ready } = useMature();
   return useInfiniteQuery({
@@ -272,7 +306,9 @@ export function useCatalogTitles(query: CatalogQuery) {
     enabled: ready,
     initialPageParam: 1,
     getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
-    staleTime: CATALOG_STALE,
+    // The list stays as it was scrolled through, also for someone who comes back to it after reading for a while. Asking for all its pages again would only shuffle it.
+    staleTime: Infinity,
+    gcTime: 60 * 60_000,
     // Keep the last results on screen while a changed filter loads, so the grid does not blank. Not when the choice about mature titles changed.
     placeholderData: (previous, last) => (last?.queryKey[2].mature === level ? previous : undefined),
   });
@@ -298,13 +334,10 @@ export function useCatalogTitle(id: number | null) {
 }
 
 /**
- * What the chapter sources have to read for a catalogue title, built on the source the reader
- * chose for it. Without a choice it is built on `otherwise` (the source a library title is already
- * read from), or on the source with the most chapters. The last list stays up while a changed
- * choice loads.
+ * What the chapter sources have to read for a catalogue title, built on `source`, or on the one with
+ * the most chapters when that is left out. The last list stays up while a changed choice loads.
  */
-export function useCatalogChapters(id: number, enabled = true, otherwise?: string | null) {
-  const source = useSourcePick(id) ?? otherwise ?? undefined;
+export function useCatalogChapters(id: number, source: string | undefined, enabled = true) {
   const { level, ready } = useMature();
   return useQuery({
     queryKey: keys.catalogChapters(id, source, level),
@@ -312,41 +345,7 @@ export function useCatalogChapters(id: number, enabled = true, otherwise?: strin
     staleTime: CATALOG_STALE,
     enabled: enabled && ready,
     placeholderData: (previous, last) => (last?.queryKey[2] === id ? previous : undefined),
-    // The list from last time is shown at once. The server is putting a new one together, so it is asked for that shortly, a few times at most.
-    refetchInterval: ({ state }) => (state.data?.refreshing && state.dataUpdateCount < 4 ? 2_500 : false),
+    // The list from last time, or what is in of a first one, is shown at once. The server is putting a new one together, so it is asked for that shortly, a few times at most and less often each time.
+    refetchInterval: ({ state }) => (state.data?.refreshing && state.dataUpdateCount < 4 ? state.dataUpdateCount * 1_000 : false),
   });
-}
-
-/** The reader's own library title for a catalogue entry (with its chapters), or null. */
-export function useCatalogLink(catalogId: number | null, enabled: boolean) {
-  // A choice of source is sent along: the server moves the title's chapters onto it.
-  const source = useSourcePick(catalogId ?? 0);
-  return useQuery({
-    queryKey: keys.catalogLink(catalogId ?? 0, source),
-    queryFn: () => api.catalogLink(catalogId as number, source),
-    enabled: enabled && catalogId !== null,
-    // The title stays "in your library" on screen while a changed choice is applied.
-    placeholderData: (previous, last) => (last?.queryKey[1] === catalogId ? previous : undefined),
-  });
-}
-
-export function useAddFromCatalog() {
-  const client = useQueryClient();
-  const invalidate = useInvalidateLibrary();
-  return useMutation({
-    mutationFn: (catalogId: number) => api.addFromCatalog(catalogId, usePrefs.getState().sources[catalogId]),
-    onSuccess: (data, catalogId) => {
-      client.setQueryData<CatalogLinkResponse>(keys.catalogLink(catalogId, usePrefs.getState().sources[catalogId]), { title: data.title });
-      return invalidate();
-    },
-  });
-}
-
-export function useSample() {
-  const client = useQueryClient();
-  // Samples touch every personal list. The public catalogue is unaffected, so it is left alone.
-  const refreshAll = () => client.invalidateQueries({ predicate: (query) => query.queryKey[0] !== 'catalog' });
-  const load = useMutation({ mutationFn: api.loadSample, onSuccess: refreshAll });
-  const remove = useMutation({ mutationFn: api.removeSample, onSuccess: refreshAll });
-  return { load, remove };
 }
